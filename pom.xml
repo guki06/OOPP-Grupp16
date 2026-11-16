@@ -8,9 +8,10 @@
   <name>Budget App</name>
   <url>http://maven.apache.org</url>
   <properties>
-    <maven.compiler.release>25</maven.compiler.release>
+    <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <main.class>se.chalmers.oopp.group16.budget_app.Main</main.class>
+    <javafx.version>21</javafx.version>
   </properties>
   <dependencyManagement>
     <dependencies>
@@ -29,7 +30,13 @@
       <artifactId>junit-jupiter</artifactId>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-controls</artifactId>
+      <version>21</version>
+    </dependency>
   </dependencies>
+
   <build>
     <plugins>
       <plugin>
@@ -68,6 +75,14 @@
             </goals>
           </execution>
         </executions>
+        <configuration>
+          <mainClass>${main.class}</mainClass>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.openjfx</groupId>
+        <artifactId>javafx-maven-plugin</artifactId>
+        <version>0.0.8</version>
         <configuration>
           <mainClass>${main.class}</mainClass>
         </configuration>
