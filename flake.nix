@@ -8,7 +8,7 @@
     let
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
-      jdk = pkgs.jdk25;
+      jdk = pkgs.jdk21;
     in
     {
       devShells.${system}.default = pkgs.mkShell {
