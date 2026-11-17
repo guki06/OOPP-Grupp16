@@ -1,21 +1,23 @@
 # Budget App
 
-A Java game built with [raylib](https://www.raylib.com/) (through [jaylib](https://github.com/electronstudio/jaylib)), structured with the Model-View-Controller (MVC) pattern.
+A Java desktop app built with JavaFX, structured with the Model-View-Controller (MVC) pattern.
 
 ## Requirements
 
-A JDK, version 25 or later. You don't need to install Maven: the included Maven wrapper (`mvnw`) downloads the right version the first time you run it.
+A JDK, version 21 or later. You don't need to install Maven: the included Maven wrapper (`mvnw`) downloads the right version the first time you run it.
 
 On Windows, use `mvnw.cmd` instead of `./mvnw` in the commands below.
 
 ## Running
 
 Run directly via Maven (recompiles only changed files):
+
 ```
 ./mvnw compile exec:java
 ```
 
 Build and run a jar file that includes all dependencies:
+
 ```
 ./mvnw package
 java -jar target/budget-app-1.0-SNAPSHOT.jar
@@ -24,6 +26,7 @@ java -jar target/budget-app-1.0-SNAPSHOT.jar
 ## Testing and formatting
 
 Run the tests:
+
 ```
 ./mvnw test
 ```
@@ -60,4 +63,4 @@ Each frame, `Main` calls `model.update(dt)` to advance the game, `view.update()`
 
 ## NixOS
 
-The included `flake.nix` provides the JDK, Maven, and the graphics libraries that raylib loads at runtime. With [direnv](https://direnv.net/) and nix-direnv, the `.envrc` loads it automatically; otherwise run `nix develop`.
+The included `flake.nix` provides the JDK, Maven, JavaFX, and other libraries that are required. With [direnv](https://direnv.net/) and nix-direnv, the `.envrc` loads it automatically; otherwise run `nix develop`.
