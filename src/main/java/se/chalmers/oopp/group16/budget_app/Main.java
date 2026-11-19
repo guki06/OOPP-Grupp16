@@ -1,18 +1,47 @@
+
 package se.chalmers.oopp.group16.budget_app;
 
-import java.io.IOException;
+import javafx.application.Application;
+import javafx.stage.Stage;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+import javafx.geometry.Pos;
+import javafx.geometry.Insets;
 
-import se.chalmers.oopp.group16.budget_app.controller.Controller;
-import se.chalmers.oopp.group16.budget_app.model.Model;
-import se.chalmers.oopp.group16.budget_app.view.View;
+public class Main extends Application {
 
-public class Main {
-  public static void main(String[] args) throws IOException {
-    Model model = new Model();
-    View view = new View(model);
-    Controller controller = new Controller(model);
-    
-    System.out.println("Hello World! Press any key to exit.");
-    System.in.read(); // Wait for input
+  @Override
+  public void start(Stage stage) {
+
+    Label title = new Label("Welcome to Budget App!");
+    Label message = new Label("JavaFX fungerar!");
+
+    Button button = new Button("Klicka här");
+
+    button.setOnAction(event -> {
+      message.setText("Du klickade på knappen!");
+    });
+
+    VBox layout = new VBox(20);
+    layout.setAlignment(Pos.CENTER);
+    layout.setPadding(new Insets(20));
+
+    layout.getChildren().addAll(
+            title,
+            message,
+            button
+    );
+
+    Scene scene = new Scene(layout, 500, 350);
+
+    stage.setTitle("Budget App - JavaFX Test");
+    stage.setScene(scene);
+    stage.show();
+  }
+
+  public static void main(String[] args) {
+    launch(args);
   }
 }
