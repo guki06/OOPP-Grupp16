@@ -17,13 +17,21 @@
           (pkgs.maven.override { jdk_headless = jdk; })
         ];
 
-        # GLFW loads these libraries dynamically.
+        # JavaFX's Maven-provided native libraries need these at runtime.
         LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [
+          pkgs.gtk3
+          pkgs.glib
+          pkgs.pango
+          pkgs.cairo
+          pkgs.gdk-pixbuf
+          pkgs.at-spi2-core
           pkgs.libx11
           pkgs.libxcursor
           pkgs.libxrandr
           pkgs.libxinerama
           pkgs.libxi
+          pkgs.libxtst
+          pkgs.libxxf86vm
           pkgs.libglvnd
         ] + ":/run/opengl-driver/lib";
       };
