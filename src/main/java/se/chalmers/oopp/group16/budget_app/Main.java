@@ -1,43 +1,28 @@
-
 package se.chalmers.oopp.group16.budget_app;
 
 import javafx.application.Application;
-import javafx.stage.Stage;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.layout.VBox;
-import javafx.geometry.Pos;
-import javafx.geometry.Insets;
+import javafx.stage.Stage;
+import se.chalmers.oopp.group16.budget_app.model.Model;
+import se.chalmers.oopp.group16.budget_app.model.Model.Page;
+import se.chalmers.oopp.group16.budget_app.view.scenes.MainScene;
 
 public class Main extends Application {
 
+  Model model;
+
+  @Override
+  public void init() throws Exception {
+    super.init();
+    this.model = new Model(Page.HomePage);
+  }
+
   @Override
   public void start(Stage stage) {
-
-    Label title = new Label("Welcome to Budget App!");
-    Label message = new Label("JavaFX fungerar!");
-
-    Button button = new Button("Klicka här");
-
-    button.setOnAction(event -> {
-      message.setText("Du klickade på knappen!");
-    });
-
-    VBox layout = new VBox(20);
-    layout.setAlignment(Pos.CENTER);
-    layout.setPadding(new Insets(20));
-
-    layout.getChildren().addAll(
-            title,
-            message,
-            button
-    );
-
-    Scene scene = new Scene(layout, 500, 350);
+    Scene mainScene = new MainScene(model);
 
     stage.setTitle("Budget App - JavaFX Test");
-    stage.setScene(scene);
+    stage.setScene(mainScene);
     stage.show();
   }
 
