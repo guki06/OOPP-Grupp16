@@ -39,7 +39,9 @@ gradle-app.setting
 ## IntelliJ
 ##############################
 out/
-.idea/
+.idea/*
+!.idea/externalDependencies.xml
+!.idea/spotless-applier.xml
 .idea_modules/
 *.iml
 *.ipr
