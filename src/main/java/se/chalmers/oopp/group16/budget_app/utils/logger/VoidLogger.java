@@ -1,6 +1,6 @@
 package se.chalmers.oopp.group16.budget_app.utils.logger;
 
-public class VoidLogger implements ILogger {
+class VoidLogger implements ILogger {
 
   @Override
   public void debug(String msg) {}

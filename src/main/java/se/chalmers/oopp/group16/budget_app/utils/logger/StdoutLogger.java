@@ -1,6 +1,6 @@
 package se.chalmers.oopp.group16.budget_app.utils.logger;
 
-public class StdoutLogger implements ILogger {
+class StdoutLogger implements ILogger {
 
   private void print(String kind, String msg) {
     System.out.println("[" + kind + "] " + msg);
