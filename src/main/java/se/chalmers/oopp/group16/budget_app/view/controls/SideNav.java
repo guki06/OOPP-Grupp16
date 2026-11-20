@@ -4,9 +4,9 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.layout.VBox;
-import se.chalmers.oopp.group16.budget_app.controller.NavigationController;
-import se.chalmers.oopp.group16.budget_app.model.Model;
-import se.chalmers.oopp.group16.budget_app.model.Model.Page;
+import se.chalmers.oopp.group16.budget_app.Model;
+import se.chalmers.oopp.group16.budget_app.navigation.NavigationController;
+import se.chalmers.oopp.group16.budget_app.navigation.NavigationModel.Page;
 
 public class SideNav extends VBox {
 

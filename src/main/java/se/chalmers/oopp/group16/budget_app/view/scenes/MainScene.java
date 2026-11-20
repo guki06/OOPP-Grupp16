@@ -4,9 +4,9 @@ import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
-import se.chalmers.oopp.group16.budget_app.controller.NavigationController;
-import se.chalmers.oopp.group16.budget_app.model.Model;
-import se.chalmers.oopp.group16.budget_app.model.Model.Page;
+import se.chalmers.oopp.group16.budget_app.Model;
+import se.chalmers.oopp.group16.budget_app.navigation.NavigationController;
+import se.chalmers.oopp.group16.budget_app.navigation.NavigationModel.Page;
 import se.chalmers.oopp.group16.budget_app.view.controls.SideNav;
 import se.chalmers.oopp.group16.budget_app.view.pages.AbstractPage;
 import se.chalmers.oopp.group16.budget_app.view.pages.AnotherPage;
@@ -30,11 +30,13 @@ public class MainScene extends Scene {
 
     currentPage = getCurrentPage();
 
-    model.onPagination(
-        newPage -> {
-          currentPage = getPage(newPage);
-          buildLayout();
-        });
+    model
+        .nav()
+        .onPagination(
+            newPage -> {
+              currentPage = getPage(newPage);
+              buildLayout();
+            });
 
     buildLayout();
 
@@ -46,7 +48,7 @@ public class MainScene extends Scene {
   }
 
   private AbstractPage getCurrentPage() {
-    Page p = model.getCurrentPage();
+    Page p = model.nav().getCurrentPage();
     return getPage(p);
   }
 

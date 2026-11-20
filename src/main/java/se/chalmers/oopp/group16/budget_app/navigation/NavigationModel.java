@@ -1,15 +1,19 @@
-package se.chalmers.oopp.group16.budget_app.model;
+package se.chalmers.oopp.group16.budget_app.navigation;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
-import se.chalmers.oopp.group16.budget_app.utils.logger.LoggerFactory;
 
-public class Model {
+public class NavigationModel {
 
   public enum Page {
     HomePage,
     AnotherPage,
+  }
+
+  @FunctionalInterface
+  public interface PaginationListener {
+    public abstract void handle(Page newPage);
   }
 
   ILogger logger;
@@ -17,20 +21,22 @@ public class Model {
 
   Collection<PaginationListener> paginationListeners = new ArrayList<>();
 
-  public Model(ILogger logger, Page currentPage) {
+  public NavigationModel(ILogger logger, Page currentPage) {
     this.logger = logger;
     this.currentPage = currentPage;
   }
 
-  public static Model defaultModel() {
-    return new Model(LoggerFactory.createStdoutLogger(), Page.HomePage);
+  public static NavigationModel defaultModel(ILogger logger) {
+    return new NavigationModel(logger, Page.HomePage);
   }
 
   public Page getCurrentPage() {
     return currentPage;
   }
 
-  public void setCurrentPage(Page page) {
+  void setCurrentPage(Page page) {
+    if (page == currentPage) return;
+
     this.currentPage = page;
 
     logger.debug("Go to Page." + page.toString());

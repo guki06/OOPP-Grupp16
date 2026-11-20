@@ -3,9 +3,9 @@ package se.chalmers.oopp.group16.budget_app.view.pages;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
-import se.chalmers.oopp.group16.budget_app.controller.NavigationController;
-import se.chalmers.oopp.group16.budget_app.model.Model;
-import se.chalmers.oopp.group16.budget_app.model.Model.Page;
+import se.chalmers.oopp.group16.budget_app.Model;
+import se.chalmers.oopp.group16.budget_app.navigation.NavigationController;
+import se.chalmers.oopp.group16.budget_app.navigation.NavigationModel.Page;
 
 public class HomePage extends AbstractPage {
 
