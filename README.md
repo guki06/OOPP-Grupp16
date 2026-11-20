@@ -25,36 +25,24 @@ java -jar target/budget-app-1.0-SNAPSHOT.jar
 
 ## Testing and formatting
 
-Run the tests:
+The project uses [google-java-format](https://github.com/google/google-java-format) 1.28.0, enforced by Spotless.
 
+```sh
+./mvnw test             # Run tests
+./mvnw spotless:apply   # Format Java files
+./mvnw spotless:check   # Check formatting without changes
+./mvnw verify           # Build, test and check formatting (same as CI)
 ```
-./mvnw test
-```
-
-Java files use [google-java-format](https://github.com/google/google-java-format) 1.28.0 (Google style, two-space indentation), enforced by Spotless. Format all Java files with:
-
-```
-./mvnw spotless:apply
-```
-
-Check formatting without changing files:
-
-```
-./mvnw spotless:check
-```
-
-`./mvnw verify` checks formatting and runs the build and tests, just like CI. Builds do not automatically reformat source files. `.editorconfig` supplies basic whitespace defaults; it is not a Java formatter.
 
 ### Format on save
 
-Open the repository root (the folder containing `pom.xml`) and trust the project so editor extensions and external formatters can run.
+Open and trust the repository root with Java 21+ available to your editor.
 
-- **VS Code:** Install the workspace's recommended extensions (**Extensions: Show Recommended Extensions**). The checked-in settings select Google Java Format, pin its version, and use its JAR rather than a native binary (also works with Nix). Java 21+ must be on the editor's `PATH`. After changing settings, run **Google Java Format For VS Code: Reload Executable** or reload the window. If formatting fails, check **Output → Google Java Format For VS Code**.
-- **Zed (Linux/macOS):** Install the **Java** extension. The checked-in settings run `.mvn/format-java.sh` on save, formatting the editor buffer rather than changing files behind the editor's back. It downloads the matching formatter JAR using the Maven wrapper on first use and caches it in `target/formatters/`. To warm the cache before the first save, run `sh .mvn/format-java.sh </dev/null`. Java 21+ must be available via `JAVA_HOME` or `PATH`. On Windows this integration needs a POSIX `sh` and Java in that environment; otherwise use `mvnw.cmd spotless:apply`.
+- **VS Code:** Install the workspace's recommended extensions, then reload the window.
+- **Zed (Linux/Mac):** Install the **Java** extension. The formatter downloads automatically on first save. Windows also requires POSIX `sh` (e.g. Git Bash) on `PATH`; otherwise use `mvnw.cmd spotless:apply`.
+- **IntelliJ IDEA:** Install [Spotless Applier](https://plugins.jetbrains.com/plugin/22455-spotless-applier), import as Maven, and use JDK 21+ for the Maven runner. Check **Tools → Actions on Save → Run spotless** is enabled; disable competing Java reformat/optimize-imports actions. For manual formatting, use **Code → Reformat File With Spotless**.
 
-With Nix, launch the editor from `nix develop` (or a direnv-enabled terminal) so it inherits the project's Java environment. Extension recommendations do not install extensions automatically.
-
-When upgrading the formatter, change `google-java-format.version` in `pom.xml` and `java.format.settings.google.version` in `.vscode/settings.json` together. Zed reads its version from the POM.
+With Nix, launch your editor from `nix develop` or a direnv-enabled terminal.
 
 ## Project structure
 
@@ -74,9 +62,9 @@ src/test/java/se/chalmers/oopp/group16/budget_app/
 
 Each frame, `Main` calls `model.update(dt)` to advance the game, `view.update()` to draw the model, and `controller.update()` to read input and set the velocity for the next frame.
 
-- **Model** holds the game state and the rules for how it changes. It must not use raylib, so it can be tested without opening a window.
-- **View** draws the model. It reads from the model but never changes it, and never reads input.
-- **Controller** reads raw keyboard input and decides how to change the model. It never draws and does not depend on the view.
+- **Model** holds the app state and the rules for how it changes. It must not use JavaFX, so it can be tested without opening a window.
+- **View** renders the model. It reads from the model but never changes it, and never reads input.
+- **Controller** handles events and decides how to change the model. It never draws and does not depend on the view.
 
 ```
  keyboard ──► Controller ──changes──► Model
@@ -84,6 +72,6 @@ Each frame, `Main` calls `model.update(dt)` to advance the game, `view.update()`
                View ◄───── reads ─────┘
 ```
 
-## NixOS
+## Nix (optional, Mac/Linux)
 
 The included `flake.nix` provides the JDK, Maven, JavaFX, and other libraries that are required. With [direnv](https://direnv.net/) and nix-direnv, the `.envrc` loads it automatically; otherwise run `nix develop`.
