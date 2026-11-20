@@ -76,7 +76,9 @@ nb-configuration.xml
 ##############################
 ## Visual Studio Code
 ##############################
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
 .code-workspace
 
 ##############################

@@ -18,13 +18,15 @@ public class SideNav extends VBox {
     super(20);
     this.model = model;
 
-    link1.setOnAction(event -> {
-      model.setCurrentPage(Page.HomePage);
-    });
+    link1.setOnAction(
+        event -> {
+          model.setCurrentPage(Page.HomePage);
+        });
 
-    link2.setOnAction(event -> {
-      model.setCurrentPage(Page.AnotherPage);
-    });
+    link2.setOnAction(
+        event -> {
+          model.setCurrentPage(Page.AnotherPage);
+        });
 
     setAlignment(Pos.TOP_LEFT);
     setPadding(new Insets(12));

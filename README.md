@@ -31,7 +31,30 @@ Run the tests:
 ./mvnw test
 ```
 
-Every Maven build first formats all Java files with [google-java-format](https://github.com/google/google-java-format), so you don't need to format them yourself. If your editor shows a file as changed on disk after a build, reload it.
+Java files use [google-java-format](https://github.com/google/google-java-format) 1.28.0 (Google style, two-space indentation), enforced by Spotless. Format all Java files with:
+
+```
+./mvnw spotless:apply
+```
+
+Check formatting without changing files:
+
+```
+./mvnw spotless:check
+```
+
+`./mvnw verify` checks formatting and runs the build and tests, just like CI. Builds do not automatically reformat source files. `.editorconfig` supplies basic whitespace defaults; it is not a Java formatter.
+
+### Format on save
+
+Open the repository root (the folder containing `pom.xml`) and trust the project so editor extensions and external formatters can run.
+
+- **VS Code:** Install the workspace's recommended extensions (**Extensions: Show Recommended Extensions**). The checked-in settings select Google Java Format, pin its version, and use its JAR rather than a native binary (also works with Nix). Java 21+ must be on the editor's `PATH`. After changing settings, run **Google Java Format For VS Code: Reload Executable** or reload the window. If formatting fails, check **Output → Google Java Format For VS Code**.
+- **Zed (Linux/macOS):** Install the **Java** extension. The checked-in settings run `.mvn/format-java.sh` on save, formatting the editor buffer rather than changing files behind the editor's back. It downloads the matching formatter JAR using the Maven wrapper on first use and caches it in `target/formatters/`. To warm the cache before the first save, run `sh .mvn/format-java.sh </dev/null`. Java 21+ must be available via `JAVA_HOME` or `PATH`. On Windows this integration needs a POSIX `sh` and Java in that environment; otherwise use `mvnw.cmd spotless:apply`.
+
+With Nix, launch the editor from `nix develop` (or a direnv-enabled terminal) so it inherits the project's Java environment. Extension recommendations do not install extensions automatically.
+
+When upgrading the formatter, change `google-java-format.version` in `pom.xml` and `java.format.settings.google.version` in `.vscode/settings.json` together. Zed reads its version from the POM.
 
 ## Project structure
 

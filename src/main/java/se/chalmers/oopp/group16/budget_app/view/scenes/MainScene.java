@@ -27,10 +27,11 @@ public class MainScene extends Scene {
 
     currentPage = getCurrentPage();
 
-    model.onPagination(newPage -> {
-      currentPage = getPage(newPage);
-      buildLayout();
-    });
+    model.onPagination(
+        newPage -> {
+          currentPage = getPage(newPage);
+          buildLayout();
+        });
 
     buildLayout();
 

@@ -15,9 +15,10 @@ public class HomePage extends AbstractPage {
   public HomePage(Model model) {
     super(model);
 
-    btn.setOnAction(event -> {
-      this.model.setCurrentPage(Page.AnotherPage);
-    });
+    btn.setOnAction(
+        event -> {
+          this.model.setCurrentPage(Page.AnotherPage);
+        });
 
     layout.getChildren().addAll(lbl, btn);
     getChildren().add(layout);
