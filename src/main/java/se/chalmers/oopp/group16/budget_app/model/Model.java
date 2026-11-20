@@ -2,6 +2,8 @@ package se.chalmers.oopp.group16.budget_app.model;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
+import se.chalmers.oopp.group16.budget_app.utils.logger.LoggerFactory;
 
 public class Model {
 
@@ -10,12 +12,18 @@ public class Model {
     AnotherPage,
   }
 
-  public Page currentPage;
+  ILogger logger;
+  Page currentPage;
 
   Collection<PaginationListener> paginationListeners = new ArrayList<>();
 
-  public Model(Page currentPage) {
+  public Model(ILogger logger, Page currentPage) {
+    this.logger = logger;
     this.currentPage = currentPage;
+  }
+
+  public static Model defaultModel() {
+    return new Model(LoggerFactory.createStdoutLogger(), Page.HomePage);
   }
 
   public Page getCurrentPage() {
@@ -25,7 +33,7 @@ public class Model {
   public void setCurrentPage(Page page) {
     this.currentPage = page;
 
-    System.out.println("Go to Page." + page.toString());
+    logger.debug("Go to Page." + page.toString());
 
     for (PaginationListener listener : this.paginationListeners) {
       listener.handle(page);

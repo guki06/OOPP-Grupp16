@@ -3,6 +3,7 @@ package se.chalmers.oopp.group16.budget_app.view.pages;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
+import se.chalmers.oopp.group16.budget_app.controller.NavigationController;
 import se.chalmers.oopp.group16.budget_app.model.Model;
 import se.chalmers.oopp.group16.budget_app.model.Model.Page;
 
@@ -12,12 +13,12 @@ public class HomePage extends AbstractPage {
   Label lbl = new Label("This is the home page!");
   Button btn = new Button("This button takes you to another page");
 
-  public HomePage(Model model) {
+  public HomePage(Model model, NavigationController navController) {
     super(model);
 
     btn.setOnAction(
         event -> {
-          this.model.setCurrentPage(Page.AnotherPage);
+          navController.goToPage(Page.AnotherPage);
         });
 
     layout.getChildren().addAll(lbl, btn);

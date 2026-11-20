@@ -4,28 +4,31 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.layout.VBox;
+import se.chalmers.oopp.group16.budget_app.controller.NavigationController;
 import se.chalmers.oopp.group16.budget_app.model.Model;
 import se.chalmers.oopp.group16.budget_app.model.Model.Page;
 
 public class SideNav extends VBox {
 
   Model model;
+  NavigationController navController;
 
   Button link1 = new Button("Home page");
   Button link2 = new Button("Another page");
 
-  public SideNav(Model model) {
+  public SideNav(Model model, NavigationController navController) {
     super(20);
     this.model = model;
+    this.navController = navController;
 
     link1.setOnAction(
         event -> {
-          model.setCurrentPage(Page.HomePage);
+          navController.goToPage(Page.HomePage);
         });
 
     link2.setOnAction(
         event -> {
-          model.setCurrentPage(Page.AnotherPage);
+          navController.goToPage(Page.AnotherPage);
         });
 
     setAlignment(Pos.TOP_LEFT);

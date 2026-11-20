@@ -4,6 +4,7 @@ import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import se.chalmers.oopp.group16.budget_app.controller.NavigationController;
 import se.chalmers.oopp.group16.budget_app.model.Model;
 import se.chalmers.oopp.group16.budget_app.model.Model.Page;
 import se.chalmers.oopp.group16.budget_app.view.controls.SideNav;
@@ -14,16 +15,18 @@ import se.chalmers.oopp.group16.budget_app.view.pages.HomePage;
 public class MainScene extends Scene {
 
   Model model;
+  NavigationController navController;
 
   HBox layout = new HBox(20);
   Node sideNav;
   AbstractPage currentPage;
 
-  public MainScene(Model model) {
+  public MainScene(Model model, NavigationController navController) {
     super(new Pane(), 500, 350);
 
     this.model = model;
-    sideNav = new SideNav(model);
+    this.navController = navController;
+    sideNav = new SideNav(model, navController);
 
     currentPage = getCurrentPage();
 
@@ -50,7 +53,7 @@ public class MainScene extends Scene {
   private AbstractPage getPage(Page p) {
     switch (p) {
       case Page.HomePage:
-        return new HomePage(model);
+        return new HomePage(model, navController);
       case Page.AnotherPage:
         return new AnotherPage(model);
       default:
