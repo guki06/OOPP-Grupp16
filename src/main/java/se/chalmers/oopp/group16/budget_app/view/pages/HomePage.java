@@ -1,28 +1,25 @@
 package se.chalmers.oopp.group16.budget_app.view.pages;
 
-import javafx.scene.Node;
 import javafx.scene.control.Button;
-import javafx.scene.control.Control;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import se.chalmers.oopp.group16.budget_app.model.Model;
+import se.chalmers.oopp.group16.budget_app.model.Model.Page;
 
-public class HomePage extends Control {
+public class HomePage extends AbstractPage {
 
-  Model model;
+  HBox layout = new HBox(10);
+  Label lbl = new Label("This is the home page!");
+  Button btn = new Button("This button takes you to another page");
 
   public HomePage(Model model) {
-    this.model = model;
-  }
+    super(model);
 
-  public Node build() {
-    HBox layout = new HBox(10);
-
-    Label lbl = new Label("This is the home page!");
-    Button btn = new Button("This button takes you to another page");
+    btn.setOnAction(event -> {
+      this.model.setCurrentPage(Page.AnotherPage);
+    });
 
     layout.getChildren().addAll(lbl, btn);
-
-    return btn;
+    getChildren().add(layout);
   }
 }

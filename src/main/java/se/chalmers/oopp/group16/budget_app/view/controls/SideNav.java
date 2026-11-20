@@ -2,38 +2,33 @@ package se.chalmers.oopp.group16.budget_app.view.controls;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Node;
 import javafx.scene.control.Button;
-import javafx.scene.control.Control;
-import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import se.chalmers.oopp.group16.budget_app.model.Model;
+import se.chalmers.oopp.group16.budget_app.model.Model.Page;
 
-public class SideNav extends Control {
+public class SideNav extends VBox {
 
   Model model;
 
+  Button link1 = new Button("Home page");
+  Button link2 = new Button("Another page");
+
   public SideNav(Model model) {
+    super(20);
     this.model = model;
-  }
 
-  public Node build() {
-    Label msg1 = new Label("Detta är en sidomeny");
-    Label msg2 = new Label("Den kan ha flera element i sig");
-    Label msg3 = new Label("Här är 3 exempel");
-
-    Button button = new Button("Klicka här");
-
-    button.setOnAction(event -> {
-      msg3.setText("Du klickade på knappen!");
+    link1.setOnAction(event -> {
+      model.setCurrentPage(Page.HomePage);
     });
 
-    VBox layout = new VBox(20);
-    layout.setAlignment(Pos.TOP_LEFT);
-    layout.setPadding(new Insets(12));
+    link2.setOnAction(event -> {
+      model.setCurrentPage(Page.AnotherPage);
+    });
 
-    layout.getChildren().addAll(msg1, msg2, msg3, button);
+    setAlignment(Pos.TOP_LEFT);
+    setPadding(new Insets(12));
 
-    return layout;
+    getChildren().addAll(link1, link2);
   }
 }

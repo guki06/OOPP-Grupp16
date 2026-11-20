@@ -1,6 +1,7 @@
 package se.chalmers.oopp.group16.budget_app;
 
 import javafx.application.Application;
+import javafx.scene.Scene;
 import javafx.stage.Stage;
 import se.chalmers.oopp.group16.budget_app.model.Model;
 import se.chalmers.oopp.group16.budget_app.model.Model.Page;
@@ -18,10 +19,10 @@ public class Main extends Application {
 
   @Override
   public void start(Stage stage) {
-    MainScene mainScene = new MainScene(model);
+    Scene mainScene = new MainScene(model);
 
     stage.setTitle("Budget App - JavaFX Test");
-    stage.setScene(mainScene.build());
+    stage.setScene(mainScene);
     stage.show();
   }
 
