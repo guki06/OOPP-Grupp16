@@ -3,7 +3,7 @@ package se.chalmers.oopp.group16.budget_app.view.pages;
 import javafx.geometry.Insets;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
-import se.chalmers.oopp.group16.budget_app.model.Model;
+import se.chalmers.oopp.group16.budget_app.Model;
 
 public class AnotherPage extends AbstractPage {
 
