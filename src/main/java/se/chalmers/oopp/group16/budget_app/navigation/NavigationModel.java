@@ -2,6 +2,7 @@ package se.chalmers.oopp.group16.budget_app.navigation;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.function.Consumer;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 
 public class NavigationModel {
@@ -11,15 +12,10 @@ public class NavigationModel {
     AnotherPage,
   }
 
-  @FunctionalInterface
-  public interface PaginationListener {
-    public abstract void handle(Page newPage);
-  }
-
   ILogger logger;
   Page currentPage;
 
-  Collection<PaginationListener> paginationListeners = new ArrayList<>();
+  Collection<Consumer<Page>> paginationListeners = new ArrayList<>();
 
   public NavigationModel(ILogger logger, Page currentPage) {
     this.logger = logger;
@@ -41,12 +37,12 @@ public class NavigationModel {
 
     logger.debug("Go to Page." + page.toString());
 
-    for (PaginationListener listener : this.paginationListeners) {
-      listener.handle(page);
+    for (var listener : this.paginationListeners) {
+      listener.accept(page);
     }
   }
 
-  public void onPagination(PaginationListener listener) {
+  public void onPagination(Consumer<Page> listener) {
     this.paginationListeners.add(listener);
   }
 }
