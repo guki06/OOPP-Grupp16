@@ -38,11 +38,14 @@ public class BudgetModel {
 
   void addRecentIncome(RecentIncome income) {
     recentIncomes.add(income);
+    totalIncome += income.amount();
     notifyRecentIncomesListeners();
+
   }
 
   void addRecentExpense(RecentExpense expense) {
     recentExpenses.add(expense);
+    totalExpenses += expense.amount();
     notifyRecentExpensesListeners();
   }
 
