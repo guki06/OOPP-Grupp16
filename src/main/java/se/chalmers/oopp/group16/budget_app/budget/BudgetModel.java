@@ -58,11 +58,11 @@ public class BudgetModel {
     }
   }
 
-  public Iterable<RecentExpense> getRecentExpenses() {
+  public List<RecentExpense> getRecentExpenses() {
     return recentExpenses;
   }
 
-  public Iterable<RecentIncome> getRecentIncomes() {
+  public List<RecentIncome> getRecentIncomes() {
     return recentIncomes;
   }
 

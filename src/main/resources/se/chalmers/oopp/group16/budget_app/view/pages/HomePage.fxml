@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<fx:root type="GridPane"
+            xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            hgap="32" vgap="32">
+
+    <VBox GridPane.rowIndex="0" GridPane.columnIndex="0">
+        <Label fx:id="totalIncome" />
+        <Label fx:id="totalExpenses" />
+    </VBox>
+
+    <VBox GridPane.rowIndex="1" GridPane.columnIndex="0" spacing="32">
+        <HBox spacing="12">
+            <Label text="Lägg till ny inkomst:" />
+            <TextField fx:id="incomeTextField" onAction="#handleIncomeSubmit" />
+            <Label text="kr" />
+        </HBox>
+        <HBox spacing="12">
+            <Label text="Lägg till ny utgift:" />
+            <TextField fx:id="expenseTextField" onAction="#handleExpenseSubmit" />
+            <Label text="kr" />
+        </HBox>
+    </VBox>
+
+    <VBox GridPane.rowIndex="0" GridPane.columnIndex="1" spacing="6">
+        <Label text="Senaste utgifter" />
+        <ListView fx:id="recentExpensesList" />
+        <!--<VBox spacing="6" fx:id="recentExpensesList" />-->
+    </VBox>
+
+    <VBox GridPane.rowIndex="0" GridPane.columnIndex="2" spacing="6">
+        <Label text="Senaste inkomster" />
+        <ListView fx:id="recentIncomesList" />
+        <!--<VBox spacing="6" fx:id="recentIncomesList" />-->
+    </VBox>
+</fx:root>
