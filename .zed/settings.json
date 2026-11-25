@@ -7,9 +7,12 @@
       "formatter": {
         "external": {
           "command": "sh",
-          "arguments": [".mvn/format-java.sh"]
-        }
-      }
-    }
-  }
+          "arguments": [".mvn/format-java.sh"],
+        },
+      },
+    },
+  },
+  "file_types": {
+    "XML": ["fxml"],
+  },
 }

@@ -2,11 +2,11 @@ package se.chalmers.oopp.group16.budget_app.navigation;
 
 import se.chalmers.oopp.group16.budget_app.navigation.NavigationModel.Page;
 
-public class NavigationController {
+public class NavigationService {
 
   private final NavigationModel navModel;
 
-  public NavigationController(NavigationModel navModel) {
+  public NavigationService(NavigationModel navModel) {
     this.navModel = navModel;
   }
 

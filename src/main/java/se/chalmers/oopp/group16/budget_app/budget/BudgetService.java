@@ -3,10 +3,10 @@ package se.chalmers.oopp.group16.budget_app.budget;
 import se.chalmers.oopp.group16.budget_app.budget.BudgetModel.RecentExpense;
 import se.chalmers.oopp.group16.budget_app.budget.BudgetModel.RecentIncome;
 
-public class BudgetController {
+public class BudgetService {
   BudgetModel model;
 
-  public BudgetController(BudgetModel model) {
+  public BudgetService(BudgetModel model) {
     this.model = model;
   }
 

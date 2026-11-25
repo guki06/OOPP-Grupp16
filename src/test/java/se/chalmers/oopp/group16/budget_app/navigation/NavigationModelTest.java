@@ -13,7 +13,7 @@ class NavigationModelTest {
   void navigatingToAnotherPage_notifiesListeners() {
     NavigationModel navigation =
         new NavigationModel(LoggerFactory.createVoidLogger(), Page.HomePage);
-    NavigationController controller = new NavigationController(navigation);
+    NavigationService controller = new NavigationService(navigation);
     var notifications = new ArrayList<Page>();
 
     navigation.onPagination(
@@ -30,7 +30,7 @@ class NavigationModelTest {
   void navigatingToTheSamePage_DoesntNotifyListeners() {
     NavigationModel navigation =
         new NavigationModel(LoggerFactory.createVoidLogger(), Page.HomePage);
-    NavigationController controller = new NavigationController(navigation);
+    NavigationService controller = new NavigationService(navigation);
     var notifications = new ArrayList<Page>();
 
     navigation.onPagination(

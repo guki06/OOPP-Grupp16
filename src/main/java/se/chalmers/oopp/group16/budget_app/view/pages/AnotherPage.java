@@ -1,22 +1,20 @@
 package se.chalmers.oopp.group16.budget_app.view.pages;
 
-import javafx.geometry.Insets;
-import javafx.scene.control.Label;
-import javafx.scene.layout.VBox;
-import se.chalmers.oopp.group16.budget_app.Controllers;
+import javafx.scene.layout.AnchorPane;
 import se.chalmers.oopp.group16.budget_app.Model;
+import se.chalmers.oopp.group16.budget_app.Services;
+import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
+import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 
-public class AnotherPage extends AbstractPage {
+public class AnotherPage extends AnchorPane {
+  ILogger logger;
+  Model model;
+  Services services;
 
-  VBox layout = new VBox(10);
-  Label lbl = new Label("This is another page");
-
-  public AnotherPage(Model model, Controllers controllers) {
-    super(model, controllers);
-
-    layout.setPadding(new Insets(12));
-
-    layout.getChildren().setAll(lbl);
-    getChildren().add(layout);
+  public AnotherPage(ILogger logger, Model model, Services services) {
+    this.logger = logger;
+    this.model = model;
+    this.services = services;
+    ViewLoader.loadComponent(this, getClass().getResource("AnotherPage.fxml"));
   }
 }

@@ -5,18 +5,18 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.logger.LoggerFactory;
-import se.chalmers.oopp.group16.budget_app.view.scenes.MainScene;
+import se.chalmers.oopp.group16.budget_app.view.layouts.MainLayout;
 
 public class Main extends Application {
 
-  private ILogger logger;
+  private final ILogger logger;
   private final Model model;
-  private final Controllers controllers;
+  private final Services services;
 
   public Main() {
     logger = LoggerFactory.createStdoutLogger();
     model = Model.defaultModel(logger);
-    controllers = new Controllers(model);
+    services = new Services(model);
   }
 
   @Override
@@ -26,10 +26,10 @@ public class Main extends Application {
 
   @Override
   public void start(Stage stage) {
-    Scene mainScene = new MainScene(logger, model, controllers);
-
+    var layout = new MainLayout(logger, model, services);
+    var scene = new Scene(layout);
+    stage.setScene(scene);
     stage.setTitle("Budget App - JavaFX Test");
-    stage.setScene(mainScene);
     stage.show();
   }
 
