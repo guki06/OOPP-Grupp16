@@ -15,9 +15,12 @@ public class BudgetModel {
   private final List<Consumer<List<RecentIncome>>> recentIncomeListeners = new ArrayList<>();
   private final List<Consumer<List<RecentExpense>>> recentExpensesListeners = new ArrayList<>();
 
-  public record RecentIncome(String description, int amount, String date) {}
+  private final List<Consumer<Integer>> totalIncomeListeners = new ArrayList<>();
+  private final List<Consumer<Integer>> totalExpensesListeners = new ArrayList<>();
 
-  public record RecentExpense(String description, int amount, String date) {}
+  public record RecentIncome(String description, int amount, String date, String category) {}
+
+  public record RecentExpense(String description, int amount, String date, String category) {}
 
   public BudgetModel(ILogger logger, int totalIncome, int totalExpenses) {
     this.totalIncome = totalIncome;
@@ -38,12 +41,16 @@ public class BudgetModel {
 
   void addRecentIncome(RecentIncome income) {
     recentIncomes.add(income);
+    totalIncome += income.amount();
     notifyRecentIncomesListeners();
+    notifyTotalIncomeListeners();
   }
 
   void addRecentExpense(RecentExpense expense) {
     recentExpenses.add(expense);
+    totalExpenses += expense.amount();
     notifyRecentExpensesListeners();
+    notifyTotalExpensesListeners();
   }
 
   void notifyRecentIncomesListeners() {
@@ -55,6 +62,18 @@ public class BudgetModel {
   void notifyRecentExpensesListeners() {
     for (var listener : recentExpensesListeners) {
       listener.accept(recentExpenses);
+    }
+  }
+
+  void notifyTotalIncomeListeners() {
+    for (var listener : totalIncomeListeners) {
+      listener.accept(totalIncome);
+    }
+  }
+
+  void notifyTotalExpensesListeners() {
+    for (var listener : totalExpensesListeners) {
+      listener.accept(totalExpenses);
     }
   }
 
@@ -72,5 +91,13 @@ public class BudgetModel {
 
   public void onRecentIncomesChange(Consumer<List<RecentIncome>> listener) {
     recentIncomeListeners.add(listener);
+  }
+
+  public void onTotalIncomeChange(Consumer<Integer> listener) {
+    totalIncomeListeners.add(listener);
+  }
+
+  public void onTotalExpensesChange(Consumer<Integer> listener) {
+    totalExpensesListeners.add(listener);
   }
 }
