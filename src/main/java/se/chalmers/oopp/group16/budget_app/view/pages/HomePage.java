@@ -41,77 +41,72 @@ public class HomePage extends GridPane {
   private void initialize() {
 
     recentExpensesList.setCellFactory(
-      view ->
-        new ListCell<>() {
-          @Override
-          protected void updateItem(BudgetModel.RecentExpense expense, boolean empty) {
-            super.updateItem(expense, empty);
+        view ->
+            new ListCell<>() {
+              @Override
+              protected void updateItem(BudgetModel.RecentExpense expense, boolean empty) {
+                super.updateItem(expense, empty);
 
-            if (empty || expense == null) {
-              setText(null);
-              setGraphic(null);
-            } else {
-              setText(
-                expense.description()
-                  + " - "
-                  + expense.category()
-                  + " - "
-                  + expense.amount()
-                  + " kr - "
-                  + expense.date());
-            }
-          }
-        });
+                if (empty || expense == null) {
+                  setText(null);
+                  setGraphic(null);
+                } else {
+                  setText(
+                      expense.description()
+                          + " - "
+                          + expense.category()
+                          + " - "
+                          + expense.amount()
+                          + " kr - "
+                          + expense.date());
+                }
+              }
+            });
 
     recentIncomesList.setCellFactory(
-      view ->
-        new ListCell<>() {
-          @Override
-          protected void updateItem(BudgetModel.RecentIncome income, boolean empty) {
-            super.updateItem(income, empty);
+        view ->
+            new ListCell<>() {
+              @Override
+              protected void updateItem(BudgetModel.RecentIncome income, boolean empty) {
+                super.updateItem(income, empty);
 
-            if (empty || income == null) {
-              setText(null);
-              setGraphic(null);
-            } else {
-              setText(
-                income.category()
-                  + " - "
-                  + income.amount()
-                  + " kr - "
-                  + income.date());
-            }
-          }
-        });
+                if (empty || income == null) {
+                  setText(null);
+                  setGraphic(null);
+                } else {
+                  setText(income.category() + " - " + income.amount() + " kr - " + income.date());
+                }
+              }
+            });
 
     model
-      .budget()
-      .onRecentExpensesChange(
-        expenses -> {
-          recentExpensesList.getItems().setAll(expenses);
-        });
+        .budget()
+        .onRecentExpensesChange(
+            expenses -> {
+              recentExpensesList.getItems().setAll(expenses);
+            });
     model
-      .budget()
-      .onRecentIncomesChange(
-        incomes -> {
-          recentIncomesList.getItems().setAll(incomes);
-        });
+        .budget()
+        .onRecentIncomesChange(
+            incomes -> {
+              recentIncomesList.getItems().setAll(incomes);
+            });
 
     totalIncomeValue.setText(String.valueOf(model.budget().getTotalIncome()));
     totalExpensesValue.setText(String.valueOf(model.budget().getTotalExpenses()));
 
     model
-      .budget()
-      .onTotalIncomeChange(
-        total -> {
-          totalIncomeValue.setText(String.valueOf(total));
-        });
+        .budget()
+        .onTotalIncomeChange(
+            total -> {
+              totalIncomeValue.setText(String.valueOf(total));
+            });
     model
-      .budget()
-      .onTotalExpensesChange(
-        total -> {
-          totalExpensesValue.setText(String.valueOf(total));
-        });
+        .budget()
+        .onTotalExpensesChange(
+            total -> {
+              totalExpensesValue.setText(String.valueOf(total));
+            });
 
     recentExpensesList.getItems().setAll(model.budget().getRecentExpenses());
   }
@@ -123,9 +118,9 @@ public class HomePage extends GridPane {
     try {
       int amount = Integer.parseInt(text);
       services
-        .budget()
-        .addNewRecentIncome(
-          new BudgetModel.RecentIncome("test", amount, LocalDate.now().toString(), category));
+          .budget()
+          .addNewRecentIncome(
+              new BudgetModel.RecentIncome("test", amount, LocalDate.now().toString(), category));
     } catch (NumberFormatException ex) {
       logger.error("Invalid income value: " + text);
     }
@@ -138,9 +133,9 @@ public class HomePage extends GridPane {
     try {
       int amount = Integer.parseInt(text);
       services
-        .budget()
-        .addNewRecentExpense(
-          new BudgetModel.RecentExpense("test", amount, LocalDate.now().toString(), category));
+          .budget()
+          .addNewRecentExpense(
+              new BudgetModel.RecentExpense("test", amount, LocalDate.now().toString(), category));
     } catch (NumberFormatException ex) {
       logger.error("Invalid expense value: " + text);
     }
