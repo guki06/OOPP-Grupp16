@@ -7,23 +7,33 @@
 <?import javafx.scene.layout.*?>
 
 <fx:root type="GridPane"
-            xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            hgap="32" vgap="32">
+         xmlns="http://javafx.com/javafx"
+         xmlns:fx="http://javafx.com/fxml"
+         hgap="32" vgap="32">
 
     <VBox GridPane.rowIndex="0" GridPane.columnIndex="0">
-        <Label fx:id="totalIncome" />
-        <Label fx:id="totalExpenses" />
+        <HBox spacing="6">
+            <Label fx:id="totalIncome" text="Totala inkomster:" />
+            <Label fx:id="totalIncomeValue" />
+            <Label fx:id="totalIncome" text="kr" />
+        </HBox>
+        <HBox spacing="6">
+            <Label fx:id="totalExpenses" text="Totala utgifter:" />
+            <Label fx:id="totalExpensesValue" />
+            <Label fx:id="totalIncome" text="kr" />
+        </HBox>
     </VBox>
 
     <VBox GridPane.rowIndex="1" GridPane.columnIndex="0" spacing="32">
         <HBox spacing="12">
             <Label text="Lägg till ny inkomst:" />
+            <TextField fx:id="incomeCategoryField" promptText="Kategori" />
             <TextField fx:id="incomeTextField" onAction="#handleIncomeSubmit" />
             <Label text="kr" />
         </HBox>
         <HBox spacing="12">
             <Label text="Lägg till ny utgift:" />
+            <TextField fx:id="expenseCategoryField" promptText="Kategori" />
             <TextField fx:id="expenseTextField" onAction="#handleExpenseSubmit" />
             <Label text="kr" />
         </HBox>

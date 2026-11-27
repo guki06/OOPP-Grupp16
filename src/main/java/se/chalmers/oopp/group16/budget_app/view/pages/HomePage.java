@@ -1,5 +1,6 @@
 package se.chalmers.oopp.group16.budget_app.view.pages;
 
+import java.time.LocalDate;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -20,8 +21,12 @@ public class HomePage extends GridPane {
 
   @FXML Label totalIncome;
   @FXML Label totalExpenses;
+  @FXML Label totalIncomeValue;
+  @FXML Label totalExpensesValue;
   @FXML TextField incomeTextField;
   @FXML TextField expenseTextField;
+  @FXML TextField incomeCategoryField;
+  @FXML TextField expenseCategoryField;
   @FXML ListView<BudgetModel.RecentExpense> recentExpensesList;
   @FXML ListView<BudgetModel.RecentIncome> recentIncomesList;
 
@@ -47,7 +52,11 @@ public class HomePage extends GridPane {
                   setGraphic(null);
                 } else {
                   setText(
-                      expense.description() + " - " + expense.amount() + " kr - " + expense.date());
+                            expense.category()
+                          + " - "
+                          + expense.amount()
+                          + " kr - "
+                          + expense.date());
                 }
               }
             });
@@ -63,8 +72,7 @@ public class HomePage extends GridPane {
                   setText(null);
                   setGraphic(null);
                 } else {
-                  setText(
-                      income.description() + " - " + income.amount() + " kr - " + income.date());
+                  setText(income.category() + " - " + income.amount() + " kr - " + income.date());
                 }
               }
             });
@@ -82,6 +90,22 @@ public class HomePage extends GridPane {
               recentIncomesList.getItems().setAll(incomes);
             });
 
+    totalIncomeValue.setText(String.valueOf(model.budget().getTotalIncome()));
+    totalExpensesValue.setText(String.valueOf(model.budget().getTotalExpenses()));
+
+    model
+        .budget()
+        .onTotalIncomeChange(
+            total -> {
+              totalIncomeValue.setText(String.valueOf(total));
+            });
+    model
+        .budget()
+        .onTotalExpensesChange(
+            total -> {
+              totalExpensesValue.setText(String.valueOf(total));
+            });
+
     recentExpensesList.getItems().setAll(model.budget().getRecentExpenses());
     recentIncomesList.getItems().setAll(model.budget().getRecentIncomes());
   }
@@ -89,11 +113,15 @@ public class HomePage extends GridPane {
   @FXML
   private void handleIncomeSubmit() {
     String text = incomeTextField.getText();
+    String category = incomeCategoryField.getText();
     try {
       int amount = Integer.parseInt(text);
       services
           .budget()
-          .addNewRecentIncome(new BudgetModel.RecentIncome("test", amount, "2026-11-25"));
+          .addNewRecentIncome(
+              new BudgetModel.RecentIncome("test", amount, LocalDate.now().toString(), category));
+      incomeTextField.clear();
+      incomeCategoryField.clear();
     } catch (NumberFormatException ex) {
       logger.error("Invalid income value: " + text);
     }
@@ -102,11 +130,15 @@ public class HomePage extends GridPane {
   @FXML
   private void handleExpenseSubmit() {
     String text = expenseTextField.getText();
+    String category = expenseCategoryField.getText();
     try {
       int amount = Integer.parseInt(text);
       services
           .budget()
-          .addNewRecentExpense(new BudgetModel.RecentExpense("test", amount, "2026-11-25"));
+          .addNewRecentExpense(
+              new BudgetModel.RecentExpense("test", amount, LocalDate.now().toString(), category));
+      expenseTextField.clear();
+      expenseCategoryField.clear();
     } catch (NumberFormatException ex) {
       logger.error("Invalid expense value: " + text);
     }
