@@ -9,7 +9,10 @@ public class NavigationModel {
 
   public enum Page {
     HomePage,
-    AnotherPage,
+    CalendarPage,
+    StatisticsPage,
+    TransactionsPage,
+    SavingsPage,
   }
 
   ILogger logger;
