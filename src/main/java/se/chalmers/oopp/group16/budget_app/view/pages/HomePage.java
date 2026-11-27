@@ -52,9 +52,7 @@ public class HomePage extends GridPane {
                   setGraphic(null);
                 } else {
                   setText(
-                      expense.description()
-                          + " - "
-                          + expense.category()
+                            expense.category()
                           + " - "
                           + expense.amount()
                           + " kr - "
@@ -109,6 +107,8 @@ public class HomePage extends GridPane {
             });
 
     recentExpensesList.getItems().setAll(model.budget().getRecentExpenses());
+    recentIncomesList.getItems().setAll(model.budget().getRecentIncomes());
+
   }
 
   @FXML
@@ -121,6 +121,8 @@ public class HomePage extends GridPane {
           .budget()
           .addNewRecentIncome(
               new BudgetModel.RecentIncome("test", amount, LocalDate.now().toString(), category));
+      incomeTextField.clear();
+      incomeCategoryField.clear();
     } catch (NumberFormatException ex) {
       logger.error("Invalid income value: " + text);
     }
@@ -136,6 +138,8 @@ public class HomePage extends GridPane {
           .budget()
           .addNewRecentExpense(
               new BudgetModel.RecentExpense("test", amount, LocalDate.now().toString(), category));
+      expenseTextField.clear();
+      expenseCategoryField.clear();
     } catch (NumberFormatException ex) {
       logger.error("Invalid expense value: " + text);
     }
