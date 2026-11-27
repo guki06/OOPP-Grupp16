@@ -83,6 +83,7 @@ public class HomePage extends GridPane {
             });
 
     recentExpensesList.getItems().setAll(model.budget().getRecentExpenses());
+    recentIncomesList.getItems().setAll(model.budget().getRecentIncomes());
   }
 
   @FXML
