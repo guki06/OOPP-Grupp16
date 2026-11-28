@@ -16,10 +16,7 @@ class NavigationModelTest {
     NavigationService controller = new NavigationService(navigation);
     var notifications = new ArrayList<Page>();
 
-    navigation.onPagination(
-        newPage -> {
-          notifications.add(newPage);
-        });
+    navigation.onCurrentPageChange(newPage -> notifications.add(newPage));
 
     controller.goToPage(Page.AnotherPage);
 
@@ -27,16 +24,13 @@ class NavigationModelTest {
   }
 
   @Test
-  void navigatingToTheSamePage_DoesntNotifyListeners() {
+  void navigatingToTheSamePage_DoesNotNotifyListeners() {
     NavigationModel navigation =
         new NavigationModel(LoggerFactory.createVoidLogger(), Page.HomePage);
     NavigationService controller = new NavigationService(navigation);
     var notifications = new ArrayList<Page>();
 
-    navigation.onPagination(
-        newPage -> {
-          notifications.add(newPage);
-        });
+    navigation.onCurrentPageChange(newPage -> notifications.add(newPage));
 
     controller.goToPage(Page.HomePage);
 

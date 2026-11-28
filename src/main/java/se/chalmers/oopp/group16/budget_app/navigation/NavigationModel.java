@@ -1,9 +1,9 @@
 package se.chalmers.oopp.group16.budget_app.navigation;
 
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.function.Consumer;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
+import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableValue;
+import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 
 public class NavigationModel {
 
@@ -12,14 +12,12 @@ public class NavigationModel {
     AnotherPage,
   }
 
-  ILogger logger;
-  Page currentPage;
-
-  Collection<Consumer<Page>> paginationListeners = new ArrayList<>();
+  private final ILogger logger;
+  private final ObservableValue<Page> currentPage;
 
   public NavigationModel(ILogger logger, Page currentPage) {
     this.logger = logger;
-    this.currentPage = currentPage;
+    this.currentPage = new ObservableValue<>(currentPage);
   }
 
   public static NavigationModel defaultModel(ILogger logger) {
@@ -27,22 +25,14 @@ public class NavigationModel {
   }
 
   public Page getCurrentPage() {
-    return currentPage;
+    return currentPage.get();
   }
 
-  void setCurrentPage(Page page) {
-    if (page == currentPage) return;
-
-    this.currentPage = page;
-
-    logger.debug("Go to Page." + page.toString());
-
-    for (var listener : this.paginationListeners) {
-      listener.accept(page);
-    }
+  public Subscription onCurrentPageChange(Consumer<Page> consumer) {
+    return currentPage.subscribe(consumer);
   }
 
-  public void onPagination(Consumer<Page> listener) {
-    this.paginationListeners.add(listener);
+  public void setCurrentPage(Page page) {
+    currentPage.set(page);
   }
 }
