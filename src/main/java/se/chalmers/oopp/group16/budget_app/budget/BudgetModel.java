@@ -2,6 +2,8 @@ package se.chalmers.oopp.group16.budget_app.budget;
 
 import java.util.List;
 import java.util.function.Consumer;
+import se.chalmers.oopp.group16.budget_app.repository.ExpenseRepository;
+import se.chalmers.oopp.group16.budget_app.repository.IncomeRepository;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableList;
 import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableValue;
@@ -26,6 +28,14 @@ public class BudgetModel {
     this.totalExpenses = new ObservableValue<>(totalExpenses);
     this.recentIncomes = new ObservableList<>();
     this.recentExpenses = new ObservableList<>();
+  }
+
+  public static BudgetModel initialize(
+      IncomeRepository incomeRepo, ExpenseRepository expenseRepo, ILogger logger) {
+    var model = defaultModel(logger);
+    incomeRepo.findAll().forEach(model::addRecentIncome);
+    expenseRepo.findAll().forEach(model::addRecentExpense);
+    return model;
   }
 
   public static BudgetModel defaultModel(ILogger logger) {
