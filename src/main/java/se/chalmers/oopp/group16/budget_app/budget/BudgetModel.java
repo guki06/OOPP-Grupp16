@@ -3,6 +3,9 @@ package se.chalmers.oopp.group16.budget_app.budget;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+
+import se.chalmers.oopp.group16.budget_app.repository.ExpenseRepository;
+import se.chalmers.oopp.group16.budget_app.repository.IncomeRepository;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 
 public class BudgetModel {
@@ -22,13 +25,22 @@ public class BudgetModel {
 
   public record RecentExpense(String description, int amount, String date, String category) {}
 
-  public BudgetModel(ILogger logger, int totalIncome, int totalExpenses) {
-    this.totalIncome = totalIncome;
-    this.totalExpenses = totalExpenses;
+  private BudgetModel(ILogger logger) {
+    this.totalIncome = 0;
+    this.totalExpenses = 0;
+  }
+
+  public static BudgetModel initialize(IncomeRepository incomeRepo, ExpenseRepository expenseRepo, ILogger logger) {
+    var model = new BudgetModel(logger);
+
+    model.setRecentIncomes(incomeRepo.findAll());
+    model.setRecentExpenses(expenseRepo.findAll());
+
+    return model;
   }
 
   public static BudgetModel defaultModel(ILogger logger) {
-    return new BudgetModel(logger, 0, 0);
+    return new BudgetModel(logger);
   }
 
   public int getTotalIncome() {
@@ -49,6 +61,28 @@ public class BudgetModel {
   void addRecentExpense(RecentExpense expense) {
     recentExpenses.add(expense);
     totalExpenses += expense.amount();
+    notifyRecentExpensesListeners();
+    notifyTotalExpensesListeners();
+  }
+
+  void setRecentIncomes(List<RecentIncome> incomes) {
+    recentIncomes.clear();
+    totalIncome = 0;
+    for(var income : incomes) {
+      recentIncomes.add(income);
+      totalIncome += income.amount();
+    }
+    notifyRecentIncomesListeners();
+    notifyTotalIncomeListeners();
+  }
+
+  void setRecentExpenses(List<RecentExpense> expenses) {
+    recentExpenses.clear();
+    totalIncome = 0;
+    for(var expense : expenses) {
+      recentExpenses.add(expense);
+      totalIncome += expense.amount();
+    }
     notifyRecentExpensesListeners();
     notifyTotalExpensesListeners();
   }

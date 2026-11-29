@@ -52,11 +52,7 @@ public class HomePage extends GridPane {
                   setGraphic(null);
                 } else {
                   setText(
-                            expense.category()
-                          + " - "
-                          + expense.amount()
-                          + " kr - "
-                          + expense.date());
+                      expense.category() + " - " + expense.amount() + " kr - " + expense.date());
                 }
               }
             });
