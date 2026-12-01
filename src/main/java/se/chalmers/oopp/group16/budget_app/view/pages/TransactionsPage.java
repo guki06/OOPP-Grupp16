@@ -6,12 +6,14 @@ import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.AnchorPane;
 import se.chalmers.oopp.group16.budget_app.Model;
 import se.chalmers.oopp.group16.budget_app.Services;
+import se.chalmers.oopp.group16.budget_app.transactions.DateRange;
 import se.chalmers.oopp.group16.budget_app.transactions.TransactionsModel.Transaction;
 import se.chalmers.oopp.group16.budget_app.utils.DateFormatter;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
@@ -24,7 +26,7 @@ public class TransactionsPage extends AnchorPane {
   Model model;
   Services services;
 
-  @FXML ComboBox<String> dateRangeSelect;
+  @FXML ComboBox<DateRange> dateRangeSelect;
   @FXML TableView<Transaction> transactionsTable;
   @FXML TableColumn<Transaction, LocalDate> dateColumn;
   @FXML TableColumn<Transaction, String> accountColumn;
@@ -44,10 +46,17 @@ public class TransactionsPage extends AnchorPane {
 
   @FXML
   private void initialize() {
-    dateRangeSelect
-        .getItems()
-        .setAll("Today", "Yesterday", "Last 7 days", "Last 30 days", "This month");
-    dateRangeSelect.getSelectionModel().selectFirst();
+    dateRangeSelect.getItems().setAll(DateRange.values());
+    dateRangeSelect.setCellFactory(view -> createDateRangeCell());
+    dateRangeSelect.setButtonCell(createDateRangeCell());
+    dateRangeSelect.getSelectionModel().select(model.transactions().getDateRange());
+    dateRangeSelect.setOnAction(
+        event -> {
+          DateRange range = dateRangeSelect.getValue();
+          if (range != null) {
+            services.transactions().selectDateRange(range);
+          }
+        });
 
     dateColumn.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().date()));
     dateColumn.setCellFactory(
@@ -81,11 +90,34 @@ public class TransactionsPage extends AnchorPane {
             });
   }
 
+  private ListCell<DateRange> createDateRangeCell() {
+    return new ListCell<>() {
+      @Override
+      protected void updateItem(DateRange range, boolean empty) {
+        super.updateItem(range, empty);
+        if (empty || range == null) {
+          setText(null);
+        } else {
+          setText(
+              switch (range) {
+                case ALL -> "All";
+                case TODAY -> "Today";
+                case YESTERDAY -> "Yesterday";
+                case LAST_7_DAYS -> "Last 7 days";
+                case LAST_30_DAYS -> "Last 30 days";
+                case THIS_MONTH -> "This month";
+              });
+        }
+      }
+    };
+  }
+
   private void subscribeAndRefresh() {
     var transactions = model.transactions();
     transactionsSub =
-        transactions.onTransactionsChange(items -> transactionsTable.getItems().setAll(items));
-    transactionsTable.getItems().setAll(transactions.getTransactions());
+        transactions.onVisibleTransactionsChange(
+            items -> transactionsTable.getItems().setAll(items));
+    transactionsTable.getItems().setAll(transactions.getVisibleTransactions());
   }
 
   private void dispose() {

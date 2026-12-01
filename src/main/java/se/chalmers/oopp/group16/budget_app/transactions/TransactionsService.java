@@ -16,6 +16,10 @@ public class TransactionsService {
     logger.info("Edit transaction: " + transaction);
   }
 
+  public void selectDateRange(DateRange range) {
+    model.setDateRange(range);
+  }
+
   public void deleteTransaction(Transaction transaction) {
     model.removeTransaction(transaction);
     logger.info("Delete transaction: " + transaction);
