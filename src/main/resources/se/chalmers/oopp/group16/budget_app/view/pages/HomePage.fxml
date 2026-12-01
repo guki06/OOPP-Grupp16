@@ -13,12 +13,12 @@
 
     <VBox GridPane.rowIndex="0" GridPane.columnIndex="0">
         <HBox spacing="6">
-            <Label fx:id="totalIncome" text="Totala inkomster:" />
+            <Label fx:id="totalIncome" text="Total income:" />
             <Label fx:id="totalIncomeValue" />
             <Label fx:id="totalIncome" text="kr" />
         </HBox>
         <HBox spacing="6">
-            <Label fx:id="totalExpenses" text="Totala utgifter:" />
+            <Label fx:id="totalExpenses" text="Total expenses:" />
             <Label fx:id="totalExpensesValue" />
             <Label fx:id="totalIncome" text="kr" />
         </HBox>
@@ -26,27 +26,27 @@
 
     <VBox GridPane.rowIndex="1" GridPane.columnIndex="0" spacing="32">
         <HBox spacing="12">
-            <Label text="Lägg till ny inkomst:" />
-            <TextField fx:id="incomeCategoryField" promptText="Kategori" />
+            <Label text="Add a new income:" />
+            <TextField fx:id="incomeCategoryField" promptText="Category" />
             <TextField fx:id="incomeTextField" onAction="#handleIncomeSubmit" />
             <Label text="kr" />
         </HBox>
         <HBox spacing="12">
-            <Label text="Lägg till ny utgift:" />
-            <TextField fx:id="expenseCategoryField" promptText="Kategori" />
+            <Label text="Add a new expense:" />
+            <TextField fx:id="expenseCategoryField" promptText="Category" />
             <TextField fx:id="expenseTextField" onAction="#handleExpenseSubmit" />
             <Label text="kr" />
         </HBox>
     </VBox>
 
     <VBox GridPane.rowIndex="0" GridPane.columnIndex="1" spacing="6">
-        <Label text="Senaste utgifter" />
+        <Label text="Recent expenses" />
         <ListView fx:id="recentExpensesList" />
         <!--<VBox spacing="6" fx:id="recentExpensesList" />-->
     </VBox>
 
     <VBox GridPane.rowIndex="0" GridPane.columnIndex="2" spacing="6">
-        <Label text="Senaste inkomster" />
+        <Label text="Recent income:" />
         <ListView fx:id="recentIncomesList" />
         <!--<VBox spacing="6" fx:id="recentIncomesList" />-->
     </VBox>
