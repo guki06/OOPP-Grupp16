@@ -12,7 +12,7 @@ import se.chalmers.oopp.group16.budget_app.view.pages.HomePage;
 import se.chalmers.oopp.group16.budget_app.view.pages.SavingsPage;
 import se.chalmers.oopp.group16.budget_app.view.pages.StatisticsPage;
 import se.chalmers.oopp.group16.budget_app.view.pages.TransactionsPage;
-import se.chalmers.oopp.group16.budget_app.view.pages.CalendarPage;
+import se.chalmers.oopp.group16.budget_app.view.pages.BudgetPage;
 
 public class MainLayout extends BorderPane {
 
@@ -46,8 +46,8 @@ public class MainLayout extends BorderPane {
   }
 
   @FXML
-  private void showCalendarPage() {
-    services.nav().goToPage(Page.CalendarPage);
+  private void showSavingsPage() {
+    services.nav().goToPage(Page.SavingsPage);
   }
 
   @FXML
@@ -57,7 +57,7 @@ public class MainLayout extends BorderPane {
 
   @FXML
   private void showBudgetPage() {
-    services.nav().goToPage(Page.SavingsPage);
+    services.nav().goToPage(Page.BudgetPage);
   }
 
   @FXML
@@ -68,7 +68,7 @@ public class MainLayout extends BorderPane {
   private Parent getPage(Page p) {
     return switch (p) {
       case Page.HomePage -> new HomePage(logger, model, services);
-      case Page.CalendarPage -> new CalendarPage(logger, model, services);
+      case Page.BudgetPage -> new BudgetPage(logger, model, services);
       case Page.SavingsPage -> new SavingsPage(logger, model, services);
       case Page.StatisticsPage -> new StatisticsPage(logger, model, services);
       case Page.TransactionsPage -> new TransactionsPage(logger, model, services);

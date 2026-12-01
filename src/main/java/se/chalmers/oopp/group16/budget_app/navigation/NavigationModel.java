@@ -9,7 +9,7 @@ public class NavigationModel {
 
   public enum Page {
     HomePage,
-    CalendarPage,
+    BudgetPage,
     StatisticsPage,
     TransactionsPage,
     SavingsPage,

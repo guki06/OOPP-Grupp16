@@ -15,6 +15,6 @@ public class StatisticsPage extends AnchorPane {
     this.logger = logger;
     this.model = model;
     this.services = services;
-    ViewLoader.loadComponent(this, getClass().getResource("StatisticsPage.fxml.fxml"));
+    ViewLoader.loadComponent(this, getClass().getResource("StatisticsPage.fxml"));
   }
 }
