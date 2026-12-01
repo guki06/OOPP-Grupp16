@@ -8,8 +8,11 @@ import se.chalmers.oopp.group16.budget_app.Services;
 import se.chalmers.oopp.group16.budget_app.navigation.NavigationModel.Page;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
-import se.chalmers.oopp.group16.budget_app.view.pages.AnotherPage;
 import se.chalmers.oopp.group16.budget_app.view.pages.HomePage;
+import se.chalmers.oopp.group16.budget_app.view.pages.SavingsPage;
+import se.chalmers.oopp.group16.budget_app.view.pages.StatisticsPage;
+import se.chalmers.oopp.group16.budget_app.view.pages.TransactionsPage;
+import se.chalmers.oopp.group16.budget_app.view.pages.BudgetPage;
 
 public class MainLayout extends BorderPane {
 
@@ -43,14 +46,32 @@ public class MainLayout extends BorderPane {
   }
 
   @FXML
-  private void showAnotherPage() {
-    services.nav().goToPage(Page.AnotherPage);
+  private void showSavingsPage() {
+    services.nav().goToPage(Page.SavingsPage);
+  }
+
+  @FXML
+  private void showStatisticsPage() {
+    services.nav().goToPage(Page.StatisticsPage);
+  }
+
+  @FXML
+  private void showBudgetPage() {
+    services.nav().goToPage(Page.BudgetPage);
+  }
+
+  @FXML
+  private void showTransactionsPage() {
+    services.nav().goToPage(Page.TransactionsPage);
   }
 
   private Parent getPage(Page p) {
     return switch (p) {
       case Page.HomePage -> new HomePage(logger, model, services);
-      case Page.AnotherPage -> new AnotherPage(logger, model, services);
+      case Page.BudgetPage -> new BudgetPage(logger, model, services);
+      case Page.SavingsPage -> new SavingsPage(logger, model, services);
+      case Page.StatisticsPage -> new StatisticsPage(logger, model, services);
+      case Page.TransactionsPage -> new TransactionsPage(logger, model, services);
     };
   }
 }

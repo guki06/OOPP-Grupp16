@@ -21,7 +21,7 @@ class NavigationModelTest {
           notifications.add(newPage);
         });
 
-    controller.goToPage(Page.AnotherPage);
+    controller.goToPage(Page.BudgetPage);
 
     assertEquals(notifications.size(), 1);
   }
