@@ -12,6 +12,7 @@ import se.chalmers.oopp.group16.budget_app.Services;
 import se.chalmers.oopp.group16.budget_app.budget.BudgetModel;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
+import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 
 public class HomePage extends GridPane {
 
@@ -19,8 +20,6 @@ public class HomePage extends GridPane {
   Model model;
   Services services;
 
-  @FXML Label totalIncome;
-  @FXML Label totalExpenses;
   @FXML Label totalIncomeValue;
   @FXML Label totalExpensesValue;
   @FXML TextField incomeTextField;
@@ -29,6 +28,11 @@ public class HomePage extends GridPane {
   @FXML TextField expenseCategoryField;
   @FXML ListView<BudgetModel.RecentExpense> recentExpensesList;
   @FXML ListView<BudgetModel.RecentIncome> recentIncomesList;
+
+  Subscription totalIncomeSub;
+  Subscription totalExpensesSub;
+  Subscription recentIncomesSub;
+  Subscription recentExpensesSub;
 
   public HomePage(ILogger logger, Model model, Services services) {
     this.logger = logger;
@@ -73,37 +77,40 @@ public class HomePage extends GridPane {
               }
             });
 
-    model
-        .budget()
-        .onRecentExpensesChange(
-            expenses -> {
-              recentExpensesList.getItems().setAll(expenses);
+    sceneProperty()
+        .addListener(
+            (property, oldScene, newScene) -> {
+              if (newScene == null) {
+                dispose();
+              } else if (oldScene == null) {
+                subscribeAndRefresh();
+              }
             });
-    model
-        .budget()
-        .onRecentIncomesChange(
-            incomes -> {
-              recentIncomesList.getItems().setAll(incomes);
-            });
+  }
+
+  private void subscribeAndRefresh() {
+    var budget = model.budget();
+
+    recentExpensesSub =
+        budget.onRecentExpensesChange(expenses -> recentExpensesList.getItems().setAll(expenses));
+    recentIncomesSub =
+        budget.onRecentIncomesChange(incomes -> recentIncomesList.getItems().setAll(incomes));
+    totalIncomeSub =
+        budget.onTotalIncomeChange(total -> totalIncomeValue.setText(String.valueOf(total)));
+    totalExpensesSub =
+        budget.onTotalExpensesChange(total -> totalExpensesValue.setText(String.valueOf(total)));
 
     totalIncomeValue.setText(String.valueOf(model.budget().getTotalIncome()));
     totalExpensesValue.setText(String.valueOf(model.budget().getTotalExpenses()));
-
-    model
-        .budget()
-        .onTotalIncomeChange(
-            total -> {
-              totalIncomeValue.setText(String.valueOf(total));
-            });
-    model
-        .budget()
-        .onTotalExpensesChange(
-            total -> {
-              totalExpensesValue.setText(String.valueOf(total));
-            });
-
     recentExpensesList.getItems().setAll(model.budget().getRecentExpenses());
     recentIncomesList.getItems().setAll(model.budget().getRecentIncomes());
+  }
+
+  private void dispose() {
+    recentIncomesSub.unsubscribe();
+    recentExpensesSub.unsubscribe();
+    totalIncomeSub.unsubscribe();
+    totalExpensesSub.unsubscribe();
   }
 
   @FXML

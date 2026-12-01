@@ -1,30 +1,31 @@
 package se.chalmers.oopp.group16.budget_app.budget;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
+import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableList;
+import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableValue;
+import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 
 public class BudgetModel {
-  private int totalIncome;
-  private int totalExpenses;
 
-  private final List<RecentIncome> recentIncomes = new ArrayList<>();
-  private final List<RecentExpense> recentExpenses = new ArrayList<>();
+  ILogger logger;
 
-  private final List<Consumer<List<RecentIncome>>> recentIncomeListeners = new ArrayList<>();
-  private final List<Consumer<List<RecentExpense>>> recentExpensesListeners = new ArrayList<>();
+  ObservableValue<Integer> totalIncome;
+  ObservableValue<Integer> totalExpenses;
 
-  private final List<Consumer<Integer>> totalIncomeListeners = new ArrayList<>();
-  private final List<Consumer<Integer>> totalExpensesListeners = new ArrayList<>();
+  ObservableList<RecentIncome> recentIncomes;
+  ObservableList<RecentExpense> recentExpenses;
 
   public record RecentIncome(String description, int amount, String date, String category) {}
 
   public record RecentExpense(String description, int amount, String date, String category) {}
 
   public BudgetModel(ILogger logger, int totalIncome, int totalExpenses) {
-    this.totalIncome = totalIncome;
-    this.totalExpenses = totalExpenses;
+    this.totalIncome = new ObservableValue<>(totalIncome);
+    this.totalExpenses = new ObservableValue<>(totalExpenses);
+    this.recentIncomes = new ObservableList<>();
+    this.recentExpenses = new ObservableList<>();
   }
 
   public static BudgetModel defaultModel(ILogger logger) {
@@ -32,72 +33,44 @@ public class BudgetModel {
   }
 
   public int getTotalIncome() {
-    return this.totalIncome;
+    return this.totalIncome.get();
   }
 
   public int getTotalExpenses() {
-    return this.totalExpenses;
+    return this.totalExpenses.get();
+  }
+
+  public List<RecentIncome> getRecentIncomes() {
+    return recentIncomes.get();
+  }
+
+  public List<RecentExpense> getRecentExpenses() {
+    return this.recentExpenses.get();
   }
 
   void addRecentIncome(RecentIncome income) {
     recentIncomes.add(income);
-    totalIncome += income.amount();
-    notifyRecentIncomesListeners();
-    notifyTotalIncomeListeners();
+    totalIncome.set(totalIncome.get() + income.amount());
   }
 
   void addRecentExpense(RecentExpense expense) {
     recentExpenses.add(expense);
-    totalExpenses += expense.amount();
-    notifyRecentExpensesListeners();
-    notifyTotalExpensesListeners();
+    totalExpenses.set(totalExpenses.get() + expense.amount());
   }
 
-  void notifyRecentIncomesListeners() {
-    for (var listener : recentIncomeListeners) {
-      listener.accept(recentIncomes);
-    }
+  public Subscription onRecentExpensesChange(Consumer<List<RecentExpense>> listener) {
+    return recentExpenses.subscribe(listener);
   }
 
-  void notifyRecentExpensesListeners() {
-    for (var listener : recentExpensesListeners) {
-      listener.accept(recentExpenses);
-    }
+  public Subscription onRecentIncomesChange(Consumer<List<RecentIncome>> listener) {
+    return recentIncomes.subscribe(listener);
   }
 
-  void notifyTotalIncomeListeners() {
-    for (var listener : totalIncomeListeners) {
-      listener.accept(totalIncome);
-    }
+  public Subscription onTotalIncomeChange(Consumer<Integer> listener) {
+    return totalIncome.subscribe(listener);
   }
 
-  void notifyTotalExpensesListeners() {
-    for (var listener : totalExpensesListeners) {
-      listener.accept(totalExpenses);
-    }
-  }
-
-  public List<RecentExpense> getRecentExpenses() {
-    return recentExpenses;
-  }
-
-  public List<RecentIncome> getRecentIncomes() {
-    return recentIncomes;
-  }
-
-  public void onRecentExpensesChange(Consumer<List<RecentExpense>> listener) {
-    recentExpensesListeners.add(listener);
-  }
-
-  public void onRecentIncomesChange(Consumer<List<RecentIncome>> listener) {
-    recentIncomeListeners.add(listener);
-  }
-
-  public void onTotalIncomeChange(Consumer<Integer> listener) {
-    totalIncomeListeners.add(listener);
-  }
-
-  public void onTotalExpensesChange(Consumer<Integer> listener) {
-    totalExpensesListeners.add(listener);
+  public Subscription onTotalExpensesChange(Consumer<Integer> listener) {
+    return totalExpenses.subscribe(listener);
   }
 }

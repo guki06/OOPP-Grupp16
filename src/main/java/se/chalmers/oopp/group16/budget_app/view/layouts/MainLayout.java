@@ -31,7 +31,7 @@ public class MainLayout extends BorderPane {
   private void initialize() {
     model
         .nav()
-        .onPagination(
+        .onCurrentPageChange(
             page -> {
               setCenter(getPage(page));
             });
