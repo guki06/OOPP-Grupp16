@@ -1,7 +1,10 @@
 package se.chalmers.oopp.group16.budget_app.transactions;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
+import se.chalmers.oopp.group16.budget_app.utils.DateFormatter;
 import se.chalmers.oopp.group16.budget_app.utils.MoneyFormatter;
 import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableList;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
@@ -10,7 +13,19 @@ public class TransactionsModel {
   private final ObservableList<Transaction> transactions;
 
   public record Transaction(
-      String date, String account, String notes, String category, int amount) {
+      LocalDate date, String account, String notes, String category, int amount) {
+    public Transaction {
+      Objects.requireNonNull(date, "date");
+    }
+
+    public Transaction(String date, String account, String notes, String category, int amount) {
+      this(DateFormatter.parse(date), account, notes, category, amount);
+    }
+
+    public String formattedDate() {
+      return DateFormatter.format(date);
+    }
+
     public String formattedAmount() {
       return MoneyFormatter.format(amount);
     }

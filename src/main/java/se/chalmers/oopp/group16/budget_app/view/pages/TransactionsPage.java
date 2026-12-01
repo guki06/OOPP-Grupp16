@@ -1,15 +1,19 @@
 package se.chalmers.oopp.group16.budget_app.view.pages;
 
+import java.time.LocalDate;
 import java.util.function.Function;
+import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.AnchorPane;
 import se.chalmers.oopp.group16.budget_app.Model;
 import se.chalmers.oopp.group16.budget_app.Services;
 import se.chalmers.oopp.group16.budget_app.transactions.TransactionsModel.Transaction;
+import se.chalmers.oopp.group16.budget_app.utils.DateFormatter;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
@@ -22,7 +26,7 @@ public class TransactionsPage extends AnchorPane {
 
   @FXML ComboBox<String> dateRangeSelect;
   @FXML TableView<Transaction> transactionsTable;
-  @FXML TableColumn<Transaction, String> dateColumn;
+  @FXML TableColumn<Transaction, LocalDate> dateColumn;
   @FXML TableColumn<Transaction, String> accountColumn;
   @FXML TableColumn<Transaction, String> notesColumn;
   @FXML TableColumn<Transaction, String> categoryColumn;
@@ -45,7 +49,16 @@ public class TransactionsPage extends AnchorPane {
         .setAll("Today", "Yesterday", "Last 7 days", "Last 30 days", "This month");
     dateRangeSelect.getSelectionModel().selectFirst();
 
-    setTextColumn(dateColumn, Transaction::date);
+    dateColumn.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().date()));
+    dateColumn.setCellFactory(
+        column ->
+            new TableCell<>() {
+              @Override
+              protected void updateItem(LocalDate date, boolean empty) {
+                super.updateItem(date, empty);
+                setText(empty || date == null ? null : DateFormatter.format(date));
+              }
+            });
     setTextColumn(accountColumn, Transaction::account);
     setTextColumn(notesColumn, Transaction::notes);
     setTextColumn(categoryColumn, Transaction::category);
