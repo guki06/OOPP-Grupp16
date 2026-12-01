@@ -17,6 +17,7 @@ public class TransactionsService {
   }
 
   public void deleteTransaction(Transaction transaction) {
+    model.removeTransaction(transaction);
     logger.info("Delete transaction: " + transaction);
   }
 }
