@@ -9,8 +9,10 @@ import javafx.scene.control.TableView;
 import javafx.scene.layout.AnchorPane;
 import se.chalmers.oopp.group16.budget_app.Model;
 import se.chalmers.oopp.group16.budget_app.Services;
+import se.chalmers.oopp.group16.budget_app.transactions.TransactionsModel.Transaction;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
+import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 import se.chalmers.oopp.group16.budget_app.view.components.ActionsCell;
 
 public class TransactionsPage extends AnchorPane {
@@ -26,6 +28,8 @@ public class TransactionsPage extends AnchorPane {
   @FXML TableColumn<Transaction, String> categoryColumn;
   @FXML TableColumn<Transaction, String> amountColumn;
   @FXML TableColumn<Transaction, Void> actionsColumn;
+
+  Subscription transactionsSub;
 
   public TransactionsPage(ILogger logger, Model model, Services services) {
     this.logger = logger;
@@ -50,21 +54,36 @@ public class TransactionsPage extends AnchorPane {
     actionsColumn.setCellFactory(
         column ->
             new ActionsCell<>(
-                transaction -> logger.info("Edit transaction: " + transaction),
-                transaction -> logger.info("Delete transaction: " + transaction)));
+                services.transactions()::editTransaction,
+                services.transactions()::deleteTransaction));
     transactionsTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-    transactionsTable
-        .getItems()
-        .setAll(
-            new Transaction("1 Dec 26", "Maestro", "Lorem ipsum", "Resor", "3 200"),
-            new Transaction("1 Dec 26", "Maestro", "Lorem ipsum", "Mat", "-146"));
+    sceneProperty()
+        .addListener(
+            (property, oldScene, newScene) -> {
+              if (newScene == null) {
+                dispose();
+              } else if (oldScene == null) {
+                subscribeAndRefresh();
+              }
+            });
+  }
+
+  private void subscribeAndRefresh() {
+    var transactions = model.transactions();
+    transactionsSub =
+        transactions.onTransactionsChange(items -> transactionsTable.getItems().setAll(items));
+    transactionsTable.getItems().setAll(transactions.getTransactions());
+  }
+
+  private void dispose() {
+    if (transactionsSub != null) {
+      transactionsSub.unsubscribe();
+      transactionsSub = null;
+    }
   }
 
   private void setTextColumn(
       TableColumn<Transaction, String> column, Function<Transaction, String> value) {
     column.setCellValueFactory(cell -> new ReadOnlyStringWrapper(value.apply(cell.getValue())));
   }
-
-  private record Transaction(
-      String date, String account, String notes, String category, String amount) {}
 }

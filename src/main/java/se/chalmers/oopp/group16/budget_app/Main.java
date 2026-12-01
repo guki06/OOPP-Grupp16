@@ -16,7 +16,7 @@ public class Main extends Application {
   public Main() {
     logger = LoggerFactory.createStdoutLogger();
     model = Model.defaultModel(logger);
-    services = new Services(model);
+    services = new Services(model, logger);
   }
 
   @Override
