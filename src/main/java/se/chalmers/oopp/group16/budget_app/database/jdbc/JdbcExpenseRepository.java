@@ -45,7 +45,7 @@ public class JdbcExpenseRepository implements ExpenseRepository {
     }
   }
 
-  private RecentExpense mapRow(ResultSet result) throws SQLException {
+  private static RecentExpense mapRow(ResultSet result) throws SQLException {
     return new RecentExpense(
         result.getString("description"),
         result.getInt("amount"),
