@@ -1,6 +1,7 @@
 package se.chalmers.oopp.group16.budget_app.database;
 
 import javax.sql.DataSource;
+import org.sqlite.SQLiteConfig;
 import org.sqlite.SQLiteDataSource;
 
 public class DatabaseConfig {
@@ -12,9 +13,9 @@ public class DatabaseConfig {
     config.enforceForeignKeys(true);
     config.setBusyTimeout(5000);
 
-    var dataSource = new SQLiteDataSource();
+    var dataSource = new SQLiteDataSource(config);
     dataSource.setUrl("jdbc:sqlite:" + path);
-    
+
     return dataSource;
   }
 }
