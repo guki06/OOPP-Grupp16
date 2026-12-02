@@ -5,7 +5,7 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javax.sql.DataSource;
 import se.chalmers.oopp.group16.budget_app.database.DatabaseConfig;
-import se.chalmers.oopp.group16.budget_app.database.DatabaseInitializer;
+import se.chalmers.oopp.group16.budget_app.database.MigrationRunner;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.logger.LoggerFactory;
 import se.chalmers.oopp.group16.budget_app.view.layouts.MainLayout;
@@ -27,7 +27,7 @@ public class Main extends Application {
   @Override
   public void init() throws Exception {
     super.init();
-    new DatabaseInitializer(dataSource, logger).initialize();
+    new MigrationRunner(dataSource, logger).migrate();
   }
 
   @Override
