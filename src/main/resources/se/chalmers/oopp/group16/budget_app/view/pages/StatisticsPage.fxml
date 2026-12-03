@@ -1,12 +1,62 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
+<?import javafx.scene.chart.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<fx:root type="AnchorPane" xmlns="http://javafx.com/javafx"
+<fx:root type="AnchorPane"
+         xmlns="http://javafx.com/javafx"
          xmlns:fx="http://javafx.com/fxml">
+    <ScrollPane fitToWidth="true"
+                AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"
+                AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+        <content>
+            <VBox spacing="16" style="-fx-padding: 20;">
+                <Label text="Statistik"
+                       style="-fx-font-size: 24px; -fx-font-weight: bold;" />
 
+                <FlowPane hgap="24" vgap="12">
+                    <VBox spacing="4">
+                        <Label text="Totala utgifter" />
+                        <Label fx:id="totalExpensesLabel" />
+                    </VBox>
+                    <VBox spacing="4">
+                        <Label text="Totala inkomster" />
+                        <Label fx:id="totalIncomeLabel" />
+                    </VBox>
+                    <VBox spacing="4">
+                        <Label text="Resultat" />
+                        <Label fx:id="resultLabel" />
+                    </VBox>
+                    <VBox spacing="4">
+                        <Label text="Största utgiftskategori" />
+                        <Label fx:id="largestCategoryLabel" />
+                    </VBox>
+                </FlowPane>
+
+                <PieChart fx:id="categoryChart" title="Utgifter per kategori"
+                          animated="false" prefHeight="300" />
+
+                <LineChart fx:id="dailyExpensesChart" title="Utgifter per dag"
+                           animated="false" prefHeight="300">
+                    <xAxis>
+                        <NumberAxis label="Dag i månaden" />
+                    </xAxis>
+                    <yAxis>
+                        <NumberAxis label="Utgifter (kr)" />
+                    </yAxis>
+                </LineChart>
+
+                <BarChart fx:id="monthlyResultChart" title="Resultat per månad"
+                          animated="false" prefHeight="300">
+                    <xAxis>
+                        <CategoryAxis label="Månad" />
+                    </xAxis>
+                    <yAxis>
+                        <NumberAxis label="Resultat (kr)" />
+                    </yAxis>
+                </BarChart>
+            </VBox>
+        </content>
+    </ScrollPane>
 </fx:root>
