@@ -1,6 +1,9 @@
 package se.chalmers.oopp.group16.budget_app.budget;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableList;
@@ -16,6 +19,7 @@ public class BudgetModel {
 
   ObservableList<RecentIncome> recentIncomes;
   ObservableList<RecentExpense> recentExpenses;
+  private final Map<String, Integer> categoryLimits = new LinkedHashMap<>();
 
   public record RecentIncome(String description, int amount, String date, String category) {}
 
@@ -46,6 +50,22 @@ public class BudgetModel {
 
   public List<RecentExpense> getRecentExpenses() {
     return this.recentExpenses.get();
+  }
+
+  public Map<String, Integer> getCategoryLimits() {
+    return Collections.unmodifiableMap(new LinkedHashMap<>(categoryLimits));
+  }
+
+  void setCategoryLimit(String category, int limit) {
+    boolean duplicate =
+        categoryLimits.keySet().stream().anyMatch(existing -> existing.equalsIgnoreCase(category));
+    if (!duplicate) {
+      categoryLimits.put(category, limit);
+    }
+  }
+
+  void removeCategoryLimit(String category) {
+    categoryLimits.remove(category);
   }
 
   void addRecentIncome(RecentIncome income) {
