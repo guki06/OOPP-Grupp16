@@ -72,7 +72,7 @@ public class MigrationRunner {
     }
   }
 
-  private void executeSqlFile(Connection connection, String resourcePath)
+  static void executeSqlFile(Connection connection, String resourcePath)
       throws IOException, SQLException {
     String sql;
     try (var input = MigrationRunner.class.getResourceAsStream(resourcePath)) {
@@ -83,10 +83,11 @@ public class MigrationRunner {
     }
 
     try (var statement = connection.createStatement()) {
-      statement.execute(sql);
+      // SQLite JDBC executes all statements in the file via executeUpdate.
+      statement.executeUpdate(sql);
     } catch (SQLException ex) {
       throw new SQLException(
-          "Failed to execute migration " + resourcePath + ": " + ex.getMessage(), ex);
+          "Failed to execute SQL file " + resourcePath + ": " + ex.getMessage(), ex);
     }
   }
 }

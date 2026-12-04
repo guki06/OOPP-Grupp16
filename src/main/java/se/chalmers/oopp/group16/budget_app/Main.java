@@ -20,7 +20,7 @@ public class Main extends Application {
 
   public Main() {
     logger = LoggerFactory.createStdoutLogger();
-    dataSource = DatabaseConfig.create("data/db.sqlite");
+    dataSource = DatabaseConfig.create(DatabaseConfig.DEFAULT_PATH);
   }
 
   @Override

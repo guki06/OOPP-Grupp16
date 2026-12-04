@@ -5,6 +5,8 @@ import org.sqlite.SQLiteConfig;
 import org.sqlite.SQLiteDataSource;
 
 public class DatabaseConfig {
+  public static final String DEFAULT_PATH = "data/db.sqlite";
+
   private DatabaseConfig() {}
 
   public static DataSource create(String path) {
