@@ -25,8 +25,7 @@ public class MigrationRunner {
         bootstrap(connection);
         version = readOrInitializeVersion(connection);
         if (version == 0) {
-          executeSqlFile(connection, "migrations/v0001/01-create-incomes.sql");
-          executeSqlFile(connection, "migrations/v0001/02-create-expenses.sql");
+          executeSqlFile(connection, "migrations/v0001/01-create-transactions.sql");
           try (var statement = connection.createStatement()) {
             statement.executeUpdate("UPDATE schema_version SET version = 1 WHERE id = 1");
           }

@@ -17,13 +17,14 @@ public class TransactionsModel {
   private final Clock clock;
 
   public record Transaction(
-      LocalDate date, String account, String notes, String category, int amount) {
+      long id,
+      LocalDate date,
+      String account,
+      String notes,
+      String category,
+      long amountMilliunits) {
     public Transaction {
       Objects.requireNonNull(date, "date");
-    }
-
-    public Transaction(String date, String account, String notes, String category, int amount) {
-      this(DateFormatter.parse(date), account, notes, category, amount);
     }
 
     public String formattedDate() {
@@ -31,41 +32,18 @@ public class TransactionsModel {
     }
 
     public String formattedAmount() {
-      return MoneyFormatter.format(amount);
+      return MoneyFormatter.format(amountMilliunits);
     }
   }
 
-  public TransactionsModel(ObservableList<Transaction> transactions) {
-    this(transactions, Clock.systemDefaultZone());
+  public TransactionsModel(List<Transaction> initialTransactions) {
+    this(new ObservableList<>(), Clock.systemDefaultZone());
+    initialTransactions.forEach(transactions::add);
   }
 
   public TransactionsModel(ObservableList<Transaction> transactions, Clock clock) {
     this.transactions = transactions;
     this.clock = clock;
-  }
-
-  public static TransactionsModel dummyModel() {
-    return dummyModel(Clock.systemDefaultZone());
-  }
-
-  public static TransactionsModel dummyModel(Clock clock) {
-    LocalDate today = LocalDate.now(clock);
-    var transactions = new ObservableList<Transaction>();
-    transactions.add(new Transaction(today, "Maestro", "Travel refund", "Travel", 3_200_000));
-    transactions.add(new Transaction(today, "Maestro", "Lunch", "Food", -146_000));
-    transactions.add(new Transaction(today.minusDays(1), "Visa", "Groceries", "Food", -523_500));
-    transactions.add(
-        new Transaction(today.minusDays(2), "Maestro", "Bus ticket", "Travel", -36_000));
-    transactions.add(new Transaction(today.minusDays(3), "Visa", "Coffee", "Food", -42_500));
-    transactions.add(
-        new Transaction(today.minusDays(4), "Maestro", "Salary", "Income", 25_000_000));
-    transactions.add(
-        new Transaction(today.minusDays(5), "Visa", "Cinema", "Entertainment", -159_000));
-    transactions.add(new Transaction(today.minusDays(6), "Maestro", "Rent", "Housing", -7_500_000));
-    transactions.add(
-        new Transaction(today.minusDays(7), "Visa", "Train ticket", "Travel", -295_750));
-    transactions.add(new Transaction(today.minusDays(8), "Maestro", "Refund", "Shopping", 349_900));
-    return new TransactionsModel(transactions, clock);
   }
 
   public List<Transaction> getTransactions() {

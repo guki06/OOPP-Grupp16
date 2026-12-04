@@ -2,6 +2,7 @@ package se.chalmers.oopp.group16.budget_app;
 
 import se.chalmers.oopp.group16.budget_app.budget.BudgetService;
 import se.chalmers.oopp.group16.budget_app.navigation.NavigationService;
+import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository;
 import se.chalmers.oopp.group16.budget_app.transactions.TransactionsService;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 
@@ -10,10 +11,10 @@ public class Services {
   private final NavigationService nav;
   private final TransactionsService transactions;
 
-  public Services(Model model, ILogger logger) {
+  public Services(Model model, TransactionRepository repository, ILogger logger) {
     this.budget = new BudgetService(model.budget());
     this.nav = new NavigationService(model.nav());
-    this.transactions = new TransactionsService(model.transactions(), logger);
+    this.transactions = new TransactionsService(model.transactions(), repository, logger);
   }
 
   public BudgetService budget() {
