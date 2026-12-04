@@ -85,7 +85,6 @@ public class HomePage extends GridPane {
     subscriptions.add(budget.onTotalIncomeChange(total -> updateDashboard()));
     subscriptions.add(budget.onTotalExpensesChange(total -> updateDashboard()));
 
-    // Kan tas bort om prenumerationerna ovan skickar nuvarande värde direkt
     recentExpensesList.getItems().setAll(budget.getRecentExpenses());
     recentIncomesList.getItems().setAll(budget.getRecentIncomes());
     updateDashboard();
@@ -105,7 +104,7 @@ public class HomePage extends GridPane {
             services
                 .budget()
                 .addNewRecentIncome(
-                    // TODO: byt ut "test" mot ett riktigt värde
+
                     new BudgetModel.RecentIncome(
                         "test", amount, LocalDate.now().toString(), category)));
   }
@@ -119,7 +118,7 @@ public class HomePage extends GridPane {
             services
                 .budget()
                 .addNewRecentExpense(
-                    // TODO: byt ut "test" mot ett riktigt värde
+
                     new BudgetModel.RecentExpense(
                         "test", amount, LocalDate.now().toString(), category)));
   }
