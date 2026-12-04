@@ -1,10 +1,15 @@
 package se.chalmers.oopp.group16.budget_app.view.pages;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import se.chalmers.oopp.group16.budget_app.Model;
@@ -16,23 +21,24 @@ import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 
 public class HomePage extends GridPane {
 
-  ILogger logger;
-  Model model;
-  Services services;
+  private static final String ERROR_STYLE = "-fx-border-color: red; -fx-border-radius: 3;";
+  private final ILogger logger;
+  private final Model model;
+  private final Services services;
+  private final List<Subscription> subscriptions = new ArrayList<>();
 
-  @FXML Label totalIncomeValue;
-  @FXML Label totalExpensesValue;
-  @FXML TextField incomeTextField;
-  @FXML TextField expenseTextField;
-  @FXML TextField incomeCategoryField;
-  @FXML TextField expenseCategoryField;
-  @FXML ListView<BudgetModel.RecentExpense> recentExpensesList;
-  @FXML ListView<BudgetModel.RecentIncome> recentIncomesList;
-
-  Subscription totalIncomeSub;
-  Subscription totalExpensesSub;
-  Subscription recentIncomesSub;
-  Subscription recentExpensesSub;
+  @FXML private Label totalIncomeValue;
+  @FXML private Label totalExpensesValue;
+  @FXML private Label remainingValue;
+  @FXML private Label spentValue;
+  @FXML private Label spendingPercentage;
+  @FXML private ProgressBar spendingProgress;
+  @FXML private TextField incomeTextField;
+  @FXML private TextField incomeCategoryField;
+  @FXML private TextField expenseTextField;
+  @FXML private TextField expenseCategoryField;
+  @FXML private ListView<BudgetModel.RecentExpense> recentExpensesList;
+  @FXML private ListView<BudgetModel.RecentIncome> recentIncomesList;
 
   public HomePage(ILogger logger, Model model, Services services) {
     this.logger = logger;
@@ -43,39 +49,8 @@ public class HomePage extends GridPane {
 
   @FXML
   private void initialize() {
-
-    recentExpensesList.setCellFactory(
-        view ->
-            new ListCell<>() {
-              @Override
-              protected void updateItem(BudgetModel.RecentExpense expense, boolean empty) {
-                super.updateItem(expense, empty);
-
-                if (empty || expense == null) {
-                  setText(null);
-                  setGraphic(null);
-                } else {
-                  setText(
-                      expense.category() + " - " + expense.amount() + " kr - " + expense.date());
-                }
-              }
-            });
-
-    recentIncomesList.setCellFactory(
-        view ->
-            new ListCell<>() {
-              @Override
-              protected void updateItem(BudgetModel.RecentIncome income, boolean empty) {
-                super.updateItem(income, empty);
-
-                if (empty || income == null) {
-                  setText(null);
-                  setGraphic(null);
-                } else {
-                  setText(income.category() + " - " + income.amount() + " kr - " + income.date());
-                }
-              }
-            });
+    setCellText(recentExpensesList, e -> e.category() + " - " + e.amount() + " kr - " + e.date());
+    setCellText(recentIncomesList, i -> i.category() + " - " + i.amount() + " kr - " + i.date());
 
     sceneProperty()
         .addListener(
@@ -88,62 +63,102 @@ public class HomePage extends GridPane {
             });
   }
 
+  private <T> void setCellText(ListView<T> list, Function<T, String> formatter) {
+    list.setCellFactory(
+        view ->
+            new ListCell<>() {
+              @Override
+              protected void updateItem(T item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : formatter.apply(item));
+              }
+            });
+  }
+
   private void subscribeAndRefresh() {
     var budget = model.budget();
 
-    recentExpensesSub =
-        budget.onRecentExpensesChange(expenses -> recentExpensesList.getItems().setAll(expenses));
-    recentIncomesSub =
-        budget.onRecentIncomesChange(incomes -> recentIncomesList.getItems().setAll(incomes));
-    totalIncomeSub =
-        budget.onTotalIncomeChange(total -> totalIncomeValue.setText(String.valueOf(total)));
-    totalExpensesSub =
-        budget.onTotalExpensesChange(total -> totalExpensesValue.setText(String.valueOf(total)));
+    subscriptions.add(
+        budget.onRecentExpensesChange(expenses -> recentExpensesList.getItems().setAll(expenses)));
+    subscriptions.add(
+        budget.onRecentIncomesChange(incomes -> recentIncomesList.getItems().setAll(incomes)));
+    subscriptions.add(budget.onTotalIncomeChange(total -> updateDashboard()));
+    subscriptions.add(budget.onTotalExpensesChange(total -> updateDashboard()));
 
-    totalIncomeValue.setText(String.valueOf(model.budget().getTotalIncome()));
-    totalExpensesValue.setText(String.valueOf(model.budget().getTotalExpenses()));
-    recentExpensesList.getItems().setAll(model.budget().getRecentExpenses());
-    recentIncomesList.getItems().setAll(model.budget().getRecentIncomes());
+    recentExpensesList.getItems().setAll(budget.getRecentExpenses());
+    recentIncomesList.getItems().setAll(budget.getRecentIncomes());
+    updateDashboard();
   }
 
   private void dispose() {
-    recentIncomesSub.unsubscribe();
-    recentExpensesSub.unsubscribe();
-    totalIncomeSub.unsubscribe();
-    totalExpensesSub.unsubscribe();
+    subscriptions.forEach(Subscription::unsubscribe);
+    subscriptions.clear();
   }
 
   @FXML
   private void handleIncomeSubmit() {
-    String text = incomeTextField.getText();
-    String category = incomeCategoryField.getText();
-    try {
-      int amount = Integer.parseInt(text);
-      services
-          .budget()
-          .addNewRecentIncome(
-              new BudgetModel.RecentIncome("test", amount, LocalDate.now().toString(), category));
-      incomeTextField.clear();
-      incomeCategoryField.clear();
-    } catch (NumberFormatException ex) {
-      logger.error("Invalid income value: " + text);
-    }
+    submit(
+        incomeTextField,
+        incomeCategoryField,
+        (amount, category) ->
+            services
+                .budget()
+                .addNewRecentIncome(
+                    new BudgetModel.RecentIncome(
+                        "test", amount, LocalDate.now().toString(), category)));
   }
 
   @FXML
   private void handleExpenseSubmit() {
-    String text = expenseTextField.getText();
-    String category = expenseCategoryField.getText();
-    try {
-      int amount = Integer.parseInt(text);
-      services
-          .budget()
-          .addNewRecentExpense(
-              new BudgetModel.RecentExpense("test", amount, LocalDate.now().toString(), category));
-      expenseTextField.clear();
-      expenseCategoryField.clear();
-    } catch (NumberFormatException ex) {
-      logger.error("Invalid expense value: " + text);
+    submit(
+        expenseTextField,
+        expenseCategoryField,
+        (amount, category) ->
+            services
+                .budget()
+                .addNewRecentExpense(
+                    new BudgetModel.RecentExpense(
+                        "test", amount, LocalDate.now().toString(), category)));
+  }
+
+  private void submit(
+      TextField amountField, TextField categoryField, BiConsumer<Integer, String> save) {
+    String text = amountField.getText().trim();
+    String category = categoryField.getText().trim();
+    int amount = parseAmount(text);
+
+    amountField.setStyle(amount <= 0 ? ERROR_STYLE : "");
+    categoryField.setStyle(category.isEmpty() ? ERROR_STYLE : "");
+
+    if (amount <= 0 || category.isEmpty()) {
+      logger.error("Invalid input: amount='" + text + "', category='" + category + "'");
+      return;
     }
+
+    save.accept(amount, category);
+    amountField.clear();
+    categoryField.clear();
+  }
+
+  /** Returnerar 0 om texten inte är ett heltal. */
+  private int parseAmount(String text) {
+    try {
+      return Integer.parseInt(text);
+    } catch (NumberFormatException ex) {
+      return 0;
+    }
+  }
+
+  private void updateDashboard() {
+    double income = model.budget().getTotalIncome();
+    double expenses = model.budget().getTotalExpenses();
+    double ratio = income > 0 ? expenses / income : (expenses > 0 ? 1 : 0);
+
+    remainingValue.setText(Math.round(income - expenses) + " kr");
+    totalIncomeValue.setText(String.valueOf(Math.round(income)));
+    totalExpensesValue.setText(String.valueOf(Math.round(expenses)));
+    spentValue.setText(Math.round(expenses) + " kr used of " + Math.round(income) + " kr");
+    spendingProgress.setProgress(Math.min(ratio, 1));
+    spendingPercentage.setText(income > 0 ? Math.round(ratio * 100) + "%" : "–");
   }
 }
