@@ -2,8 +2,8 @@ package se.chalmers.oopp.group16.budget_app;
 
 import se.chalmers.oopp.group16.budget_app.budget.BudgetModel;
 import se.chalmers.oopp.group16.budget_app.navigation.NavigationModel;
-import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.savings.SavingsModel;
+import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 
 public class Model {
   private final NavigationModel navModel;
@@ -17,7 +17,8 @@ public class Model {
   }
 
   public static Model defaultModel(ILogger logger) {
-    return new Model(NavigationModel.defaultModel(logger), BudgetModel.defaultModel(logger), new SavingsModel());
+    return new Model(
+        NavigationModel.defaultModel(logger), BudgetModel.defaultModel(logger), new SavingsModel());
   }
 
   public NavigationModel nav() {
@@ -28,6 +29,7 @@ public class Model {
     return this.budgetModel;
   }
 
-  public SavingsModel savings() {return this.savingsModel;
+  public SavingsModel savings() {
+    return this.savingsModel;
   }
 }

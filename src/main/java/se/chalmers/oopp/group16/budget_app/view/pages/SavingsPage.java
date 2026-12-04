@@ -1,4 +1,3 @@
-
 package se.chalmers.oopp.group16.budget_app.view.pages;
 
 import javafx.fxml.FXML;
@@ -7,7 +6,6 @@ import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
-
 import se.chalmers.oopp.group16.budget_app.Model;
 import se.chalmers.oopp.group16.budget_app.Services;
 import se.chalmers.oopp.group16.budget_app.savings.SavingsGoal;
@@ -17,14 +15,11 @@ import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 
 public class SavingsPage extends GridPane {
 
-  @FXML
-  private TextField goalNameField;
+  @FXML private TextField goalNameField;
 
-  @FXML
-  private TextField targetAmountField;
+  @FXML private TextField targetAmountField;
 
-  @FXML
-  private ListView<SavingsGoal> goalsListView;
+  @FXML private ListView<SavingsGoal> goalsListView;
 
   private final ILogger logger;
   private final Model model;
@@ -43,31 +38,37 @@ public class SavingsPage extends GridPane {
   }
 
   private void initialize() {
-    goalsListView.setCellFactory(listView -> new ListCell<>() {
-      @Override
-      protected void updateItem(SavingsGoal goal, boolean empty) {
-        super.updateItem(goal, empty);
+    goalsListView.setCellFactory(
+        listView ->
+            new ListCell<>() {
+              @Override
+              protected void updateItem(SavingsGoal goal, boolean empty) {
+                super.updateItem(goal, empty);
 
-        if (empty || goal == null) {
-          setText(null);
-        } else {
-          setText(
-            goal.getName()
-              + "\nSaved: " + goal.getSavedAmount() + " kr"
-              + " av " + goal.getTargetAmount() + " kr"
-              + "\n" + String.format("%.1f", goal.getProgressPercentage())
-              + "% Achieved"
-              + " | " + goal.getRemainingAmount() + " kr left"
-          );
-        }
-      }
-    });
+                if (empty || goal == null) {
+                  setText(null);
+                } else {
+                  setText(
+                      goal.getName()
+                          + "\nSaved: "
+                          + goal.getSavedAmount()
+                          + " kr"
+                          + " av "
+                          + goal.getTargetAmount()
+                          + " kr"
+                          + "\n"
+                          + String.format("%.1f", goal.getProgressPercentage())
+                          + "% Achieved"
+                          + " | "
+                          + goal.getRemainingAmount()
+                          + " kr left");
+                }
+              }
+            });
 
     refreshGoals();
 
-    savingsSubscription = model.savings().onSavingsGoalsChange(
-      goals -> refreshGoals()
-    );
+    savingsSubscription = model.savings().onSavingsGoalsChange(goals -> refreshGoals());
   }
 
   @FXML

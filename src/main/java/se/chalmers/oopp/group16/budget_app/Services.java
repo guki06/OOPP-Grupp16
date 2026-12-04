@@ -1,4 +1,3 @@
-
 package se.chalmers.oopp.group16.budget_app;
 
 import se.chalmers.oopp.group16.budget_app.budget.BudgetService;
