@@ -57,7 +57,11 @@ public class BudgetModel {
   }
 
   void setCategoryLimit(String category, int limit) {
-    categoryLimits.put(category, limit);
+    boolean duplicate =
+        categoryLimits.keySet().stream().anyMatch(existing -> existing.equalsIgnoreCase(category));
+    if (!duplicate) {
+      categoryLimits.put(category, limit);
+    }
   }
 
   void removeCategoryLimit(String category) {

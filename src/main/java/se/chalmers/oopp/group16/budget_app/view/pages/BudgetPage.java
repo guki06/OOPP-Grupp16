@@ -10,6 +10,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import se.chalmers.oopp.group16.budget_app.Model;
 import se.chalmers.oopp.group16.budget_app.Services;
+import se.chalmers.oopp.group16.budget_app.budget.BudgetModel;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
@@ -61,16 +62,16 @@ public class BudgetPage extends AnchorPane {
     try {
       int limit = Integer.parseInt(limitText);
       if (limit <= 0) {
-        message.setText("Gränsen måste vara större än 0 kr.");
+        message.setText("Limits must be bigger than 0 kr.");
         return;
       }
       services.budget().setCategoryLimit(category, limit);
       categoryField.clear();
       limitField.clear();
-      message.setText("Gränsen har sparats.");
+      message.setText("The limit is saved.");
       refreshLimits();
     } catch (NumberFormatException exception) {
-      message.setText("Ange gränsen som ett helt antal kronor.");
+      message.setText("The limit must be a whole number.");
     }
   }
 
@@ -78,7 +79,7 @@ public class BudgetPage extends AnchorPane {
     limitsList.getChildren().clear();
     Map<String, Integer> limits = services.budget().getCategoryLimits();
     if (limits.isEmpty()) {
-      limitsList.getChildren().add(new Label("Inga kategorigränser har lagts till ännu."));
+      limitsList.getChildren().add(new Label("No category limits have been added."));
       return;
     }
 
@@ -87,7 +88,7 @@ public class BudgetPage extends AnchorPane {
           long spent =
               model.budget().getRecentExpenses().stream()
                   .filter(expense -> category.equalsIgnoreCase(expense.category()))
-                  .mapToLong(expense -> Math.max(0, expense.amount()))
+                  .mapToLong(BudgetModel.RecentExpense::amount)
                   .sum();
           boolean reached = spent >= limit;
           var status =
@@ -98,13 +99,13 @@ public class BudgetPage extends AnchorPane {
                       + " / "
                       + limit
                       + " kr"
-                      + (reached ? " · Gränsen nådd" : " · " + (limit - spent) + " kr kvar"));
+                      + (reached ? " · Limit reached" : " · " + (limit - spent) + " kr left"));
           if (reached) {
             status.setStyle("-fx-text-fill: #b00020; -fx-font-weight: bold;");
           }
 
-          var removeButton = new Button("Ta bort");
-          removeButton.setAccessibleText("Ta bort gräns för " + category);
+          var removeButton = new Button("Remove");
+          removeButton.setAccessibleText("Remove limit for " + category);
           removeButton.setOnAction(
               event -> {
                 services.budget().removeCategoryLimit(category);
