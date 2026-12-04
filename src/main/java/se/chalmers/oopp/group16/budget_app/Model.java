@@ -1,8 +1,10 @@
 package se.chalmers.oopp.group16.budget_app;
 
+import java.util.List;
 import se.chalmers.oopp.group16.budget_app.budget.BudgetModel;
 import se.chalmers.oopp.group16.budget_app.navigation.NavigationModel;
 import se.chalmers.oopp.group16.budget_app.transactions.TransactionsModel;
+import se.chalmers.oopp.group16.budget_app.transactions.TransactionsModel.Transaction;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 
 public class Model {
@@ -17,11 +19,11 @@ public class Model {
     this.transactionsModel = transactionsModel;
   }
 
-  public static Model defaultModel(ILogger logger) {
+  public static Model defaultModel(ILogger logger, List<Transaction> transactions) {
     return new Model(
         NavigationModel.defaultModel(logger),
         BudgetModel.defaultModel(logger),
-        TransactionsModel.dummyModel());
+        new TransactionsModel(transactions));
   }
 
   public NavigationModel nav() {

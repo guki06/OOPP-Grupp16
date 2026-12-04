@@ -32,6 +32,11 @@
 set -euf
 [ "${MVNW_VERBOSE-}" != debug ] || set -x
 
+if [ "${1-}" = seed ]; then
+  shift
+  set -- compile exec:java -Dmain.class=se.chalmers.oopp.group16.budget_app.database.Seed "$@"
+fi
+
 # OS specific support.
 native_path() { printf %s\\n "$1"; }
 case "$(uname)" in

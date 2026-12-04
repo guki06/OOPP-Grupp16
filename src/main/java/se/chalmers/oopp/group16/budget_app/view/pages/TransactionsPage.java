@@ -88,6 +88,7 @@ public class TransactionsPage extends AnchorPane {
                 subscribeAndRefresh();
               }
             });
+    subscribeAndRefresh();
   }
 
   private ListCell<DateRange> createDateRangeCell() {
@@ -116,7 +117,9 @@ public class TransactionsPage extends AnchorPane {
     var transactions = model.transactions();
     transactionsSub =
         transactions.onVisibleTransactionsChange(
-            items -> transactionsTable.getItems().setAll(items));
+            items -> {
+              transactionsTable.getItems().setAll(items);
+            });
     transactionsTable.getItems().setAll(transactions.getVisibleTransactions());
   }
 

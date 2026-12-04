@@ -13,7 +13,7 @@ public final class MoneyFormatter {
    * Formats milliunits (1,000 = 1 currency unit) to two decimals, rounding half up, without a
    * currency suffix.
    */
-  public static String format(int milliunits) {
+  public static String format(long milliunits) {
     var symbols = DecimalFormatSymbols.getInstance(Locale.ROOT);
     symbols.setGroupingSeparator(' ');
     symbols.setDecimalSeparator(',');
