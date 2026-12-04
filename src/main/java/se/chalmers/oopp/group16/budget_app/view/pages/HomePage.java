@@ -104,7 +104,6 @@ public class HomePage extends GridPane {
             services
                 .budget()
                 .addNewRecentIncome(
-
                     new BudgetModel.RecentIncome(
                         "test", amount, LocalDate.now().toString(), category)));
   }
@@ -118,7 +117,6 @@ public class HomePage extends GridPane {
             services
                 .budget()
                 .addNewRecentExpense(
-
                     new BudgetModel.RecentExpense(
                         "test", amount, LocalDate.now().toString(), category)));
   }
