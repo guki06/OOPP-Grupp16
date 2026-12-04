@@ -12,48 +12,48 @@
                 AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
         <content>
             <VBox spacing="16" style="-fx-padding: 20;">
-                <Label text="Statistik"
+                <Label text="Statistics"
                        style="-fx-font-size: 24px; -fx-font-weight: bold;" />
 
                 <FlowPane hgap="24" vgap="12">
                     <VBox spacing="4">
-                        <Label text="Totala utgifter" />
+                        <Label text="Total expenses" />
                         <Label fx:id="totalExpensesLabel" />
                     </VBox>
                     <VBox spacing="4">
-                        <Label text="Totala inkomster" />
+                        <Label text="Total income" />
                         <Label fx:id="totalIncomeLabel" />
                     </VBox>
                     <VBox spacing="4">
-                        <Label text="Resultat" />
+                        <Label text="Result" />
                         <Label fx:id="resultLabel" />
                     </VBox>
                     <VBox spacing="4">
-                        <Label text="Största utgiftskategori" />
+                        <Label text="Largest Expense Category" />
                         <Label fx:id="largestCategoryLabel" />
                     </VBox>
                 </FlowPane>
 
-                <PieChart fx:id="categoryChart" title="Utgifter per kategori"
+                <PieChart fx:id="categoryChart" title="Expenses per Category"
                           animated="false" prefHeight="300" />
 
-                <LineChart fx:id="dailyExpensesChart" title="Utgifter per dag"
+                <LineChart fx:id="dailyExpensesChart" title="Expenses per day"
                            animated="false" prefHeight="300">
                     <xAxis>
-                        <NumberAxis label="Dag i månaden" />
+                        <NumberAxis label="Day of the month " />
                     </xAxis>
                     <yAxis>
-                        <NumberAxis label="Utgifter (kr)" />
+                        <NumberAxis label="Expenses (kr)" />
                     </yAxis>
                 </LineChart>
 
-                <BarChart fx:id="monthlyResultChart" title="Resultat per månad"
+                <BarChart fx:id="monthlyResultChart" title="Result per month"
                           animated="false" prefHeight="300">
                     <xAxis>
-                        <CategoryAxis label="Månad" />
+                        <CategoryAxis label="Month" />
                     </xAxis>
                     <yAxis>
-                        <NumberAxis label="Resultat (kr)" />
+                        <NumberAxis label="Result (kr)" />
                     </yAxis>
                 </BarChart>
             </VBox>
