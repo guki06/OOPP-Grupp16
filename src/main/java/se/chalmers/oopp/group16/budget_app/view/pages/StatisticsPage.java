@@ -59,7 +59,7 @@ public class StatisticsPage extends AnchorPane {
         dailyExpenses[date.getDayOfMonth() - 1] += expense.amount();
         String category = expense.category();
         if (category == null || category.isBlank()) {
-          category = "Övrigt";
+          category = "Other";
         }
         expensesByCategory.merge(category.strip(), (long) expense.amount(), Long::sum);
       }
@@ -81,7 +81,7 @@ public class StatisticsPage extends AnchorPane {
     updateCategoryChart(expensesByCategory);
 
     var days = new XYChart.Series<Number, Number>();
-    days.setName("Utgifter denna månad");
+    days.setName("Expenses this month");
     var dayAxis = (NumberAxis) dailyExpensesChart.getXAxis();
     dayAxis.setAutoRanging(false);
     dayAxis.setLowerBound(1);
@@ -93,7 +93,7 @@ public class StatisticsPage extends AnchorPane {
     dailyExpensesChart.getData().setAll(List.of(days));
 
     var months = new XYChart.Series<String, Number>();
-    months.setName("Inkomster − utgifter");
+    months.setName("Incomes − expenses");
     monthlyResults.forEach(
         (month, value) -> months.getData().add(new XYChart.Data<>(month.toString(), value)));
     monthlyResultChart.getData().setAll(List.of(months));
@@ -101,7 +101,7 @@ public class StatisticsPage extends AnchorPane {
 
   private void updateCategoryChart(Map<String, Long> expensesByCategory) {
     var slices = new ArrayList<PieChart.Data>();
-    String largestCategory = "Ingen data";
+    String largestCategory = "No data";
     long largestAmount = 0;
     for (var entry : expensesByCategory.entrySet()) {
       long amount = entry.getValue();
