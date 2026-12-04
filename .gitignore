@@ -93,3 +93,5 @@ nb-configuration.xml
 ##############################
 *.log
 .direnv/
+/data/db.sqlite
+/data/db.sqlite-*
