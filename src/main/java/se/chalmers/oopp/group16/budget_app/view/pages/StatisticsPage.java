@@ -19,6 +19,7 @@ import se.chalmers.oopp.group16.budget_app.Services;
 import se.chalmers.oopp.group16.budget_app.budget.BudgetModel;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
+
 public class StatisticsPage extends AnchorPane {
   private final BudgetModel budget;
 
@@ -94,7 +95,7 @@ public class StatisticsPage extends AnchorPane {
     var months = new XYChart.Series<String, Number>();
     months.setName("Inkomster − utgifter");
     monthlyResults.forEach(
-      (month, value) -> months.getData().add(new XYChart.Data<>(month.toString(), value)));
+        (month, value) -> months.getData().add(new XYChart.Data<>(month.toString(), value)));
     monthlyResultChart.getData().setAll(List.of(months));
   }
 
@@ -116,28 +117,3 @@ public class StatisticsPage extends AnchorPane {
     largestCategoryLabel.setText(largestCategory);
   }
 }
-
-
-/*
-package se.chalmers.oopp.group16.budget_app.view.pages;
-
-import javafx.scene.layout.AnchorPane;
-import se.chalmers.oopp.group16.budget_app.Model;
-import se.chalmers.oopp.group16.budget_app.Services;
-import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
-import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
-
-public class StatisticsPage extends AnchorPane {
-  ILogger logger;
-  Model model;
-  Services services;
-
-  public StatisticsPage(ILogger logger, Model model, Services services) {
-    this.logger = logger;
-    this.model = model;
-    this.services = services;
-    ViewLoader.loadComponent(this, getClass().getResource("StatisticsPage.fxml"));
-  }
-}
-
- */
