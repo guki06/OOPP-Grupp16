@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<fx:root type="TableCell" xmlns="http://javafx.com/javafx"
+         xmlns:fx="http://javafx.com/fxml">
+    <graphic>
+        <HBox fx:id="buttons">
+            <Button text="Edit" onAction="#handleEdit" />
+            <Button text="Delete" onAction="#handleDelete" />
+        </HBox>
+    </graphic>
+</fx:root>
