@@ -6,7 +6,53 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<fx:root type="AnchorPane" xmlns="http://javafx.com/javafx"
-         xmlns:fx="http://javafx.com/fxml">
+<fx:root type="GridPane"
+         xmlns="http://javafx.com/javafx"
+         xmlns:fx="http://javafx.com/fxml"
+         hgap="20" vgap="20">
+
+    <VBox GridPane.rowIndex="0"
+          GridPane.columnIndex="0"
+          GridPane.columnSpan="2"
+          spacing="10">
+
+        <Label text="My savings goals" />
+
+        <Label text="Set savings goals and track how your progress." />
+
+    </VBox>
+
+    <VBox GridPane.rowIndex="1"
+          GridPane.columnIndex="0"
+          GridPane.columnSpan="2"
+          spacing="10">
+
+        <Label text="Create a new savings goal:" />
+
+        <HBox spacing="10">
+            <TextField fx:id="goalNameField"
+                       promptText="Name on savings goal" />
+
+            <TextField fx:id="targetAmountField"
+                       promptText="Target sum (kr)" />
+
+            <Button text="Add"
+                    onAction="#handleAddGoal" />
+        </HBox>
+
+    </VBox>
+
+    <VBox GridPane.rowIndex="2"
+          GridPane.columnIndex="0"
+          GridPane.columnSpan="2"
+          spacing="10">
+
+        <Label text="Your savings goals:" />
+
+        <ListView fx:id="goalsListView"
+                  prefHeight="400"
+                  prefWidth="600" />
+
+    </VBox>
 
 </fx:root>
