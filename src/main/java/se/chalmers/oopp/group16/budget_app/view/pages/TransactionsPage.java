@@ -16,6 +16,7 @@ import se.chalmers.oopp.group16.budget_app.Services;
 import se.chalmers.oopp.group16.budget_app.transactions.DateRange;
 import se.chalmers.oopp.group16.budget_app.transactions.TransactionsModel.Transaction;
 import se.chalmers.oopp.group16.budget_app.utils.DateFormatter;
+import se.chalmers.oopp.group16.budget_app.utils.MoneyFormatter;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
@@ -71,7 +72,8 @@ public class TransactionsPage extends AnchorPane {
     setTextColumn(accountColumn, Transaction::account);
     setTextColumn(notesColumn, Transaction::notes);
     setTextColumn(categoryColumn, Transaction::category);
-    setTextColumn(amountColumn, Transaction::formattedAmount);
+    setTextColumn(
+        amountColumn, transaction -> MoneyFormatter.format(transaction.amountMilliunits()));
     actionsColumn.setSortable(false);
     actionsColumn.setCellFactory(
         column ->
@@ -88,7 +90,6 @@ public class TransactionsPage extends AnchorPane {
                 subscribeAndRefresh();
               }
             });
-    subscribeAndRefresh();
   }
 
   private ListCell<DateRange> createDateRangeCell() {

@@ -33,10 +33,9 @@ public class SavingsPage extends GridPane {
     this.services = services;
 
     ViewLoader.loadComponent(this, getClass().getResource("SavingsPage.fxml"));
-
-    initialize();
   }
 
+  @FXML
   private void initialize() {
     goalsListView.setCellFactory(
         listView ->
@@ -66,9 +65,15 @@ public class SavingsPage extends GridPane {
               }
             });
 
-    refreshGoals();
-
-    savingsSubscription = model.savings().onSavingsGoalsChange(goals -> refreshGoals());
+    sceneProperty()
+        .addListener(
+            (property, oldScene, newScene) -> {
+              if (newScene == null) {
+                dispose();
+              } else if (oldScene == null) {
+                subscribeAndRefresh();
+              }
+            });
   }
 
   @FXML
@@ -100,8 +105,18 @@ public class SavingsPage extends GridPane {
     }
   }
 
-  private void refreshGoals() {
-    goalsListView.getItems().setAll(model.savings().getSavingsGoals());
+  private void subscribeAndRefresh() {
+    var savings = model.savings();
+    savingsSubscription =
+        savings.onSavingsGoalsChange(goals -> goalsListView.getItems().setAll(goals));
+    goalsListView.getItems().setAll(savings.getSavingsGoals());
+  }
+
+  private void dispose() {
+    if (savingsSubscription != null) {
+      savingsSubscription.unsubscribe();
+      savingsSubscription = null;
+    }
   }
 
   private void showError(String message) {
