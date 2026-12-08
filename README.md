@@ -44,33 +44,30 @@ Open and trust the repository root with Java 21+ available to your editor.
 
 With Nix, launch your editor from `nix develop` or a direnv-enabled terminal.
 
-## Project structure
+## How the app works
 
+![JavaFX views call services, services update the model, and the model notifies views. Services use the SQLite repository for stored transactions.](docs/images/architecture.svg)
+
+- **Views** handle clicks, show data, and refresh when the model changes.
+- **Services** carry out user actions, such as adding a savings goal or deleting a transaction.
+- **Models** hold the app's state and rules. They can be tested without opening a window.
+
+### Where things live
+
+```text
+src/main/java/        Java code
+src/main/resources/   FXML, SQL, and other resources
+src/test/java/        Tests
+
+view/
+├── layouts/      App shell and navigation (MainLayout)
+├── pages/        Full screens (TransactionsPage, SavingsPage)
+└── components/   Reusable UI pieces (ActionsCell, RecentExpenseItem)
 ```
-src/main/java/se/chalmers/oopp/group16/budget_app/
-├── Main.java
-├── model/
-├── view/
-└── controller/
-src/test/java/se/chalmers/oopp/group16/budget_app/
-└── model/
-```
 
-`Main.java` creates the window, wires up the model, view and controller, and runs the game loop. The other packages are described in [MVC rules](#mvc-rules). Put new classes in the package of the part they belong to, and their tests in the matching package under `src/test`.
+`Main.java` opens the window and connects the views, services, and models. Models and services live together in feature packages such as `budget`, `savings`, and `transactions`.
 
-## MVC rules
-
-Each frame, `Main` calls `model.update(dt)` to advance the game, `view.update()` to draw the model, and `controller.update()` to read input and set the velocity for the next frame.
-
-- **Model** holds the app state and the rules for how it changes. It must not use JavaFX, so it can be tested without opening a window.
-- **View** renders the model. It reads from the model but never changes it, and never reads input.
-- **Controller** handles events and decides how to change the model. It never draws and does not depend on the view.
-
-```
- keyboard ──► Controller ──changes──► Model
-                                      │
-               View ◄───── reads ─────┘
-```
+`MainLayout` holds the navigation and swaps in the current page. Each view loads a matching `.fxml` file from the same package path under `src/main/resources`. For example, `SavingsPage.fxml` defines the controls and their layout; `SavingsPage.java` handles events and updates what the page shows.
 
 ## Nix (optional, Mac/Linux)
 
