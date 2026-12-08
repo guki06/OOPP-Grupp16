@@ -1,5 +1,8 @@
 package se.chalmers.oopp.group16.budget_app.utils.observers;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.Test;
 
@@ -15,8 +18,8 @@ public class ObservableValueTest {
 
     value.set(1);
 
-    assert sub1WasNotified.get();
-    assert sub2WasNotified.get();
+    assertTrue(sub1WasNotified.get());
+    assertTrue(sub2WasNotified.get());
     sub1.unsubscribe();
     sub2.unsubscribe();
   }
@@ -34,8 +37,8 @@ public class ObservableValueTest {
 
     value.set(1);
 
-    assert !sub1WasNotified.get();
-    assert sub2WasNotified.get();
+    assertFalse(sub1WasNotified.get());
+    assertTrue(sub2WasNotified.get());
     sub2.unsubscribe();
   }
 
@@ -48,7 +51,7 @@ public class ObservableValueTest {
 
     value.set(1);
 
-    assert subWasNotified.get();
+    assertTrue(subWasNotified.get());
     sub.unsubscribe();
   }
 
@@ -61,7 +64,7 @@ public class ObservableValueTest {
 
     value.set(0);
 
-    assert !subWasNotified.get();
+    assertFalse(subWasNotified.get());
     sub.unsubscribe();
   }
 }
