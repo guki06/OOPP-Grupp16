@@ -5,8 +5,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
-import se.chalmers.oopp.group16.budget_app.utils.DateFormatter;
-import se.chalmers.oopp.group16.budget_app.utils.MoneyFormatter;
 import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableList;
 import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableValue;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
@@ -25,14 +23,6 @@ public class TransactionsModel {
       long amountMilliunits) {
     public Transaction {
       Objects.requireNonNull(date, "date");
-    }
-
-    public String formattedDate() {
-      return DateFormatter.format(date);
-    }
-
-    public String formattedAmount() {
-      return MoneyFormatter.format(amountMilliunits);
     }
   }
 
