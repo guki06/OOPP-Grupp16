@@ -12,16 +12,30 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcTransactionRepository;
+import se.chalmers.oopp.group16.budget_app.money.Amount;
 import se.chalmers.oopp.group16.budget_app.transactions.TransactionsModel.Transaction;
 import se.chalmers.oopp.group16.budget_app.utils.logger.LoggerFactory;
 
 class JdbcTransactionRepositoryTest {
   private static final Transaction SALARY =
-      new Transaction(10, LocalDate.of(2026, 1, 3), "Maestro", "Salary", "Income", 25000000);
+      new Transaction(
+          10,
+          LocalDate.of(2026, 1, 3),
+          "Maestro",
+          "Salary",
+          "Income",
+          Amount.fromMilliunits(25_000_000));
   private static final Transaction GROCERIES =
-      new Transaction(20, LocalDate.of(2026, 1, 3), "Visa", "Groceries", "Food", -523500);
+      new Transaction(
+          20,
+          LocalDate.of(2026, 1, 3),
+          "Visa",
+          "Groceries",
+          "Food",
+          Amount.fromMilliunits(-523_500));
   private static final Transaction COFFEE =
-      new Transaction(30, LocalDate.of(2026, 1, 2), null, "Coffee", "Food", -42500);
+      new Transaction(
+          30, LocalDate.of(2026, 1, 2), null, "Coffee", "Food", Amount.fromMilliunits(-42_500));
 
   @TempDir Path tempDir;
 

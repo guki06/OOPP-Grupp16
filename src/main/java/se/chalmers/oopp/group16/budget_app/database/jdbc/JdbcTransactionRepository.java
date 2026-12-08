@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import javax.sql.DataSource;
+import se.chalmers.oopp.group16.budget_app.money.Amount;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository;
 import se.chalmers.oopp.group16.budget_app.transactions.TransactionsModel.Transaction;
 
@@ -30,7 +31,7 @@ public class JdbcTransactionRepository implements TransactionRepository {
                 rows.getString("account"),
                 rows.getString("notes"),
                 rows.getString("category"),
-                rows.getLong("amount_milliunits")));
+                Amount.fromMilliunits(rows.getLong("amount_milliunits"))));
       }
       return transactions;
     }

@@ -72,8 +72,7 @@ public class TransactionsPage extends AnchorPane {
     setTextColumn(accountColumn, Transaction::account);
     setTextColumn(notesColumn, Transaction::notes);
     setTextColumn(categoryColumn, Transaction::category);
-    setTextColumn(
-        amountColumn, transaction -> MoneyFormatter.format(transaction.amountMilliunits()));
+    setTextColumn(amountColumn, transaction -> MoneyFormatter.format(transaction.amount()));
     actionsColumn.setSortable(false);
     actionsColumn.setCellFactory(
         column ->

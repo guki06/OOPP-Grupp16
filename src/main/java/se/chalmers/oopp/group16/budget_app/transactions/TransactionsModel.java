@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
+import se.chalmers.oopp.group16.budget_app.money.Amount;
 import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableList;
 import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableValue;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
@@ -15,14 +16,10 @@ public class TransactionsModel {
   private final Clock clock;
 
   public record Transaction(
-      long id,
-      LocalDate date,
-      String account,
-      String notes,
-      String category,
-      long amountMilliunits) {
+      long id, LocalDate date, String account, String notes, String category, Amount amount) {
     public Transaction {
       Objects.requireNonNull(date, "date");
+      Objects.requireNonNull(amount, "amount");
     }
   }
 
