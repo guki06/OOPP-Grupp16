@@ -3,6 +3,7 @@ package se.chalmers.oopp.group16.budget_app.budget;
 import java.util.Map;
 import se.chalmers.oopp.group16.budget_app.budget.BudgetModel.RecentExpense;
 import se.chalmers.oopp.group16.budget_app.budget.BudgetModel.RecentIncome;
+import se.chalmers.oopp.group16.budget_app.category.Category;
 
 public class BudgetService {
   BudgetModel model;
@@ -19,15 +20,15 @@ public class BudgetService {
     model.addRecentIncome(income);
   }
 
-  public Map<String, Integer> getCategoryLimits() {
+  public Map<Category, Integer> getCategoryLimits() {
     return model.getCategoryLimits();
   }
 
-  public void setCategoryLimit(String category, int limit) {
+  public void setCategoryLimit(Category category, int limit) {
     model.setCategoryLimit(category, limit);
   }
 
-  public void removeCategoryLimit(String category) {
+  public void removeCategoryLimit(Category category) {
     model.removeCategoryLimit(category);
   }
 }

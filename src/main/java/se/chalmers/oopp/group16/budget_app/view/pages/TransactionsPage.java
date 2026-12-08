@@ -1,6 +1,7 @@
 package se.chalmers.oopp.group16.budget_app.view.pages;
 
 import java.time.LocalDate;
+import java.util.Objects;
 import java.util.function.Function;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -71,7 +72,7 @@ public class TransactionsPage extends AnchorPane {
             });
     setTextColumn(accountColumn, Transaction::account);
     setTextColumn(notesColumn, Transaction::notes);
-    setTextColumn(categoryColumn, Transaction::category);
+    setTextColumn(categoryColumn, transaction -> Objects.toString(transaction.category(), ""));
     setTextColumn(amountColumn, transaction -> MoneyFormatter.format(transaction.amount()));
     actionsColumn.setSortable(false);
     actionsColumn.setCellFactory(

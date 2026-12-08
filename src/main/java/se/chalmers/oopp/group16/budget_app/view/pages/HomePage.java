@@ -15,6 +15,7 @@ import javafx.scene.layout.GridPane;
 import se.chalmers.oopp.group16.budget_app.Model;
 import se.chalmers.oopp.group16.budget_app.Services;
 import se.chalmers.oopp.group16.budget_app.budget.BudgetModel;
+import se.chalmers.oopp.group16.budget_app.category.Category;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
@@ -49,8 +50,8 @@ public class HomePage extends GridPane {
 
   @FXML
   private void initialize() {
-    setCellText(recentExpensesList, e -> e.category() + " - " + e.amount() + " kr - " + e.date());
-    setCellText(recentIncomesList, i -> i.category() + " - " + i.amount() + " kr - " + i.date());
+    setCellText(recentExpensesList, e -> formatRecentEntry(e.category(), e.amount(), e.date()));
+    setCellText(recentIncomesList, i -> formatRecentEntry(i.category(), i.amount(), i.date()));
 
     sceneProperty()
         .addListener(
@@ -61,6 +62,11 @@ public class HomePage extends GridPane {
                 subscribeAndRefresh();
               }
             });
+  }
+
+  private String formatRecentEntry(Category category, int amount, String date) {
+    String prefix = category == null ? "" : category.name() + " - ";
+    return prefix + amount + " kr - " + date;
   }
 
   private <T> void setCellText(ListView<T> list, Function<T, String> formatter) {
@@ -122,19 +128,19 @@ public class HomePage extends GridPane {
   }
 
   private void submit(
-      TextField amountField, TextField categoryField, BiConsumer<Integer, String> save) {
+      TextField amountField, TextField categoryField, BiConsumer<Integer, Category> save) {
     String text = amountField.getText().trim();
-    String category = categoryField.getText().trim();
     int amount = parseAmount(text);
 
     amountField.setStyle(amount <= 0 ? ERROR_STYLE : "");
-    categoryField.setStyle(category.isEmpty() ? ERROR_STYLE : "");
-
-    if (amount <= 0 || category.isEmpty()) {
-      logger.error("Invalid input: amount='" + text + "', category='" + category + "'");
+    if (amount <= 0) {
+      logger.error("Invalid input: amount='" + text + "'");
       return;
     }
 
+    String categoryName = categoryField.getText();
+    Category category =
+        categoryName == null || categoryName.isBlank() ? null : new Category(categoryName);
     save.accept(amount, category);
     amountField.clear();
     categoryField.clear();

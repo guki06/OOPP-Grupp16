@@ -11,6 +11,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import se.chalmers.oopp.group16.budget_app.category.Category;
 import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcTransactionRepository;
 import se.chalmers.oopp.group16.budget_app.money.Amount;
 import se.chalmers.oopp.group16.budget_app.transactions.TransactionsModel.Transaction;
@@ -23,7 +24,7 @@ class JdbcTransactionRepositoryTest {
           LocalDate.of(2026, 1, 3),
           "Maestro",
           "Salary",
-          "Income",
+          new Category("Income"),
           Amount.fromMilliunits(25_000_000));
   private static final Transaction GROCERIES =
       new Transaction(
@@ -31,11 +32,16 @@ class JdbcTransactionRepositoryTest {
           LocalDate.of(2026, 1, 3),
           "Visa",
           "Groceries",
-          "Food",
+          new Category("Food"),
           Amount.fromMilliunits(-523_500));
   private static final Transaction COFFEE =
       new Transaction(
-          30, LocalDate.of(2026, 1, 2), null, "Coffee", "Food", Amount.fromMilliunits(-42_500));
+          30,
+          LocalDate.of(2026, 1, 2),
+          null,
+          "Coffee",
+          new Category("Food"),
+          Amount.fromMilliunits(-42_500));
 
   @TempDir Path tempDir;
 
@@ -50,17 +56,25 @@ class JdbcTransactionRepositoryTest {
     executeSql(
         dataSource,
         """
-        INSERT INTO transactions (id, date, account, notes, category, amount_milliunits)
-        VALUES (10, '2026-01-03', 'Maestro', 'Salary', 'Income', 25000000),
-               (20, '2026-01-03', 'Visa', 'Groceries', 'Food', -523500),
-               (30, '2026-01-02', NULL, 'Coffee', 'Food', -42500)
+        INSERT INTO categories (id, name, name_key) VALUES (1, 'Income', 'income'), (2, 'Food', 'food')
+        """,
+        """
+        INSERT INTO transactions (id, date, account, notes, category_id, amount_milliunits)
+        VALUES (10, '2026-01-03', 'Maestro', 'Salary', 1, 25000000),
+               (20, '2026-01-03', 'Visa', 'Groceries', 2, -523500),
+               (30, '2026-01-02', NULL, 'Coffee', 2, -42500)
         """);
     repository = new JdbcTransactionRepository(dataSource);
   }
 
   @Test
   void findAllReturnsTransactionsByMostRecentDateThenHighestId() throws SQLException {
-    assertEquals(List.of(GROCERIES, SALARY, COFFEE), repository.findAll());
+    var transactions = repository.findAll();
+
+    assertEquals(List.of(GROCERIES, SALARY, COFFEE), transactions);
+    assertEquals(
+        List.of("Food", "Income", "Food"),
+        transactions.stream().map(transaction -> transaction.category().name()).toList());
   }
 
   @Test

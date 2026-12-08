@@ -4,7 +4,9 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Consumer;
+import se.chalmers.oopp.group16.budget_app.category.Category;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableList;
 import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableValue;
@@ -19,11 +21,11 @@ public class BudgetModel {
 
   ObservableList<RecentIncome> recentIncomes;
   ObservableList<RecentExpense> recentExpenses;
-  private final Map<String, Integer> categoryLimits = new LinkedHashMap<>();
+  private final Map<Category, Integer> categoryLimits = new LinkedHashMap<>();
 
-  public record RecentIncome(String description, int amount, String date, String category) {}
+  public record RecentIncome(String description, int amount, String date, Category category) {}
 
-  public record RecentExpense(String description, int amount, String date, String category) {}
+  public record RecentExpense(String description, int amount, String date, Category category) {}
 
   public BudgetModel(ILogger logger, int totalIncome, int totalExpenses) {
     this.totalIncome = new ObservableValue<>(totalIncome);
@@ -52,19 +54,15 @@ public class BudgetModel {
     return this.recentExpenses.get();
   }
 
-  public Map<String, Integer> getCategoryLimits() {
+  public Map<Category, Integer> getCategoryLimits() {
     return Collections.unmodifiableMap(new LinkedHashMap<>(categoryLimits));
   }
 
-  void setCategoryLimit(String category, int limit) {
-    boolean duplicate =
-        categoryLimits.keySet().stream().anyMatch(existing -> existing.equalsIgnoreCase(category));
-    if (!duplicate) {
-      categoryLimits.put(category, limit);
-    }
+  void setCategoryLimit(Category category, int limit) {
+    categoryLimits.putIfAbsent(Objects.requireNonNull(category, "category"), limit);
   }
 
-  void removeCategoryLimit(String category) {
+  void removeCategoryLimit(Category category) {
     categoryLimits.remove(category);
   }
 

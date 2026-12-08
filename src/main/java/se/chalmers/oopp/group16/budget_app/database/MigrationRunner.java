@@ -5,9 +5,11 @@ import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.SQLException;
 import javax.sql.DataSource;
+import se.chalmers.oopp.group16.budget_app.category.Category;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 
 public class MigrationRunner {
+  private static final int LATEST_VERSION = 2;
 
   private final ILogger logger;
   private final DataSource dataSource;
@@ -24,13 +26,21 @@ public class MigrationRunner {
       try {
         bootstrap(connection);
         version = readOrInitializeVersion(connection);
+        if (version < 0 || version > LATEST_VERSION) {
+          throw new SQLException("Unsupported schema version: " + version);
+        }
         if (version == 0) {
           executeSqlFile(connection, "migrations/v0001/01-create-transactions.sql");
-          try (var statement = connection.createStatement()) {
-            statement.executeUpdate("UPDATE schema_version SET version = 1 WHERE id = 1");
+        }
+        if (version < 2) {
+          migrateCategories(connection);
+        }
+        if (version < LATEST_VERSION) {
+          try (var statement =
+              connection.prepareStatement("UPDATE schema_version SET version = ? WHERE id = 1")) {
+            statement.setInt(1, LATEST_VERSION);
+            statement.executeUpdate();
           }
-        } else if (version != 1) {
-          throw new SQLException("Unsupported schema version: " + version);
         }
         connection.commit();
       } catch (SQLException | IOException ex) {
@@ -41,9 +51,48 @@ public class MigrationRunner {
         }
         throw ex;
       }
-      if (version == 0) {
-        logger.debug("Applied database migration 1");
+      if (version < LATEST_VERSION) {
+        logger.debug("Migrated database from version " + version + " to " + LATEST_VERSION);
       }
+    }
+  }
+
+  private void migrateCategories(Connection connection) throws SQLException, IOException {
+    executeSqlFile(connection, "migrations/v0002/01-create-categories.sql");
+
+    try (var statement = connection.createStatement();
+        var insertCategory =
+            connection.prepareStatement(
+                """
+                INSERT INTO categories (name, name_key) VALUES (?, ?)
+                ON CONFLICT(name_key) DO NOTHING
+                """);
+        var assignCategory =
+            connection.prepareStatement(
+                """
+                UPDATE transactions
+                SET category_id = (SELECT id FROM categories WHERE name_key = ?)
+                WHERE id = ?
+                """)) {
+      // The first transaction ID in each category determines the display spelling.
+      try (var rows = statement.executeQuery("SELECT id, category FROM transactions ORDER BY id")) {
+        while (rows.next()) {
+          String name = rows.getString("category");
+          if (name.isBlank()) {
+            continue;
+          }
+          var category = new Category(name);
+          insertCategory.setString(1, category.name());
+          insertCategory.setString(2, category.matchingKey());
+          insertCategory.addBatch();
+          assignCategory.setString(1, category.matchingKey());
+          assignCategory.setLong(2, rows.getLong("id"));
+          assignCategory.addBatch();
+        }
+      }
+      insertCategory.executeBatch();
+      assignCategory.executeBatch();
+      statement.executeUpdate("ALTER TABLE transactions DROP COLUMN category");
     }
   }
 

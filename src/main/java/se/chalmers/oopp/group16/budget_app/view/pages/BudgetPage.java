@@ -11,6 +11,7 @@ import javafx.scene.layout.VBox;
 import se.chalmers.oopp.group16.budget_app.Model;
 import se.chalmers.oopp.group16.budget_app.Services;
 import se.chalmers.oopp.group16.budget_app.budget.BudgetModel;
+import se.chalmers.oopp.group16.budget_app.category.Category;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
@@ -53,12 +54,14 @@ public class BudgetPage extends AnchorPane {
 
   @FXML
   private void handleSaveLimit() {
-    String category = categoryField.getText() == null ? "" : categoryField.getText().trim();
-    String limitText = limitField.getText() == null ? "" : limitField.getText().trim();
-    if (category.isEmpty()) {
+    Category category;
+    try {
+      category = new Category(categoryField.getText());
+    } catch (IllegalArgumentException ex) {
       message.setText("Ange en kategori.");
       return;
     }
+    String limitText = limitField.getText() == null ? "" : limitField.getText().trim();
     try {
       int limit = Integer.parseInt(limitText);
       if (limit <= 0) {
@@ -77,7 +80,7 @@ public class BudgetPage extends AnchorPane {
 
   private void refreshLimits() {
     limitsList.getChildren().clear();
-    Map<String, Integer> limits = services.budget().getCategoryLimits();
+    Map<Category, Integer> limits = services.budget().getCategoryLimits();
     if (limits.isEmpty()) {
       limitsList.getChildren().add(new Label("No category limits have been added."));
       return;
@@ -87,13 +90,13 @@ public class BudgetPage extends AnchorPane {
         (category, limit) -> {
           long spent =
               model.budget().getRecentExpenses().stream()
-                  .filter(expense -> category.equalsIgnoreCase(expense.category()))
+                  .filter(expense -> category.equals(expense.category()))
                   .mapToLong(BudgetModel.RecentExpense::amount)
                   .sum();
           boolean reached = spent >= limit;
           var status =
               new Label(
-                  category
+                  category.name()
                       + " — "
                       + spent
                       + " / "
@@ -105,7 +108,7 @@ public class BudgetPage extends AnchorPane {
           }
 
           var removeButton = new Button("Remove");
-          removeButton.setAccessibleText("Remove limit for " + category);
+          removeButton.setAccessibleText("Remove limit for " + category.name());
           removeButton.setOnAction(
               event -> {
                 services.budget().removeCategoryLimit(category);
