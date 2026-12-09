@@ -5,19 +5,18 @@ import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
+import se.chalmers.oopp.group16.budget_app.money.Amount;
 
 public final class MoneyFormatter {
   private MoneyFormatter() {}
 
-  /**
-   * Formats milliunits (1,000 = 1 currency unit) to two decimals, rounding half up, without a
-   * currency suffix.
-   */
-  public static String format(long milliunits) {
+  /** Formats an amount in kronor to two decimals, rounding half up, without a currency suffix. */
+  public static String format(Amount amount) {
     var symbols = DecimalFormatSymbols.getInstance(Locale.ROOT);
     symbols.setGroupingSeparator(' ');
     symbols.setDecimalSeparator(',');
     var formatter = new DecimalFormat("#,##0.00", symbols);
-    return formatter.format(BigDecimal.valueOf(milliunits, 3).setScale(2, RoundingMode.HALF_UP));
+    return formatter.format(
+        BigDecimal.valueOf(amount.milliunits(), 3).setScale(2, RoundingMode.HALF_UP));
   }
 }

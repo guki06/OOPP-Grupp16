@@ -5,6 +5,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import javax.sql.DataSource;
+import se.chalmers.oopp.group16.budget_app.category.Category;
+import se.chalmers.oopp.group16.budget_app.money.Amount;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository;
 import se.chalmers.oopp.group16.budget_app.transactions.TransactionsModel.Transaction;
 
@@ -20,17 +22,24 @@ public class JdbcTransactionRepository implements TransactionRepository {
     try (var connection = dataSource.getConnection();
         var statement = connection.createStatement();
         var rows =
-            statement.executeQuery("SELECT * FROM transactions ORDER BY date DESC, id DESC")) {
+            statement.executeQuery(
+                """
+                SELECT t.id, t.date, t.account, t.notes, t.amount_milliunits, c.name AS category_name
+                FROM transactions t
+                LEFT JOIN categories c ON c.id = t.category_id
+                ORDER BY t.date DESC, t.id DESC
+                """)) {
       var transactions = new ArrayList<Transaction>();
       while (rows.next()) {
+        String category = rows.getString("category_name");
         transactions.add(
             new Transaction(
                 rows.getLong("id"),
                 LocalDate.parse(rows.getString("date")),
                 rows.getString("account"),
                 rows.getString("notes"),
-                rows.getString("category"),
-                rows.getLong("amount_milliunits")));
+                category == null ? null : new Category(category),
+                Amount.fromMilliunits(rows.getLong("amount_milliunits"))));
       }
       return transactions;
     }

@@ -17,6 +17,7 @@ import javafx.scene.layout.AnchorPane;
 import se.chalmers.oopp.group16.budget_app.Model;
 import se.chalmers.oopp.group16.budget_app.Services;
 import se.chalmers.oopp.group16.budget_app.budget.BudgetModel;
+import se.chalmers.oopp.group16.budget_app.category.Category;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 
@@ -40,7 +41,7 @@ public class StatisticsPage extends AnchorPane {
   private void initialize() {
     LocalDate today = LocalDate.now();
     YearMonth currentMonth = YearMonth.from(today);
-    Map<String, Long> expensesByCategory = new LinkedHashMap<>();
+    Map<Category, Long> expensesByCategory = new LinkedHashMap<>();
     Map<YearMonth, Long> monthlyResults = new LinkedHashMap<>();
     long[] dailyExpenses = new long[currentMonth.lengthOfMonth()];
 
@@ -57,11 +58,7 @@ public class StatisticsPage extends AnchorPane {
       if (month.equals(currentMonth)) {
         totalExpenses += expense.amount();
         dailyExpenses[date.getDayOfMonth() - 1] += expense.amount();
-        String category = expense.category();
-        if (category == null || category.isBlank()) {
-          category = "Other";
-        }
-        expensesByCategory.merge(category.strip(), (long) expense.amount(), Long::sum);
+        expensesByCategory.merge(expense.category(), (long) expense.amount(), Long::sum);
       }
     }
 
@@ -99,18 +96,20 @@ public class StatisticsPage extends AnchorPane {
     monthlyResultChart.getData().setAll(List.of(months));
   }
 
-  private void updateCategoryChart(Map<String, Long> expensesByCategory) {
+  private void updateCategoryChart(Map<Category, Long> expensesByCategory) {
     var slices = new ArrayList<PieChart.Data>();
     String largestCategory = "No data";
     long largestAmount = 0;
     for (var entry : expensesByCategory.entrySet()) {
+      Category category = entry.getKey();
+      String name = category == null ? "Uncategorized" : category.name();
       long amount = entry.getValue();
       if (amount > 0) {
-        slices.add(new PieChart.Data(entry.getKey(), amount));
+        slices.add(new PieChart.Data(name, amount));
       }
       if (amount > largestAmount) {
         largestAmount = amount;
-        largestCategory = entry.getKey() + " · " + amount + " kr";
+        largestCategory = name + " · " + amount + " kr";
       }
     }
     categoryChart.getData().setAll(slices);
