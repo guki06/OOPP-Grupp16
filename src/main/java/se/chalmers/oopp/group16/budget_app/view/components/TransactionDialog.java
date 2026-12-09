@@ -16,11 +16,16 @@ import javafx.scene.layout.GridPane;
 import javafx.stage.Window;
 import se.chalmers.oopp.group16.budget_app.repository.CategoryRepository.CategoryEntry;
 import se.chalmers.oopp.group16.budget_app.transactions.TransactionsModel.Transaction;
-import se.chalmers.oopp.group16.budget_app.transactions.TransactionsService;
+import se.chalmers.oopp.group16.budget_app.transactions.TransactionsService.TransactionInput;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 
-public class NewTransactionDialog extends Dialog<Transaction> {
+public class TransactionDialog extends Dialog<Transaction> {
   private Transaction saved;
+
+  @FunctionalInterface
+  public interface SaveAction {
+    Transaction save(TransactionInput input) throws SQLException;
+  }
 
   private record CategoryOption(Long id, String label) {
     @Override
@@ -29,10 +34,14 @@ public class NewTransactionDialog extends Dialog<Transaction> {
     }
   }
 
-  public NewTransactionDialog(
-      Window owner, TransactionsService service, List<CategoryEntry> categories, ILogger logger) {
+  public TransactionDialog(
+      Window owner,
+      Transaction original,
+      List<CategoryEntry> categories,
+      SaveAction save,
+      ILogger logger) {
     initOwner(owner);
-    setTitle("New transaction");
+    setTitle(original == null ? "New transaction" : "Edit transaction");
 
     var type = new ChoiceBox<String>();
     type.getItems().setAll("Expense", "Income");
@@ -42,12 +51,24 @@ public class NewTransactionDialog extends Dialog<Transaction> {
     date.setEditable(false);
     var category = new ChoiceBox<CategoryOption>();
     category.getItems().add(new CategoryOption(null, "Uncategorized"));
-    for (CategoryEntry entry : categories) {
-      category.getItems().add(new CategoryOption(entry.id(), entry.category().name()));
-    }
     category.getSelectionModel().selectFirst();
+    for (CategoryEntry entry : categories) {
+      var option = new CategoryOption(entry.id(), entry.category().name());
+      category.getItems().add(option);
+      if (original != null && entry.category().equals(original.category())) {
+        category.setValue(option);
+      }
+    }
     var notes = new TextField();
     var account = new TextField();
+    if (original != null) {
+      type.setValue(original.amount().milliunits() < 0 ? "Expense" : "Income");
+      amount.setText(original.amount().magnitudeInKronor().toPlainString().replace('.', ','));
+      date.setValue(original.date());
+      notes.setText(original.notes());
+      account.setText(original.account() == null ? "" : original.account());
+    }
+
     var error = new Label();
     error.setWrapText(true);
     error.setStyle("-fx-text-fill: #b00020;");
@@ -75,13 +96,14 @@ public class NewTransactionDialog extends Dialog<Transaction> {
             event -> {
               try {
                 saved =
-                    service.createTransaction(
-                        date.getValue(),
-                        account.getText(),
-                        notes.getText(),
-                        category.getValue().id(),
-                        amount.getText(),
-                        "Expense".equals(type.getValue()));
+                    save.save(
+                        new TransactionInput(
+                            date.getValue(),
+                            account.getText(),
+                            notes.getText(),
+                            category.getValue().id(),
+                            amount.getText(),
+                            "Expense".equals(type.getValue())));
               } catch (IllegalArgumentException ex) {
                 error.setText(ex.getMessage());
                 event.consume();

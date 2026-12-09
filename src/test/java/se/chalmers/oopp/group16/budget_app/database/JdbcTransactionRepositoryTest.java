@@ -97,7 +97,8 @@ class JdbcTransactionRepositoryTest {
                 .orElseThrow();
     var amount = Amount.fromMilliunits(-124_560);
 
-    var created = repository.create(new TransactionDraft(date, "Debit", "Lunch", food.id(), amount));
+    var created =
+        repository.create(new TransactionDraft(date, "Debit", "Lunch", food.id(), amount));
 
     var reopened = new JdbcTransactionRepository(createTestDb(tempDir));
     assertEquals(

@@ -24,7 +24,8 @@ import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 import se.chalmers.oopp.group16.budget_app.view.components.ActionsCell;
-import se.chalmers.oopp.group16.budget_app.view.components.NewTransactionDialog;
+import se.chalmers.oopp.group16.budget_app.view.components.TransactionDialog;
+import se.chalmers.oopp.group16.budget_app.view.components.TransactionDialog.SaveAction;
 
 public class TransactionsPage extends AnchorPane {
   ILogger logger;
@@ -84,8 +85,7 @@ public class TransactionsPage extends AnchorPane {
     actionsColumn.setCellFactory(
         column ->
             new ActionsCell<>(
-                services.transactions()::editTransaction,
-                services.transactions()::deleteTransaction));
+                this::handleEditTransaction, services.transactions()::deleteTransaction));
     transactionsTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
     sceneProperty()
         .addListener(
@@ -100,12 +100,24 @@ public class TransactionsPage extends AnchorPane {
 
   @FXML
   private void handleNewTransaction() {
+    openTransactionDialog(null, services.transactions()::createTransaction);
+  }
+
+  private void handleEditTransaction(Transaction transaction) {
+    openTransactionDialog(
+        transaction, input -> services.transactions().editTransaction(transaction, input));
+  }
+
+  private void openTransactionDialog(Transaction original, SaveAction save) {
     transactionMessage.setText("");
-    var transactions = services.transactions();
     try {
       var dialog =
-          new NewTransactionDialog(
-              getScene().getWindow(), transactions, transactions.listCategories(), logger);
+          new TransactionDialog(
+              getScene().getWindow(),
+              original,
+              services.transactions().listCategories(),
+              save,
+              logger);
       dialog
           .showAndWait()
           .ifPresent(

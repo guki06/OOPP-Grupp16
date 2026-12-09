@@ -76,6 +76,16 @@ public class TransactionsModel {
     transactions.add(transaction);
   }
 
+  void replaceTransaction(Transaction transaction) {
+    var items = transactions.get();
+    for (int index = 0; index < items.size(); index++) {
+      if (items.get(index).id() == transaction.id()) {
+        transactions.set(index, transaction);
+        return;
+      }
+    }
+  }
+
   public Subscription onTransactionsChange(Consumer<List<Transaction>> listener) {
     return transactions.subscribe(listener);
   }

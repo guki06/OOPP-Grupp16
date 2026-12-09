@@ -8,6 +8,10 @@ public record Amount(long milliunits) {
     return new Amount(milliunits);
   }
 
+  public BigDecimal magnitudeInKronor() {
+    return BigDecimal.valueOf(milliunits, 3).abs().stripTrailingZeros();
+  }
+
   public static Amount parseEntry(String text, boolean expense) {
     String normalized = text.strip().replace(',', '.');
     if (!normalized.matches("[0-9]+(\\.[0-9]{1,2})?")) {
