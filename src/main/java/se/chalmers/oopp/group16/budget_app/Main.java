@@ -6,6 +6,7 @@ import javafx.stage.Stage;
 import javax.sql.DataSource;
 import se.chalmers.oopp.group16.budget_app.database.DatabaseConfig;
 import se.chalmers.oopp.group16.budget_app.database.MigrationRunner;
+import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcCategoryRepository;
 import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcTransactionRepository;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.logger.LoggerFactory;
@@ -29,7 +30,7 @@ public class Main extends Application {
     new MigrationRunner(dataSource, logger).migrate();
     var repository = new JdbcTransactionRepository(dataSource);
     model = Model.defaultModel(logger, repository.findAll());
-    services = new Services(model, repository, logger);
+    services = new Services(model, repository, new JdbcCategoryRepository(dataSource), logger);
   }
 
   @Override

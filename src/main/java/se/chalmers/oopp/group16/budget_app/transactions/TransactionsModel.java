@@ -2,6 +2,7 @@ package se.chalmers.oopp.group16.budget_app.transactions;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -12,6 +13,9 @@ import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableValue;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 
 public class TransactionsModel {
+  private static final Comparator<Transaction> NEWEST_FIRST =
+      Comparator.comparing(Transaction::date).thenComparingLong(Transaction::id).reversed();
+
   private final ObservableList<Transaction> transactions;
   private final ObservableValue<DateRange> dateRange = new ObservableValue<>(DateRange.ALL);
   private final Clock clock;
@@ -50,6 +54,7 @@ public class TransactionsModel {
     LocalDate today = LocalDate.now(clock);
     return transactions.get().stream()
         .filter(transaction -> dateRange.get().includes(transaction.date(), today))
+        .sorted(NEWEST_FIRST)
         .toList();
   }
 
@@ -65,6 +70,10 @@ public class TransactionsModel {
 
   void removeTransaction(Transaction transaction) {
     transactions.remove(transaction);
+  }
+
+  void addTransaction(Transaction transaction) {
+    transactions.add(transaction);
   }
 
   public Subscription onTransactionsChange(Consumer<List<Transaction>> listener) {

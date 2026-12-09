@@ -11,11 +11,13 @@
 
     <VBox AnchorPane.topAnchor="0" AnchorPane.rightAnchor="0"
           AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0">
-        <HBox alignment="CENTER_LEFT">
+        <HBox alignment="CENTER_LEFT" spacing="8">
             <Label text="Transactions" />
             <Region HBox.hgrow="ALWAYS" />
             <ComboBox fx:id="dateRangeSelect" />
+            <Button text="New transaction" onAction="#handleNewTransaction" />
         </HBox>
+        <Label fx:id="transactionMessage" wrapText="true" />
         <TableView fx:id="transactionsTable" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="dateColumn" text="Date" prefWidth="100" />
