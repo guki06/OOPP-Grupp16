@@ -29,6 +29,14 @@ public class ObservableList<T> implements Observable<List<T>> {
     }
   }
 
+  public void set(int index, T value) {
+    list.set(index, value);
+
+    for (var listener : listeners) {
+      listener.accept(list);
+    }
+  }
+
   @Override
   public Subscription subscribe(Consumer<List<T>> consumer) {
     listeners.add(consumer);

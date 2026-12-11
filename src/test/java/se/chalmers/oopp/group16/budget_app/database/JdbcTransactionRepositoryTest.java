@@ -12,8 +12,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import se.chalmers.oopp.group16.budget_app.category.Category;
+import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcCategoryRepository;
 import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcTransactionRepository;
 import se.chalmers.oopp.group16.budget_app.money.Amount;
+import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository.TransactionDraft;
 import se.chalmers.oopp.group16.budget_app.transactions.TransactionsModel.Transaction;
 import se.chalmers.oopp.group16.budget_app.utils.logger.LoggerFactory;
 
@@ -82,6 +84,50 @@ class JdbcTransactionRepositoryTest {
     runner.migrate();
 
     assertEquals(List.of(GROCERIES, SALARY, COFFEE), repository.findAll());
+  }
+
+  @Test
+  void createPersistsTransactionForAReopenedRepository() throws SQLException {
+    var date = LocalDate.of(2026, 1, 4);
+    var food =
+        new JdbcCategoryRepository(createTestDb(tempDir))
+            .findAll().stream()
+                .filter(entry -> entry.category().name().equals("Food"))
+                .findFirst()
+                .orElseThrow();
+    var amount = Amount.fromMilliunits(-124_560);
+
+    var created =
+        repository.create(new TransactionDraft(date, "Debit", "Lunch", food.id(), amount));
+
+    var reopened = new JdbcTransactionRepository(createTestDb(tempDir));
+    assertEquals(
+        List.of(
+            new Transaction(created.id(), date, "Debit", "Lunch", new Category("Food"), amount),
+            GROCERIES,
+            SALARY,
+            COFFEE),
+        reopened.findAll());
+  }
+
+  @Test
+  void editUpdatesTheSameRowAndPreservesTheExactAmount() throws SQLException {
+    var amount = Amount.fromMilliunits(-124_565);
+    var original =
+        repository.create(new TransactionDraft(LocalDate.of(2026, 1, 4), null, "", null, amount));
+    var date = LocalDate.of(2026, 1, 1);
+    var edited =
+        repository.edit(original.id(), new TransactionDraft(date, "Visa", "Lunch", 2L, amount));
+
+    var reopened = new JdbcTransactionRepository(createTestDb(tempDir));
+    assertEquals(
+        List.of(
+            GROCERIES,
+            SALARY,
+            COFFEE,
+            new Transaction(original.id(), date, "Visa", "Lunch", new Category("Food"), amount)),
+        reopened.findAll());
+    assertEquals("Food", edited.category().name());
   }
 
   @Test

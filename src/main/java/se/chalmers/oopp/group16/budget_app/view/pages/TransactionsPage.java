@@ -1,5 +1,6 @@
 package se.chalmers.oopp.group16.budget_app.view.pages;
 
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.function.Function;
@@ -7,6 +8,7 @@ import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
@@ -22,6 +24,8 @@ import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 import se.chalmers.oopp.group16.budget_app.view.components.ActionsCell;
+import se.chalmers.oopp.group16.budget_app.view.components.TransactionDialog;
+import se.chalmers.oopp.group16.budget_app.view.components.TransactionDialog.SaveAction;
 
 public class TransactionsPage extends AnchorPane {
   ILogger logger;
@@ -29,6 +33,7 @@ public class TransactionsPage extends AnchorPane {
   Services services;
 
   @FXML ComboBox<DateRange> dateRangeSelect;
+  @FXML Label transactionMessage;
   @FXML TableView<Transaction> transactionsTable;
   @FXML TableColumn<Transaction, LocalDate> dateColumn;
   @FXML TableColumn<Transaction, String> accountColumn;
@@ -57,8 +62,10 @@ public class TransactionsPage extends AnchorPane {
           DateRange range = dateRangeSelect.getValue();
           if (range != null) {
             services.transactions().selectDateRange(range);
+            transactionMessage.setText("");
           }
         });
+    transactionMessage.managedProperty().bind(transactionMessage.textProperty().isNotEmpty());
 
     dateColumn.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().date()));
     dateColumn.setCellFactory(
@@ -78,8 +85,7 @@ public class TransactionsPage extends AnchorPane {
     actionsColumn.setCellFactory(
         column ->
             new ActionsCell<>(
-                services.transactions()::editTransaction,
-                services.transactions()::deleteTransaction));
+                this::handleEditTransaction, services.transactions()::deleteTransaction));
     transactionsTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
     sceneProperty()
         .addListener(
@@ -90,6 +96,41 @@ public class TransactionsPage extends AnchorPane {
                 subscribeAndRefresh();
               }
             });
+  }
+
+  @FXML
+  private void handleNewTransaction() {
+    openTransactionDialog(null, services.transactions()::createTransaction);
+  }
+
+  private void handleEditTransaction(Transaction transaction) {
+    openTransactionDialog(
+        transaction, input -> services.transactions().editTransaction(transaction, input));
+  }
+
+  private void openTransactionDialog(Transaction original, SaveAction save) {
+    transactionMessage.setText("");
+    try {
+      var dialog =
+          new TransactionDialog(
+              getScene().getWindow(),
+              original,
+              services.transactions().listCategories(),
+              save,
+              logger);
+      dialog
+          .showAndWait()
+          .ifPresent(
+              transaction -> {
+                if (!transactionsTable.getItems().contains(transaction)) {
+                  transactionMessage.setText(
+                      "Transaction saved. It’s outside the current date range.");
+                }
+              });
+    } catch (SQLException ex) {
+      logger.error("Could not load categories: " + ex.getMessage());
+      transactionMessage.setText("Could not load transaction categories.");
+    }
   }
 
   private ListCell<DateRange> createDateRangeCell() {
