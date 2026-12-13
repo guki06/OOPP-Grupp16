@@ -29,7 +29,7 @@ import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
  * Entries are saved as ordinary transactions, so they also show up on every other page.
  */
 public class HomePage extends GridPane {
-  private static final String ERROR_STYLE = "-fx-border-color: red; -fx-border-radius: 3;";
+  private static final String ERROR_CLASS = "input-error";
   private static final int RECENT_LIMIT = 20;
 
   private final ILogger logger;
@@ -98,17 +98,23 @@ public class HomePage extends GridPane {
       services
           .transactions()
           .registerToday(categoryField.getText(), amountField.getText(), expense);
-      amountField.setStyle("");
+      amountField.getStyleClass().remove(ERROR_CLASS);
       amountField.setTooltip(null);
       amountField.clear();
       categoryField.clear();
     } catch (IllegalArgumentException ex) {
-      amountField.setStyle(ERROR_STYLE);
-      amountField.setTooltip(new Tooltip(ex.getMessage()));
+      markError(amountField, ex.getMessage());
     } catch (SQLException ex) {
       logger.error("Could not save transaction: " + ex.getMessage());
-      amountField.setStyle(ERROR_STYLE);
+      markError(amountField, "Could not save the transaction.");
     }
+  }
+
+  private static void markError(TextField field, String message) {
+    if (!field.getStyleClass().contains(ERROR_CLASS)) {
+      field.getStyleClass().add(ERROR_CLASS);
+    }
+    field.setTooltip(new Tooltip(message));
   }
 
   private void refresh() {
