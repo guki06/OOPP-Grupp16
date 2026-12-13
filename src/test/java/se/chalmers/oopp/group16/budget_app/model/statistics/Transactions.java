@@ -3,7 +3,7 @@ package se.chalmers.oopp.group16.budget_app.model.statistics;
 import java.time.LocalDate;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
-import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionsModel.Transaction;
+import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 
 final class Transactions {
   private static long nextId = 1;

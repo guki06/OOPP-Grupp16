@@ -26,4 +26,28 @@ public class JdbcCategoryRepository implements CategoryRepository {
       return categories;
     }
   }
+
+  @Override
+  public CategoryEntry findOrCreate(Category category) throws SQLException {
+    try (var connection = dataSource.getConnection()) {
+      try (var insert =
+          connection.prepareStatement(
+              "INSERT INTO categories (name, name_key) VALUES (?, ?)"
+                  + " ON CONFLICT(name_key) DO NOTHING")) {
+        insert.setString(1, category.name());
+        insert.setString(2, category.matchingKey());
+        insert.executeUpdate();
+      }
+      try (var select =
+          connection.prepareStatement("SELECT id, name FROM categories WHERE name_key = ?")) {
+        select.setString(1, category.matchingKey());
+        try (var rows = select.executeQuery()) {
+          if (!rows.next()) {
+            throw new SQLException("Could not read the saved category");
+          }
+          return new CategoryEntry(rows.getLong("id"), new Category(rows.getString("name")));
+        }
+      }
+    }
+  }
 }

@@ -14,7 +14,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Window;
-import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionsModel.Transaction;
+import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 import se.chalmers.oopp.group16.budget_app.repository.CategoryRepository.CategoryEntry;
 import se.chalmers.oopp.group16.budget_app.service.TransactionsService.TransactionInput;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
@@ -62,7 +62,7 @@ public class TransactionDialog extends Dialog<Transaction> {
     var notes = new TextField();
     var account = new TextField();
     if (original != null) {
-      type.setValue(original.amount().milliunits() < 0 ? "Expense" : "Income");
+      type.setValue(original.isExpense() ? "Expense" : "Income");
       amount.setText(original.amount().magnitudeInKronor().toPlainString().replace('.', ','));
       date.setValue(original.date());
       notes.setText(original.notes());

@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
-import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionsModel.Transaction;
+import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 
 /** Monthly summaries of the transaction history, relative to a reference date. */
 public final class FinancialReport {

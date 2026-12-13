@@ -1,5 +1,6 @@
 package se.chalmers.oopp.group16.budget_app.service;
 
+import java.time.Clock;
 import se.chalmers.oopp.group16.budget_app.model.Model;
 import se.chalmers.oopp.group16.budget_app.repository.CategoryRepository;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository;
@@ -20,22 +21,28 @@ public class Services {
     this.nav = new NavigationService(model.nav());
     this.savings = new SavingsService(model.savings());
     this.transactions =
-        new TransactionsService(model.transactions(), repository, categories, logger);
+        new TransactionsService(
+            model.ledger(),
+            model.transactionFilter(),
+            repository,
+            categories,
+            Clock.systemDefaultZone(),
+            logger);
   }
 
   public BudgetService budget() {
-    return this.budget;
+    return budget;
   }
 
   public NavigationService nav() {
-    return this.nav;
+    return nav;
   }
 
   public SavingsService savings() {
-    return this.savings;
+    return savings;
   }
 
   public TransactionsService transactions() {
-    return this.transactions;
+    return transactions;
   }
 }

@@ -16,7 +16,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.layout.AnchorPane;
 import se.chalmers.oopp.group16.budget_app.model.Model;
 import se.chalmers.oopp.group16.budget_app.model.transactions.DateRange;
-import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionsModel.Transaction;
+import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 import se.chalmers.oopp.group16.budget_app.service.Services;
 import se.chalmers.oopp.group16.budget_app.utils.DateFormatter;
 import se.chalmers.oopp.group16.budget_app.utils.MoneyFormatter;
@@ -56,7 +56,7 @@ public class TransactionsPage extends AnchorPane {
     dateRangeSelect.getItems().setAll(DateRange.values());
     dateRangeSelect.setCellFactory(view -> createDateRangeCell());
     dateRangeSelect.setButtonCell(createDateRangeCell());
-    dateRangeSelect.getSelectionModel().select(model.transactions().getDateRange());
+    dateRangeSelect.getSelectionModel().select(model.transactionFilter().getDateRange());
     dateRangeSelect.setOnAction(
         event -> {
           DateRange range = dateRangeSelect.getValue();
@@ -83,9 +83,7 @@ public class TransactionsPage extends AnchorPane {
     setTextColumn(amountColumn, transaction -> MoneyFormatter.format(transaction.amount()));
     actionsColumn.setSortable(false);
     actionsColumn.setCellFactory(
-        column ->
-            new ActionsCell<>(
-                this::handleEditTransaction, services.transactions()::deleteTransaction));
+        column -> new ActionsCell<>(this::handleEditTransaction, this::handleDeleteTransaction));
     transactionsTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
     sceneProperty()
         .addListener(
@@ -106,6 +104,12 @@ public class TransactionsPage extends AnchorPane {
   private void handleEditTransaction(Transaction transaction) {
     openTransactionDialog(
         transaction, input -> services.transactions().editTransaction(transaction, input));
+  }
+
+  private void handleDeleteTransaction(Transaction transaction) {
+    if (!services.transactions().deleteTransaction(transaction)) {
+      transactionMessage.setText("Could not delete the transaction.");
+    }
   }
 
   private void openTransactionDialog(Transaction original, SaveAction save) {
@@ -156,13 +160,9 @@ public class TransactionsPage extends AnchorPane {
   }
 
   private void subscribeAndRefresh() {
-    var transactions = model.transactions();
-    transactionsSub =
-        transactions.onVisibleTransactionsChange(
-            items -> {
-              transactionsTable.getItems().setAll(items);
-            });
-    transactionsTable.getItems().setAll(transactions.getVisibleTransactions());
+    var filter = model.transactionFilter();
+    transactionsSub = filter.onVisibleTransactionsChange(transactionsTable.getItems()::setAll);
+    transactionsTable.getItems().setAll(filter.getVisibleTransactions());
   }
 
   private void dispose() {

@@ -17,8 +17,8 @@ import se.chalmers.oopp.group16.budget_app.model.Model;
 import se.chalmers.oopp.group16.budget_app.model.statistics.CategoryBreakdown;
 import se.chalmers.oopp.group16.budget_app.model.statistics.FinancialReport;
 import se.chalmers.oopp.group16.budget_app.model.statistics.MonthlyReport;
-import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionsModel;
-import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionsModel.Transaction;
+import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
+import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionLedger;
 import se.chalmers.oopp.group16.budget_app.service.Services;
 import se.chalmers.oopp.group16.budget_app.utils.MoneyFormatter;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
@@ -30,7 +30,7 @@ import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
  * classes it returns; this class only observes the transaction history and draws the results.
  */
 public class StatisticsPage extends AnchorPane {
-  private final TransactionsModel transactions;
+  private final TransactionLedger ledger;
   private Subscription transactionsSub;
 
   @FXML private Label totalExpensesLabel;
@@ -42,7 +42,7 @@ public class StatisticsPage extends AnchorPane {
   @FXML private BarChart<String, Number> monthlyResultChart;
 
   public StatisticsPage(ILogger logger, Model model, Services services) {
-    this.transactions = model.transactions();
+    this.ledger = model.ledger();
     ViewLoader.loadComponent(this, getClass().getResource("StatisticsPage.fxml"));
   }
 
@@ -60,9 +60,9 @@ public class StatisticsPage extends AnchorPane {
   }
 
   private void subscribeAndRefresh() {
-    // The full history, not the visible list, so the Transactions page filter has no effect here.
-    transactionsSub = transactions.onTransactionsChange(this::refresh);
-    refresh(transactions.getTransactions());
+    // The full ledger, not the filtered view, so the Transactions page filter has no effect here.
+    transactionsSub = ledger.onChange(this::refresh);
+    refresh(ledger.getTransactions());
   }
 
   private void dispose() {
