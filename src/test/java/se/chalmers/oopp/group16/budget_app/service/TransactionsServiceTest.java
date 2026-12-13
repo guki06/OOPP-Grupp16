@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -24,6 +23,7 @@ import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionFilter;
 import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionLedger;
 import se.chalmers.oopp.group16.budget_app.repository.CategoryRepository;
+import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository;
 import se.chalmers.oopp.group16.budget_app.service.TransactionsService.TransactionInput;
 import se.chalmers.oopp.group16.budget_app.utils.logger.LoggerFactory;
@@ -55,7 +55,7 @@ class TransactionsServiceTest {
   }
 
   @Test
-  void createsAndAddsTheSavedTransactionExactlyOnce() throws SQLException {
+  void createsAndAddsTheSavedTransactionExactlyOnce() throws PersistenceException {
     var received = new ArrayList<List<Transaction>>();
     ledger.onChange(received::add);
 
@@ -83,12 +83,12 @@ class TransactionsServiceTest {
   void failedSaveLeavesTheLedgerUnchanged() {
     repository.failNext = true;
 
-    assertThrows(SQLException.class, () -> service.createTransaction(input("10", true)));
+    assertThrows(PersistenceException.class, () -> service.createTransaction(input("10", true)));
     assertTrue(ledger.isEmpty());
   }
 
   @Test
-  void editsATransaction() throws SQLException {
+  void editsATransaction() throws PersistenceException {
     Transaction original = service.createTransaction(input("10", true));
 
     Transaction edited = service.editTransaction(original, input("25", false));
@@ -99,16 +99,17 @@ class TransactionsServiceTest {
   }
 
   @Test
-  void failedEditKeepsTheOriginal() throws SQLException {
+  void failedEditKeepsTheOriginal() throws PersistenceException {
     Transaction original = service.createTransaction(input("10", true));
     repository.failNext = true;
 
-    assertThrows(SQLException.class, () -> service.editTransaction(original, input("25", true)));
+    assertThrows(
+        PersistenceException.class, () -> service.editTransaction(original, input("25", true)));
     assertEquals(List.of(original), ledger.getTransactions());
   }
 
   @Test
-  void deletesATransaction() throws SQLException {
+  void deletesATransaction() throws PersistenceException {
     Transaction saved = service.createTransaction(input("10", true));
 
     assertTrue(service.deleteTransaction(saved));
@@ -118,7 +119,7 @@ class TransactionsServiceTest {
   }
 
   @Test
-  void failedDeleteKeepsTheTransaction() throws SQLException {
+  void failedDeleteKeepsTheTransaction() throws PersistenceException {
     Transaction saved = service.createTransaction(input("10", true));
     repository.failNext = true;
 
@@ -127,7 +128,7 @@ class TransactionsServiceTest {
   }
 
   @Test
-  void registersTodayWithANewCategory() throws SQLException {
+  void registersTodayWithANewCategory() throws PersistenceException {
     Transaction saved = service.registerToday(" food ", "150", true);
 
     assertEquals(TODAY, saved.date());
@@ -141,7 +142,7 @@ class TransactionsServiceTest {
   }
 
   @Test
-  void registersTodayWithoutACategory() throws SQLException {
+  void registersTodayWithoutACategory() throws PersistenceException {
     Transaction saved = service.registerToday("  ", "1000", false);
 
     assertNull(saved.category());
@@ -149,7 +150,7 @@ class TransactionsServiceTest {
   }
 
   @Test
-  void selectingADateRangeOnlyChangesTheFilter() throws SQLException {
+  void selectingADateRangeOnlyChangesTheFilter() throws PersistenceException {
     service.createTransaction(new TransactionInput(TODAY.minusMonths(2), "", "", null, "10", true));
 
     service.selectDateRange(DateRange.THIS_MONTH);
@@ -163,10 +164,10 @@ class TransactionsServiceTest {
     boolean failNext;
     private long nextId = 1;
 
-    private void maybeFail() throws SQLException {
+    private void maybeFail() throws PersistenceException {
       if (failNext) {
         failNext = false;
-        throw new SQLException("Simulated failure");
+        throw new PersistenceException("Simulated failure");
       }
     }
 
@@ -176,13 +177,13 @@ class TransactionsServiceTest {
     }
 
     @Override
-    public Transaction create(TransactionDraft draft) throws SQLException {
+    public Transaction create(TransactionDraft draft) throws PersistenceException {
       maybeFail();
       return store(nextId++, draft);
     }
 
     @Override
-    public Transaction edit(long id, TransactionDraft draft) throws SQLException {
+    public Transaction edit(long id, TransactionDraft draft) throws PersistenceException {
       maybeFail();
       return store(id, draft);
     }
@@ -197,7 +198,7 @@ class TransactionsServiceTest {
     }
 
     @Override
-    public void delete(long id) throws SQLException {
+    public void delete(long id) throws PersistenceException {
       maybeFail();
       rows.remove(id);
     }

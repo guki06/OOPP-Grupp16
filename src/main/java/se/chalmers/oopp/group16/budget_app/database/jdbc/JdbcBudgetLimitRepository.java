@@ -8,6 +8,7 @@ import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.model.budget.BudgetLimit;
 import se.chalmers.oopp.group16.budget_app.repository.BudgetLimitRepository;
+import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 
 /**
  * SQLite implementation of {@link BudgetLimitRepository}. A limit refers to a row in the {@code
@@ -21,7 +22,7 @@ public class JdbcBudgetLimitRepository implements BudgetLimitRepository {
   }
 
   @Override
-  public List<BudgetLimit> findAll() throws SQLException {
+  public List<BudgetLimit> findAll() throws PersistenceException {
     try (var connection = dataSource.getConnection();
         var statement = connection.createStatement();
         var rows =
@@ -40,11 +41,13 @@ public class JdbcBudgetLimitRepository implements BudgetLimitRepository {
                 Amount.fromMilliunits(rows.getLong("limit_milliunits"))));
       }
       return limits;
+    } catch (SQLException ex) {
+      throw new PersistenceException("Could not read budget limits", ex);
     }
   }
 
   @Override
-  public void save(BudgetLimit limit) throws SQLException {
+  public void save(BudgetLimit limit) throws PersistenceException {
     try (var connection = dataSource.getConnection()) {
       connection.setAutoCommit(false);
       try (var insertCategory =
@@ -69,11 +72,13 @@ public class JdbcBudgetLimitRepository implements BudgetLimitRepository {
         connection.rollback();
         throw ex;
       }
+    } catch (SQLException ex) {
+      throw new PersistenceException("Could not save budget limits", ex);
     }
   }
 
   @Override
-  public void delete(Category category) throws SQLException {
+  public void delete(Category category) throws PersistenceException {
     try (var connection = dataSource.getConnection();
         var statement =
             connection.prepareStatement(
@@ -83,6 +88,8 @@ public class JdbcBudgetLimitRepository implements BudgetLimitRepository {
                 """)) {
       statement.setString(1, category.matchingKey());
       statement.executeUpdate();
+    } catch (SQLException ex) {
+      throw new PersistenceException("Could not delete budget limits", ex);
     }
   }
 }

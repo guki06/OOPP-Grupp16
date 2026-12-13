@@ -6,6 +6,7 @@ import java.util.List;
 import javax.sql.DataSource;
 import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.repository.CategoryRepository;
+import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 
 /** SQLite implementation of {@link CategoryRepository}. */
 public class JdbcCategoryRepository implements CategoryRepository {
@@ -16,7 +17,7 @@ public class JdbcCategoryRepository implements CategoryRepository {
   }
 
   @Override
-  public List<CategoryEntry> findAll() throws SQLException {
+  public List<CategoryEntry> findAll() throws PersistenceException {
     try (var connection = dataSource.getConnection();
         var statement = connection.createStatement();
         var rows = statement.executeQuery("SELECT id, name FROM categories ORDER BY name_key")) {
@@ -25,11 +26,13 @@ public class JdbcCategoryRepository implements CategoryRepository {
         categories.add(new CategoryEntry(rows.getLong("id"), new Category(rows.getString("name"))));
       }
       return categories;
+    } catch (SQLException ex) {
+      throw new PersistenceException("Could not read categories", ex);
     }
   }
 
   @Override
-  public CategoryEntry findOrCreate(Category category) throws SQLException {
+  public CategoryEntry findOrCreate(Category category) throws PersistenceException {
     try (var connection = dataSource.getConnection()) {
       try (var insert =
           connection.prepareStatement(
@@ -49,6 +52,8 @@ public class JdbcCategoryRepository implements CategoryRepository {
           return new CategoryEntry(rows.getLong("id"), new Category(rows.getString("name")));
         }
       }
+    } catch (SQLException ex) {
+      throw new PersistenceException("Could not save categories", ex);
     }
   }
 }

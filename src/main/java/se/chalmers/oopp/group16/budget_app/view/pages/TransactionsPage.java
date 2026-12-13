@@ -1,6 +1,5 @@
 package se.chalmers.oopp.group16.budget_app.view.pages;
 
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.function.Function;
@@ -17,6 +16,7 @@ import javafx.scene.layout.AnchorPane;
 import se.chalmers.oopp.group16.budget_app.model.Model;
 import se.chalmers.oopp.group16.budget_app.model.transactions.DateRange;
 import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
+import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.service.Services;
 import se.chalmers.oopp.group16.budget_app.utils.DateFormatter;
 import se.chalmers.oopp.group16.budget_app.utils.MoneyFormatter;
@@ -131,7 +131,7 @@ public class TransactionsPage extends AnchorPane {
                       "Transaction saved. It’s outside the current date range.");
                 }
               });
-    } catch (SQLException ex) {
+    } catch (PersistenceException ex) {
       logger.error("Could not load categories: " + ex.getMessage());
       transactionMessage.setText("Could not load transaction categories.");
     }

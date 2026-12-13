@@ -1,10 +1,10 @@
 package se.chalmers.oopp.group16.budget_app.service;
 
-import java.sql.SQLException;
 import java.util.Objects;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.savings.SavingsGoal;
 import se.chalmers.oopp.group16.budget_app.model.savings.SavingsPlan;
+import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.repository.SavingsGoalRepository;
 
 /**
@@ -25,9 +25,9 @@ public class SavingsService {
    * Creates a goal with nothing saved yet.
    *
    * @throws IllegalArgumentException with a message for the user if the input is invalid
-   * @throws SQLException if the goal could not be saved
+   * @throws PersistenceException if the goal could not be saved
    */
-  public SavingsGoal createGoal(String name, String targetText) throws SQLException {
+  public SavingsGoal createGoal(String name, String targetText) throws PersistenceException {
     var goal = new SavingsGoal(name, Amount.parsePositive(targetText));
     plan.checkCanAdd(goal);
     repository.save(goal);
@@ -39,9 +39,9 @@ public class SavingsService {
    * Adds a deposit to {@code goal} and returns the updated goal.
    *
    * @throws IllegalArgumentException with a message for the user if the input is invalid
-   * @throws SQLException if the deposit could not be saved
+   * @throws PersistenceException if the deposit could not be saved
    */
-  public SavingsGoal deposit(SavingsGoal goal, String amountText) throws SQLException {
+  public SavingsGoal deposit(SavingsGoal goal, String amountText) throws PersistenceException {
     SavingsGoal updated = plan.requireGoal(goal).deposit(Amount.parsePositive(amountText));
     repository.save(updated);
     plan.replaceGoal(goal, updated);
@@ -51,9 +51,9 @@ public class SavingsService {
   /**
    * Removes {@code goal} from the plan.
    *
-   * @throws SQLException if the goal could not be deleted; the plan is then unchanged
+   * @throws PersistenceException if the goal could not be deleted; the plan is then unchanged
    */
-  public void removeGoal(SavingsGoal goal) throws SQLException {
+  public void removeGoal(SavingsGoal goal) throws PersistenceException {
     repository.delete(goal);
     plan.removeGoal(goal);
   }

@@ -1,6 +1,5 @@
 package se.chalmers.oopp.group16.budget_app.view.pages;
 
-import java.sql.SQLException;
 import java.time.YearMonth;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -13,6 +12,7 @@ import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Model;
 import se.chalmers.oopp.group16.budget_app.model.budget.Budget;
 import se.chalmers.oopp.group16.budget_app.model.budget.BudgetLimit;
+import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.service.Services;
 import se.chalmers.oopp.group16.budget_app.utils.MoneyFormatter;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
@@ -66,7 +66,7 @@ public class BudgetPage extends AnchorPane {
       message.setText("The limit is saved.");
     } catch (IllegalArgumentException ex) {
       message.setText(ex.getMessage());
-    } catch (SQLException ex) {
+    } catch (PersistenceException ex) {
       message.setText("Could not save the limit. Please try again.");
     }
   }
@@ -87,7 +87,7 @@ public class BudgetPage extends AnchorPane {
     try {
       services.budget().removeLimit(limit.category());
       message.setText("");
-    } catch (SQLException ex) {
+    } catch (PersistenceException ex) {
       message.setText("Could not remove the limit. Please try again.");
     }
   }

@@ -1,6 +1,5 @@
 package se.chalmers.oopp.group16.budget_app.view.pages;
 
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +16,7 @@ import se.chalmers.oopp.group16.budget_app.model.statistics.FinancialReport;
 import se.chalmers.oopp.group16.budget_app.model.statistics.MonthlyReport;
 import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionLedger;
+import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.service.Services;
 import se.chalmers.oopp.group16.budget_app.utils.DateFormatter;
 import se.chalmers.oopp.group16.budget_app.utils.MoneyFormatter;
@@ -104,7 +104,7 @@ public class HomePage extends GridPane {
       categoryField.clear();
     } catch (IllegalArgumentException ex) {
       markError(amountField, ex.getMessage());
-    } catch (SQLException ex) {
+    } catch (PersistenceException ex) {
       logger.error("Could not save transaction: " + ex.getMessage());
       markError(amountField, "Could not save the transaction.");
     }

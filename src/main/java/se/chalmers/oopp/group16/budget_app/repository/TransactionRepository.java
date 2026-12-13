@@ -1,6 +1,5 @@
 package se.chalmers.oopp.group16.budget_app.repository;
 
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
@@ -16,14 +15,14 @@ public interface TransactionRepository {
       LocalDate date, String account, String notes, Long categoryId, Amount amount) {}
 
   /** Returns every transaction with its category. */
-  List<Transaction> findAll() throws SQLException;
+  List<Transaction> findAll() throws PersistenceException;
 
   /** Stores a new transaction and returns it with its generated id. */
-  Transaction create(TransactionDraft draft) throws SQLException;
+  Transaction create(TransactionDraft draft) throws PersistenceException;
 
   /** Replaces the data of the transaction with {@code id} and returns the result. */
-  Transaction edit(long id, TransactionDraft draft) throws SQLException;
+  Transaction edit(long id, TransactionDraft draft) throws PersistenceException;
 
   /** Removes the transaction with {@code id}. */
-  void delete(long id) throws SQLException;
+  void delete(long id) throws PersistenceException;
 }

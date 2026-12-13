@@ -1,6 +1,7 @@
 package se.chalmers.oopp.group16.budget_app.database;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static se.chalmers.oopp.group16.budget_app.database.TestDatabase.createTestDb;
 
@@ -16,6 +17,7 @@ import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.model.budget.BudgetLimit;
 import se.chalmers.oopp.group16.budget_app.model.savings.SavingsGoal;
+import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.utils.logger.LoggerFactory;
 
 class JdbcBudgetAndSavingsRepositoryTest {
@@ -104,5 +106,14 @@ class JdbcBudgetAndSavingsRepositoryTest {
     goals.delete(trip);
 
     assertTrue(goals.findAll().isEmpty());
+  }
+
+  @Test
+  void databaseErrorsAreWrappedInPersistenceException() throws Exception {
+    var unmigrated = createTestDb(java.nio.file.Files.createDirectories(tempDir.resolve("empty")));
+    var repository = new JdbcSavingsGoalRepository(unmigrated);
+
+    var error = assertThrows(PersistenceException.class, repository::findAll);
+    assertTrue(error.getCause() instanceof java.sql.SQLException);
   }
 }

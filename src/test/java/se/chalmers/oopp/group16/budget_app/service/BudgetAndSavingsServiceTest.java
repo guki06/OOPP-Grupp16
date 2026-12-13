@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -16,6 +15,7 @@ import se.chalmers.oopp.group16.budget_app.model.savings.SavingsGoal;
 import se.chalmers.oopp.group16.budget_app.model.savings.SavingsPlan;
 import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionLedger;
 import se.chalmers.oopp.group16.budget_app.repository.BudgetLimitRepository;
+import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.repository.SavingsGoalRepository;
 
 class BudgetAndSavingsServiceTest {
@@ -30,21 +30,21 @@ class BudgetAndSavingsServiceTest {
     }
 
     @Override
-    public void save(BudgetLimit limit) throws SQLException {
+    public void save(BudgetLimit limit) throws PersistenceException {
       failIfAsked();
       saved.removeIf(existing -> existing.category().equals(limit.category()));
       saved.add(limit);
     }
 
     @Override
-    public void delete(Category category) throws SQLException {
+    public void delete(Category category) throws PersistenceException {
       failIfAsked();
       saved.removeIf(existing -> existing.category().equals(category));
     }
 
-    private void failIfAsked() throws SQLException {
+    private void failIfAsked() throws PersistenceException {
       if (failing) {
-        throw new SQLException("disk full");
+        throw new PersistenceException("disk full");
       }
     }
   }
@@ -60,21 +60,21 @@ class BudgetAndSavingsServiceTest {
     }
 
     @Override
-    public void save(SavingsGoal goal) throws SQLException {
+    public void save(SavingsGoal goal) throws PersistenceException {
       failIfAsked();
       saved.removeIf(existing -> existing.hasSameName(goal.name()));
       saved.add(goal);
     }
 
     @Override
-    public void delete(SavingsGoal goal) throws SQLException {
+    public void delete(SavingsGoal goal) throws PersistenceException {
       failIfAsked();
       saved.removeIf(existing -> existing.hasSameName(goal.name()));
     }
 
-    private void failIfAsked() throws SQLException {
+    private void failIfAsked() throws PersistenceException {
       if (failing) {
-        throw new SQLException("disk full");
+        throw new PersistenceException("disk full");
       }
     }
   }
@@ -88,7 +88,7 @@ class BudgetAndSavingsServiceTest {
   private final SavingsService savingsService = new SavingsService(plan, goalRepository);
 
   @Test
-  void budgetServiceParsesInputAndSavesTheLimit() throws SQLException {
+  void budgetServiceParsesInputAndSavesTheLimit() throws PersistenceException {
     budgetService.setLimit(" Food ", "1000,50");
 
     var expected = new BudgetLimit(new Category("food"), Amount.fromMilliunits(1_000_500));
@@ -109,12 +109,12 @@ class BudgetAndSavingsServiceTest {
   void budgetIsUnchangedWhenSavingTheLimitFails() {
     limitRepository.failing = true;
 
-    assertThrows(SQLException.class, () -> budgetService.setLimit("Food", "100"));
+    assertThrows(PersistenceException.class, () -> budgetService.setLimit("Food", "100"));
     assertTrue(budget.getLimits().isEmpty());
   }
 
   @Test
-  void removingALimitRemovesItFromModelAndRepository() throws SQLException {
+  void removingALimitRemovesItFromModelAndRepository() throws PersistenceException {
     budgetService.setLimit("Food", "100");
 
     budgetService.removeLimit(new Category("food"));
@@ -124,7 +124,7 @@ class BudgetAndSavingsServiceTest {
   }
 
   @Test
-  void savingsServiceCreatesGoalsAndDeposits() throws SQLException {
+  void savingsServiceCreatesGoalsAndDeposits() throws PersistenceException {
     var goal = savingsService.createGoal("Trip", "10000");
     var updated = savingsService.deposit(goal, "2500");
 
@@ -142,7 +142,7 @@ class BudgetAndSavingsServiceTest {
   }
 
   @Test
-  void duplicateGoalIsRejectedBeforeAnythingIsSaved() throws SQLException {
+  void duplicateGoalIsRejectedBeforeAnythingIsSaved() throws PersistenceException {
     var trip = savingsService.createGoal("Trip", "10000");
     savingsService.deposit(trip, "100");
 
@@ -151,16 +151,16 @@ class BudgetAndSavingsServiceTest {
   }
 
   @Test
-  void planIsUnchangedWhenSavingADepositFails() throws SQLException {
+  void planIsUnchangedWhenSavingADepositFails() throws PersistenceException {
     var goal = savingsService.createGoal("Trip", "10000");
     goalRepository.failing = true;
 
-    assertThrows(SQLException.class, () -> savingsService.deposit(goal, "500"));
+    assertThrows(PersistenceException.class, () -> savingsService.deposit(goal, "500"));
     assertEquals(List.of(goal), plan.getGoals());
   }
 
   @Test
-  void removingAGoalRemovesItFromModelAndRepository() throws SQLException {
+  void removingAGoalRemovesItFromModelAndRepository() throws PersistenceException {
     var goal = savingsService.createGoal("Trip", "10000");
 
     savingsService.removeGoal(goal);

@@ -1,12 +1,12 @@
 package se.chalmers.oopp.group16.budget_app.service;
 
-import java.sql.SQLException;
 import java.util.Objects;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.model.budget.Budget;
 import se.chalmers.oopp.group16.budget_app.model.budget.BudgetLimit;
 import se.chalmers.oopp.group16.budget_app.repository.BudgetLimitRepository;
+import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 
 /**
  * Turns user input into budget operations. Validation errors come from the domain objects. The
@@ -25,9 +25,9 @@ public class BudgetService {
    * Sets the monthly limit for a category, replacing any earlier limit for it.
    *
    * @throws IllegalArgumentException with a message for the user if the input is invalid
-   * @throws SQLException if the limit could not be saved; the budget is then unchanged
+   * @throws PersistenceException if the limit could not be saved; the budget is then unchanged
    */
-  public BudgetLimit setLimit(String categoryName, String limitText) throws SQLException {
+  public BudgetLimit setLimit(String categoryName, String limitText) throws PersistenceException {
     if (categoryName == null || categoryName.isBlank()) {
       throw new IllegalArgumentException("Enter a category.");
     }
@@ -40,9 +40,9 @@ public class BudgetService {
   /**
    * Removes the limit for {@code category}.
    *
-   * @throws SQLException if the limit could not be deleted; the budget is then unchanged
+   * @throws PersistenceException if the limit could not be deleted; the budget is then unchanged
    */
-  public void removeLimit(Category category) throws SQLException {
+  public void removeLimit(Category category) throws PersistenceException {
     repository.delete(category);
     budget.removeLimit(category);
   }

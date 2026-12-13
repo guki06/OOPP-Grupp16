@@ -1,6 +1,5 @@
 package se.chalmers.oopp.group16.budget_app.view.components;
 
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 import javafx.event.ActionEvent;
@@ -16,6 +15,7 @@ import javafx.scene.layout.GridPane;
 import javafx.stage.Window;
 import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 import se.chalmers.oopp.group16.budget_app.repository.CategoryRepository.CategoryEntry;
+import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.service.TransactionsService.TransactionInput;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 
@@ -24,7 +24,7 @@ public class TransactionDialog extends Dialog<Transaction> {
 
   @FunctionalInterface
   public interface SaveAction {
-    Transaction save(TransactionInput input) throws SQLException;
+    Transaction save(TransactionInput input) throws PersistenceException;
   }
 
   private record CategoryOption(Long id, String label) {
@@ -110,7 +110,7 @@ public class TransactionDialog extends Dialog<Transaction> {
               } catch (IllegalArgumentException ex) {
                 error.setText(ex.getMessage());
                 event.consume();
-              } catch (SQLException ex) {
+              } catch (PersistenceException ex) {
                 logger.error("Could not save transaction: " + ex.getMessage());
                 error.setText("Could not save the transaction.");
                 event.consume();

@@ -1,6 +1,5 @@
 package se.chalmers.oopp.group16.budget_app.service;
 
-import java.sql.SQLException;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
@@ -13,6 +12,7 @@ import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionFilter;
 import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionLedger;
 import se.chalmers.oopp.group16.budget_app.repository.CategoryRepository;
 import se.chalmers.oopp.group16.budget_app.repository.CategoryRepository.CategoryEntry;
+import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository.TransactionDraft;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
@@ -54,7 +54,7 @@ public class TransactionsService {
   }
 
   /** The stored categories, for the category picker. */
-  public List<CategoryEntry> listCategories() throws SQLException {
+  public List<CategoryEntry> listCategories() throws PersistenceException {
     return categories.findAll();
   }
 
@@ -62,9 +62,9 @@ public class TransactionsService {
    * Saves a new transaction and adds it to the ledger.
    *
    * @throws IllegalArgumentException with a message for the user if the input is invalid
-   * @throws SQLException if it could not be saved; the ledger is then unchanged
+   * @throws PersistenceException if it could not be saved; the ledger is then unchanged
    */
-  public Transaction createTransaction(TransactionInput input) throws SQLException {
+  public Transaction createTransaction(TransactionInput input) throws PersistenceException {
     Amount amount = Amount.parseEntry(input.amountText(), input.expense());
     Transaction saved = repository.create(toDraft(input, amount, trimAccount(input.account())));
     ledger.addTransaction(saved);
@@ -78,7 +78,7 @@ public class TransactionsService {
    * @throws IllegalArgumentException with a message for the user if the input is invalid
    */
   public Transaction registerToday(String categoryName, String amountText, boolean expense)
-      throws SQLException {
+      throws PersistenceException {
     Amount amount = Amount.parseEntry(amountText, expense);
     Long categoryId = null;
     if (categoryName != null && !categoryName.isBlank()) {
@@ -94,10 +94,10 @@ public class TransactionsService {
    * Saves the changes to {@code original} and replaces it in the ledger.
    *
    * @throws IllegalArgumentException with a message for the user if the input is invalid
-   * @throws SQLException if it could not be saved; the ledger is then unchanged
+   * @throws PersistenceException if it could not be saved; the ledger is then unchanged
    */
   public Transaction editTransaction(Transaction original, TransactionInput input)
-      throws SQLException {
+      throws PersistenceException {
     String amountText = input.amountText().strip().replace(',', '.');
     boolean sameAmount =
         input.expense() == original.isExpense()
@@ -139,7 +139,7 @@ public class TransactionsService {
       repository.delete(transaction.id());
       ledger.removeTransaction(transaction);
       return true;
-    } catch (SQLException ex) {
+    } catch (PersistenceException ex) {
       logger.error("Could not delete transaction: " + ex.getMessage());
       return false;
     }

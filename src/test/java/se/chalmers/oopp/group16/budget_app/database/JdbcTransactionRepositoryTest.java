@@ -5,7 +5,6 @@ import static se.chalmers.oopp.group16.budget_app.database.TestDatabase.createTe
 import static se.chalmers.oopp.group16.budget_app.database.TestDatabase.executeSql;
 
 import java.nio.file.Path;
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -70,7 +69,7 @@ class JdbcTransactionRepositoryTest {
   }
 
   @Test
-  void findAllReturnsTransactionsByMostRecentDateThenHighestId() throws SQLException {
+  void findAllReturnsTransactionsByMostRecentDateThenHighestId() throws Exception {
     var transactions = repository.findAll();
 
     assertEquals(List.of(GROCERIES, SALARY, COFFEE), transactions);
@@ -87,7 +86,7 @@ class JdbcTransactionRepositoryTest {
   }
 
   @Test
-  void createPersistsTransactionForAReopenedRepository() throws SQLException {
+  void createPersistsTransactionForAReopenedRepository() throws Exception {
     var date = LocalDate.of(2026, 1, 4);
     var food =
         new JdbcCategoryRepository(createTestDb(tempDir))
@@ -111,7 +110,7 @@ class JdbcTransactionRepositoryTest {
   }
 
   @Test
-  void editUpdatesTheSameRowAndPreservesTheExactAmount() throws SQLException {
+  void editUpdatesTheSameRowAndPreservesTheExactAmount() throws Exception {
     var amount = Amount.fromMilliunits(-124_565);
     var original =
         repository.create(new TransactionDraft(LocalDate.of(2026, 1, 4), null, "", null, amount));
@@ -131,7 +130,7 @@ class JdbcTransactionRepositoryTest {
   }
 
   @Test
-  void deleteRemovesOnlyTheRequestedTransaction() throws SQLException {
+  void deleteRemovesOnlyTheRequestedTransaction() throws Exception {
     repository.delete(GROCERIES.id());
 
     assertEquals(List.of(SALARY, COFFEE), repository.findAll());
