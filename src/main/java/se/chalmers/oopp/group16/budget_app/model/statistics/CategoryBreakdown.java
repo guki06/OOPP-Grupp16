@@ -1,7 +1,5 @@
 package se.chalmers.oopp.group16.budget_app.model.statistics;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -9,10 +7,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
-import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionsModel.Transaction;
+import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 
 /** How a collection of expenses is distributed over categories. Incomes are ignored. */
 public final class CategoryBreakdown {
@@ -51,27 +50,18 @@ public final class CategoryBreakdown {
     for (Transaction transaction : transactions) {
       if (transaction.amount().isNegative()) {
         Amount spent = transaction.amount().abs();
-        spentByCategory.merge(transaction.category(), spent, Amount::plus);
-        total = total.plus(spent);
+        spentByCategory.merge(transaction.category(), spent, Amount::add);
+        total = total.add(spent);
       }
     }
     this.totalSpent = total;
 
     var result = new ArrayList<CategoryTotal>();
     spentByCategory.forEach(
-        (category, spent) -> result.add(new CategoryTotal(category, spent, percentOf(spent))));
+        (category, spent) ->
+            result.add(new CategoryTotal(category, spent, spent.percentageOf(totalSpent))));
     result.sort(LARGEST_FIRST);
     this.totals = List.copyOf(result);
-  }
-
-  private double percentOf(Amount spent) {
-    if (!totalSpent.isPositive()) {
-      return 0;
-    }
-    return BigDecimal.valueOf(spent.milliunits())
-        .multiply(BigDecimal.valueOf(100))
-        .divide(BigDecimal.valueOf(totalSpent.milliunits()), 4, RoundingMode.HALF_UP)
-        .doubleValue();
   }
 
   /** The spending per category, largest first. Ties are ordered by category name. */
@@ -87,6 +77,20 @@ public final class CategoryBreakdown {
   /** The category with the most spending. Ties go to the category name first in order. */
   public Optional<CategoryTotal> largest() {
     return totals.stream().findFirst();
+  }
+
+  /** The amount spent in {@code category}, or zero; {@code null} means uncategorized. */
+  public Amount spentOn(Category category) {
+    return totals.stream()
+        .filter(total -> Objects.equals(total.category(), category))
+        .map(CategoryTotal::spent)
+        .findFirst()
+        .orElse(Amount.ZERO);
+  }
+
+  /** The share of all spending in {@code category}, from 0 to 100. */
+  public double percentageOf(Category category) {
+    return spentOn(category).percentageOf(totalSpent);
   }
 
   public boolean isEmpty() {

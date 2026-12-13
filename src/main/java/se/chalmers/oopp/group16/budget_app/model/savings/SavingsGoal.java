@@ -1,33 +1,60 @@
 package se.chalmers.oopp.group16.budget_app.model.savings;
 
-public class SavingsGoal {
-  private final String name;
-  private final int targetAmount;
-  private final int savedAmount;
+import java.util.Objects;
+import se.chalmers.oopp.group16.budget_app.model.Amount;
 
-  public SavingsGoal(String name, int targetAmount, int savedAmount) {
-    this.name = name;
-    this.targetAmount = targetAmount;
-    this.savedAmount = savedAmount;
+/**
+ * A named target amount and how much has been saved towards it. Goals are immutable; a deposit
+ * returns a new goal. Saving more than the target is allowed: the goal stays reached, progress is
+ * capped at 100% and nothing remains.
+ */
+public record SavingsGoal(String name, Amount targetAmount, Amount savedAmount) {
+  public SavingsGoal {
+    if (name == null || name.isBlank()) {
+      throw new IllegalArgumentException("Enter a name for the savings goal.");
+    }
+    name = name.strip();
+    Objects.requireNonNull(targetAmount, "targetAmount");
+    Objects.requireNonNull(savedAmount, "savedAmount");
+    if (!targetAmount.isPositive()) {
+      throw new IllegalArgumentException("The savings goal must be greater than 0 kr.");
+    }
+    if (savedAmount.isNegative()) {
+      throw new IllegalArgumentException("The saved amount cannot be negative.");
+    }
   }
 
-  public String getName() {
-    return name;
+  /** A new goal with nothing saved yet. */
+  public SavingsGoal(String name, Amount targetAmount) {
+    this(name, targetAmount, Amount.ZERO);
   }
 
-  public int getTargetAmount() {
-    return targetAmount;
+  /** Returns a copy of this goal with {@code amount} added to the saved amount. */
+  public SavingsGoal deposit(Amount amount) {
+    Objects.requireNonNull(amount, "amount");
+    if (!amount.isPositive()) {
+      throw new IllegalArgumentException("A deposit must be greater than 0 kr.");
+    }
+    return new SavingsGoal(name, targetAmount, savedAmount.add(amount));
   }
 
-  public int getSavedAmount() {
-    return savedAmount;
-  }
-
+  /** Progress towards the target in percent, from 0 to 100. */
   public double getProgressPercentage() {
-    return savedAmount * 100.0 / targetAmount;
+    return Math.min(100, savedAmount.percentageOf(targetAmount));
   }
 
-  public int getRemainingAmount() {
-    return Math.max(0, targetAmount - savedAmount);
+  /** What is left to save; zero once the goal is reached. */
+  public Amount getRemainingAmount() {
+    Amount remaining = targetAmount.subtract(savedAmount);
+    return remaining.isNegative() ? Amount.ZERO : remaining;
+  }
+
+  public boolean isReached() {
+    return !savedAmount.isLessThan(targetAmount);
+  }
+
+  /** Whether {@code other} has the same name, ignoring case. */
+  public boolean hasSameName(String other) {
+    return other != null && name.equalsIgnoreCase(other.strip());
   }
 }

@@ -1,19 +1,26 @@
 package se.chalmers.oopp.group16.budget_app.service;
 
 import java.sql.SQLException;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
+import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.model.transactions.DateRange;
-import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionsModel;
-import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionsModel.Transaction;
+import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
+import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionFilter;
+import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionLedger;
 import se.chalmers.oopp.group16.budget_app.repository.CategoryRepository;
 import se.chalmers.oopp.group16.budget_app.repository.CategoryRepository.CategoryEntry;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository.TransactionDraft;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 
+/**
+ * Registers, edits and deletes transactions. The database is written first and the ledger is only
+ * updated when that succeeds, so a failed save leaves the model unchanged.
+ */
 public class TransactionsService {
   public record TransactionInput(
       LocalDate date,
@@ -23,19 +30,25 @@ public class TransactionsService {
       String amountText,
       boolean expense) {}
 
-  private final TransactionsModel model;
+  private final TransactionLedger ledger;
+  private final TransactionFilter filter;
   private final TransactionRepository repository;
   private final CategoryRepository categories;
+  private final Clock clock;
   private final ILogger logger;
 
   public TransactionsService(
-      TransactionsModel model,
+      TransactionLedger ledger,
+      TransactionFilter filter,
       TransactionRepository repository,
       CategoryRepository categories,
+      Clock clock,
       ILogger logger) {
-    this.model = model;
+    this.ledger = ledger;
+    this.filter = filter;
     this.repository = repository;
     this.categories = categories;
+    this.clock = clock;
     this.logger = logger;
   }
 
@@ -46,7 +59,27 @@ public class TransactionsService {
   public Transaction createTransaction(TransactionInput input) throws SQLException {
     Amount amount = Amount.parseEntry(input.amountText(), input.expense());
     Transaction saved = repository.create(toDraft(input, amount, trimAccount(input.account())));
-    model.addTransaction(saved);
+    ledger.addTransaction(saved);
+    return saved;
+  }
+
+  /**
+   * Registers an income or expense dated today, as from the quick entry on the home page.
+   *
+   * @param categoryName a category name, created if it does not exist yet; blank for none
+   * @throws IllegalArgumentException with a message for the user if the input is invalid
+   */
+  public Transaction registerToday(String categoryName, String amountText, boolean expense)
+      throws SQLException {
+    Amount amount = Amount.parseEntry(amountText, expense);
+    Long categoryId = null;
+    if (categoryName != null && !categoryName.isBlank()) {
+      categoryId = categories.findOrCreate(new Category(categoryName)).id();
+    }
+    Transaction saved =
+        repository.create(
+            new TransactionDraft(LocalDate.now(clock), null, null, categoryId, amount));
+    ledger.addTransaction(saved);
     return saved;
   }
 
@@ -54,7 +87,7 @@ public class TransactionsService {
       throws SQLException {
     String amountText = input.amountText().strip().replace(',', '.');
     boolean sameAmount =
-        input.expense() == (original.amount().milliunits() < 0)
+        input.expense() == original.isExpense()
             && amountText.equals(original.amount().magnitudeInKronor().toPlainString());
     Amount amount =
         sameAmount ? original.amount() : Amount.parseEntry(input.amountText(), input.expense());
@@ -63,7 +96,7 @@ public class TransactionsService {
             ? original.account()
             : trimAccount(input.account());
     Transaction saved = repository.edit(original.id(), toDraft(input, amount, account));
-    model.replaceTransaction(saved);
+    ledger.replaceTransaction(saved);
     return saved;
   }
 
@@ -75,20 +108,26 @@ public class TransactionsService {
   }
 
   private String trimAccount(String account) {
+    if (account == null) {
+      return null;
+    }
     String trimmed = account.strip();
     return trimmed.isEmpty() ? null : trimmed;
   }
 
   public void selectDateRange(DateRange range) {
-    model.setDateRange(range);
+    filter.setDateRange(range);
   }
 
-  public void deleteTransaction(Transaction transaction) {
+  /** Deletes the transaction; returns false and keeps it if the database delete fails. */
+  public boolean deleteTransaction(Transaction transaction) {
     try {
       repository.delete(transaction.id());
-      model.removeTransaction(transaction);
+      ledger.removeTransaction(transaction);
+      return true;
     } catch (SQLException ex) {
       logger.error("Could not delete transaction: " + ex.getMessage());
+      return false;
     }
   }
 }

@@ -18,7 +18,7 @@
 
         <Label text="My savings goals" />
 
-        <Label text="Set savings goals and track how your progress." />
+        <Label text="Set savings goals and track your progress." />
 
     </VBox>
 
@@ -40,6 +40,8 @@
                     onAction="#handleAddGoal" />
         </HBox>
 
+        <Label fx:id="message" wrapText="true" />
+
     </VBox>
 
     <VBox GridPane.rowIndex="2"
@@ -52,6 +54,18 @@
         <ListView fx:id="goalsListView"
                   prefHeight="400"
                   prefWidth="600" />
+
+        <HBox spacing="10">
+            <TextField fx:id="depositField"
+                       promptText="Deposit (kr)"
+                       onAction="#handleDeposit" />
+
+            <Button text="Deposit to selected goal"
+                    onAction="#handleDeposit" />
+
+            <Button text="Remove selected goal"
+                    onAction="#handleRemoveGoal" />
+        </HBox>
 
     </VBox>
 

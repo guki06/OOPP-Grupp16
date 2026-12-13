@@ -15,7 +15,7 @@ import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcCategoryRepository;
 import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcTransactionRepository;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
-import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionsModel.Transaction;
+import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository.TransactionDraft;
 import se.chalmers.oopp.group16.budget_app.utils.logger.LoggerFactory;
 

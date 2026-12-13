@@ -7,7 +7,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
-import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionsModel.Transaction;
+import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 
 /** Income, expenses and category spending for one calendar month. */
 public final class MonthlyReport {
@@ -21,9 +21,7 @@ public final class MonthlyReport {
   public MonthlyReport(YearMonth month, Collection<Transaction> transactions) {
     this.month = Objects.requireNonNull(month, "month");
     this.transactions =
-        transactions.stream()
-            .filter(transaction -> YearMonth.from(transaction.date()).equals(month))
-            .toList();
+        transactions.stream().filter(transaction -> transaction.belongsTo(month)).toList();
 
     var daily = new ArrayList<>(Collections.nCopies(month.lengthOfMonth(), Amount.ZERO));
     Amount income = Amount.ZERO;
@@ -31,11 +29,11 @@ public final class MonthlyReport {
     for (Transaction transaction : this.transactions) {
       Amount amount = transaction.amount();
       if (amount.isNegative()) {
-        expenses = expenses.plus(amount.abs());
+        expenses = expenses.add(amount.abs());
         int day = transaction.date().getDayOfMonth() - 1;
-        daily.set(day, daily.get(day).plus(amount.abs()));
+        daily.set(day, daily.get(day).add(amount.abs()));
       } else {
-        income = income.plus(amount);
+        income = income.add(amount);
       }
     }
     this.totalIncome = income;
@@ -58,7 +56,18 @@ public final class MonthlyReport {
 
   /** Income minus expenses; negative when more was spent than earned. */
   public Amount result() {
-    return totalIncome.minus(totalExpenses);
+    return totalIncome.subtract(totalExpenses);
+  }
+
+  /**
+   * How much of the month's income has been spent, in percent. It is 100 when there are expenses
+   * but no income, and can be over 100 when spending exceeds income.
+   */
+  public double spendingPercentage() {
+    if (totalIncome.isZero()) {
+      return totalExpenses.isZero() ? 0 : 100;
+    }
+    return totalExpenses.percentageOf(totalIncome);
   }
 
   /**
