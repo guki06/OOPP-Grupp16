@@ -5,7 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.SQLException;
 import javax.sql.DataSource;
-import se.chalmers.oopp.group16.budget_app.category.Category;
+import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 
 public class MigrationRunner {

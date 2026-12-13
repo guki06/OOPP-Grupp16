@@ -3,7 +3,7 @@ package se.chalmers.oopp.group16.budget_app.utils;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
-import se.chalmers.oopp.group16.budget_app.money.Amount;
+import se.chalmers.oopp.group16.budget_app.model.Amount;
 
 class MoneyFormatterTest {
   @Test

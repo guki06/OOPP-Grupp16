@@ -3,7 +3,7 @@ package se.chalmers.oopp.group16.budget_app.view.components;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
-import se.chalmers.oopp.group16.budget_app.budget.BudgetModel.RecentExpense;
+import se.chalmers.oopp.group16.budget_app.model.budget.BudgetModel.RecentExpense;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 
 public class RecentExpenseItem extends HBox {

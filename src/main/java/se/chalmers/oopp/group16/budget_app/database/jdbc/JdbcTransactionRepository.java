@@ -7,10 +7,10 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import javax.sql.DataSource;
-import se.chalmers.oopp.group16.budget_app.category.Category;
-import se.chalmers.oopp.group16.budget_app.money.Amount;
+import se.chalmers.oopp.group16.budget_app.model.Amount;
+import se.chalmers.oopp.group16.budget_app.model.Category;
+import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionsModel.Transaction;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository;
-import se.chalmers.oopp.group16.budget_app.transactions.TransactionsModel.Transaction;
 
 public class JdbcTransactionRepository implements TransactionRepository {
   private static final String SELECT_TRANSACTIONS =
