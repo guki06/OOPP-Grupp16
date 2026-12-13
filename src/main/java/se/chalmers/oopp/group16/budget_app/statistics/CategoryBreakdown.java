@@ -1,0 +1,95 @@
+package se.chalmers.oopp.group16.budget_app.statistics;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import se.chalmers.oopp.group16.budget_app.category.Category;
+import se.chalmers.oopp.group16.budget_app.money.Amount;
+import se.chalmers.oopp.group16.budget_app.transactions.TransactionsModel.Transaction;
+
+/** How a collection of expenses is distributed over categories. Incomes are ignored. */
+public final class CategoryBreakdown {
+  /** Shown for expenses that have no category. */
+  public static final String UNCATEGORIZED = "Uncategorized";
+
+  /**
+   * The spending in one category.
+   *
+   * @param category the category, or {@code null} for uncategorized expenses
+   * @param spent the total spent, as a positive amount
+   * @param percentage the share of all spending, from 0 to 100
+   */
+  public record CategoryTotal(Category category, Amount spent, double percentage) {
+    public boolean isUncategorized() {
+      return category == null;
+    }
+
+    public String name() {
+      return category == null ? UNCATEGORIZED : category.name();
+    }
+  }
+
+  private static final Comparator<CategoryTotal> LARGEST_FIRST =
+      Comparator.comparingLong((CategoryTotal total) -> total.spent().milliunits())
+          .reversed()
+          .thenComparing(CategoryTotal::isUncategorized)
+          .thenComparing(total -> total.name().toLowerCase(Locale.ROOT));
+
+  private final List<CategoryTotal> totals;
+  private final Amount totalSpent;
+
+  public CategoryBreakdown(Collection<Transaction> transactions) {
+    Map<Category, Amount> spentByCategory = new LinkedHashMap<>();
+    Amount total = Amount.ZERO;
+    for (Transaction transaction : transactions) {
+      if (transaction.amount().isNegative()) {
+        Amount spent = transaction.amount().abs();
+        spentByCategory.merge(transaction.category(), spent, Amount::plus);
+        total = total.plus(spent);
+      }
+    }
+    this.totalSpent = total;
+
+    var result = new ArrayList<CategoryTotal>();
+    spentByCategory.forEach(
+        (category, spent) -> result.add(new CategoryTotal(category, spent, percentOf(spent))));
+    result.sort(LARGEST_FIRST);
+    this.totals = List.copyOf(result);
+  }
+
+  private double percentOf(Amount spent) {
+    if (!totalSpent.isPositive()) {
+      return 0;
+    }
+    return BigDecimal.valueOf(spent.milliunits())
+        .multiply(BigDecimal.valueOf(100))
+        .divide(BigDecimal.valueOf(totalSpent.milliunits()), 4, RoundingMode.HALF_UP)
+        .doubleValue();
+  }
+
+  /** The spending per category, largest first. Ties are ordered by category name. */
+  public List<CategoryTotal> totals() {
+    return totals;
+  }
+
+  /** The total spent over all categories, as a positive amount. */
+  public Amount totalSpent() {
+    return totalSpent;
+  }
+
+  /** The category with the most spending. Ties go to the category name first in order. */
+  public Optional<CategoryTotal> largest() {
+    return totals.stream().findFirst();
+  }
+
+  public boolean isEmpty() {
+    return totals.isEmpty();
+  }
+}

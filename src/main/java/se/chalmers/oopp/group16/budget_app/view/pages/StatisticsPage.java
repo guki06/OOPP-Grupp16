@@ -3,9 +3,7 @@ package se.chalmers.oopp.group16.budget_app.view.pages;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import javafx.fxml.FXML;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.LineChart;
@@ -16,13 +14,24 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
 import se.chalmers.oopp.group16.budget_app.Model;
 import se.chalmers.oopp.group16.budget_app.Services;
-import se.chalmers.oopp.group16.budget_app.budget.BudgetModel;
-import se.chalmers.oopp.group16.budget_app.category.Category;
+import se.chalmers.oopp.group16.budget_app.money.Amount;
+import se.chalmers.oopp.group16.budget_app.statistics.CategoryBreakdown;
+import se.chalmers.oopp.group16.budget_app.statistics.FinancialReport;
+import se.chalmers.oopp.group16.budget_app.statistics.MonthlyReport;
+import se.chalmers.oopp.group16.budget_app.transactions.TransactionsModel;
+import se.chalmers.oopp.group16.budget_app.transactions.TransactionsModel.Transaction;
+import se.chalmers.oopp.group16.budget_app.utils.MoneyFormatter;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
+import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 
+/**
+ * Controller for the statistics page. All calculations happen in {@link FinancialReport} and the
+ * classes it returns; this class only observes the transaction history and draws the results.
+ */
 public class StatisticsPage extends AnchorPane {
-  private final BudgetModel budget;
+  private final TransactionsModel transactions;
+  private Subscription transactionsSub;
 
   @FXML private Label totalExpensesLabel;
   @FXML private Label totalIncomeLabel;
@@ -33,86 +42,96 @@ public class StatisticsPage extends AnchorPane {
   @FXML private BarChart<String, Number> monthlyResultChart;
 
   public StatisticsPage(ILogger logger, Model model, Services services) {
-    this.budget = model.budget();
+    this.transactions = model.transactions();
     ViewLoader.loadComponent(this, getClass().getResource("StatisticsPage.fxml"));
   }
 
   @FXML
   private void initialize() {
-    LocalDate today = LocalDate.now();
-    YearMonth currentMonth = YearMonth.from(today);
-    Map<Category, Long> expensesByCategory = new LinkedHashMap<>();
-    Map<YearMonth, Long> monthlyResults = new LinkedHashMap<>();
-    long[] dailyExpenses = new long[currentMonth.lengthOfMonth()];
+    sceneProperty()
+        .addListener(
+            (property, oldScene, newScene) -> {
+              if (newScene == null) {
+                dispose();
+              } else if (oldScene == null) {
+                subscribeAndRefresh();
+              }
+            });
+  }
 
-    for (int monthsAgo = 11; monthsAgo >= 0; monthsAgo--) {
-      monthlyResults.put(currentMonth.minusMonths(monthsAgo), 0L);
+  private void subscribeAndRefresh() {
+    // The full history, not the visible list, so the Transactions page filter has no effect here.
+    transactionsSub = transactions.onTransactionsChange(this::refresh);
+    refresh(transactions.getTransactions());
+  }
+
+  private void dispose() {
+    if (transactionsSub != null) {
+      transactionsSub.unsubscribe();
+      transactionsSub = null;
     }
+  }
 
-    long totalExpenses = 0;
-    for (var expense : budget.getRecentExpenses()) {
-      LocalDate date = LocalDate.parse(expense.date());
-      YearMonth month = YearMonth.from(date);
-      monthlyResults.computeIfPresent(month, (key, result) -> result - expense.amount());
+  private void refresh(List<Transaction> history) {
+    var report = new FinancialReport(history, LocalDate.now());
+    MonthlyReport currentMonth = report.currentMonth();
 
-      if (month.equals(currentMonth)) {
-        totalExpenses += expense.amount();
-        dailyExpenses[date.getDayOfMonth() - 1] += expense.amount();
-        expensesByCategory.merge(expense.category(), (long) expense.amount(), Long::sum);
-      }
+    totalExpensesLabel.setText(formatKronor(currentMonth.totalExpenses()));
+    totalIncomeLabel.setText(formatKronor(currentMonth.totalIncome()));
+    Amount result = currentMonth.result();
+    resultLabel.setText((result.isPositive() ? "+" : "") + formatKronor(result));
+
+    showCategories(currentMonth.categoryBreakdown());
+    showDailyExpenses(currentMonth, report.referenceDate());
+    showMonthlyResults(report.lastTwelveMonths());
+  }
+
+  private void showCategories(CategoryBreakdown breakdown) {
+    var slices = new ArrayList<PieChart.Data>();
+    for (var total : breakdown.totals()) {
+      slices.add(new PieChart.Data(total.name(), total.spent().inKronor().doubleValue()));
     }
+    categoryChart.getData().setAll(slices);
+    largestCategoryLabel.setText(
+        breakdown
+            .largest()
+            .map(total -> total.name() + " · " + formatKronor(total.spent()))
+            .orElse("No data"));
+  }
 
-    long totalIncome = 0;
-    for (var income : budget.getRecentIncomes()) {
-      YearMonth month = YearMonth.from(LocalDate.parse(income.date()));
-      monthlyResults.computeIfPresent(month, (key, result) -> result + income.amount());
-      if (month.equals(currentMonth)) {
-        totalIncome += income.amount();
-      }
-    }
-
-    totalExpensesLabel.setText(totalExpenses + " kr");
-    totalIncomeLabel.setText(totalIncome + " kr");
-    long result = totalIncome - totalExpenses;
-    resultLabel.setText((result > 0 ? "+" : "") + result + " kr");
-    updateCategoryChart(expensesByCategory);
-
-    var days = new XYChart.Series<Number, Number>();
-    days.setName("Expenses this month");
+  private void showDailyExpenses(MonthlyReport month, LocalDate today) {
+    YearMonth yearMonth = month.month();
     var dayAxis = (NumberAxis) dailyExpensesChart.getXAxis();
     dayAxis.setAutoRanging(false);
     dayAxis.setLowerBound(1);
-    dayAxis.setUpperBound(currentMonth.lengthOfMonth());
+    dayAxis.setUpperBound(yearMonth.lengthOfMonth());
     dayAxis.setTickUnit(3);
-    for (int day = 1; day <= today.getDayOfMonth(); day++) {
-      days.getData().add(new XYChart.Data<>(day, dailyExpenses[day - 1]));
+
+    int lastDay =
+        yearMonth.equals(YearMonth.from(today)) ? today.getDayOfMonth() : yearMonth.lengthOfMonth();
+    var days = new XYChart.Series<Number, Number>();
+    days.setName("Expenses this month");
+    List<Amount> daily = month.dailyExpenses();
+    for (int day = 1; day <= lastDay; day++) {
+      days.getData().add(new XYChart.Data<>(day, daily.get(day - 1).inKronor().doubleValue()));
     }
     dailyExpensesChart.getData().setAll(List.of(days));
-
-    var months = new XYChart.Series<String, Number>();
-    months.setName("Incomes − expenses");
-    monthlyResults.forEach(
-        (month, value) -> months.getData().add(new XYChart.Data<>(month.toString(), value)));
-    monthlyResultChart.getData().setAll(List.of(months));
   }
 
-  private void updateCategoryChart(Map<Category, Long> expensesByCategory) {
-    var slices = new ArrayList<PieChart.Data>();
-    String largestCategory = "No data";
-    long largestAmount = 0;
-    for (var entry : expensesByCategory.entrySet()) {
-      Category category = entry.getKey();
-      String name = category == null ? "Uncategorized" : category.name();
-      long amount = entry.getValue();
-      if (amount > 0) {
-        slices.add(new PieChart.Data(name, amount));
-      }
-      if (amount > largestAmount) {
-        largestAmount = amount;
-        largestCategory = name + " · " + amount + " kr";
-      }
+  private void showMonthlyResults(List<MonthlyReport> months) {
+    var series = new XYChart.Series<String, Number>();
+    series.setName("Incomes − expenses");
+    for (var month : months) {
+      series
+          .getData()
+          .add(
+              new XYChart.Data<>(
+                  month.month().toString(), month.result().inKronor().doubleValue()));
     }
-    categoryChart.getData().setAll(slices);
-    largestCategoryLabel.setText(largestCategory);
+    monthlyResultChart.getData().setAll(List.of(series));
+  }
+
+  private static String formatKronor(Amount amount) {
+    return MoneyFormatter.format(amount) + " kr";
   }
 }
