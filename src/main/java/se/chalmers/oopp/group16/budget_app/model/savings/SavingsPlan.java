@@ -14,21 +14,49 @@ import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 public class SavingsPlan {
   private final ObservableList<SavingsGoal> goals = new ObservableList<>();
 
+  /** Creates an empty plan. */
+  public SavingsPlan() {
+    this(List.of());
+  }
+
+  /**
+   * Creates a plan with stored goals, for example loaded from the database.
+   *
+   * @throws IllegalArgumentException if two goals have the same name
+   */
+  public SavingsPlan(List<SavingsGoal> initialGoals) {
+    initialGoals.forEach(this::addGoal);
+  }
+
+  /** Returns a snapshot of the goals, in the order they were added. */
   public List<SavingsGoal> getGoals() {
     return List.copyOf(goals.get());
   }
 
   /**
+   * Checks that {@code goal} could be added, without changing the plan. Lets a caller validate a
+   * goal before saving it elsewhere.
+   *
    * @throws IllegalArgumentException if a goal with the same name already exists
    */
-  public void addGoal(SavingsGoal goal) {
+  public void checkCanAdd(SavingsGoal goal) {
     Objects.requireNonNull(goal, "goal");
     if (goals.get().stream().anyMatch(existing -> existing.hasSameName(goal.name()))) {
       throw new IllegalArgumentException("There is already a goal called " + goal.name() + ".");
     }
+  }
+
+  /**
+   * Adds a new goal at the end of the plan.
+   *
+   * @throws IllegalArgumentException if a goal with the same name already exists
+   */
+  public void addGoal(SavingsGoal goal) {
+    checkCanAdd(goal);
     goals.add(goal);
   }
 
+  /** Removes {@code goal}; does nothing if it is not in the plan. */
   public void removeGoal(SavingsGoal goal) {
     goals.remove(goal);
   }
@@ -39,19 +67,44 @@ public class SavingsPlan {
    * @throws IllegalArgumentException if the goal is not in the plan or the amount is not positive
    */
   public SavingsGoal deposit(SavingsGoal goal, Amount amount) {
-    int index = goals.get().indexOf(goal);
-    if (index < 0) {
-      throw new IllegalArgumentException("That savings goal no longer exists.");
-    }
-    SavingsGoal updated = goal.deposit(amount);
-    goals.set(index, updated);
+    SavingsGoal updated = requireGoal(goal).deposit(amount);
+    replaceGoal(goal, updated);
     return updated;
   }
 
+  /**
+   * Returns {@code goal} if it is in the plan.
+   *
+   * @throws IllegalArgumentException if the goal has been removed or replaced
+   */
+  public SavingsGoal requireGoal(SavingsGoal goal) {
+    if (!goals.get().contains(goal)) {
+      throw new IllegalArgumentException("That savings goal no longer exists.");
+    }
+    return goal;
+  }
+
+  /**
+   * Puts {@code updated} in the place of {@code original}, for example after a deposit.
+   *
+   * @throws IllegalArgumentException if {@code original} is not in the plan or the goals have
+   *     different names
+   */
+  public void replaceGoal(SavingsGoal original, SavingsGoal updated) {
+    Objects.requireNonNull(updated, "updated");
+    int index = goals.get().indexOf(requireGoal(original));
+    if (!original.hasSameName(updated.name())) {
+      throw new IllegalArgumentException("A goal can only be replaced by a goal with its name.");
+    }
+    goals.set(index, updated);
+  }
+
+  /** The sum of what has been saved towards all goals. */
   public Amount getTotalSaved() {
     return goals.get().stream().map(SavingsGoal::savedAmount).reduce(Amount.ZERO, Amount::add);
   }
 
+  /** Notifies {@code listener} with a snapshot of the goals whenever they change. */
   public Subscription onChange(Consumer<List<SavingsGoal>> listener) {
     return goals.subscribe(items -> listener.accept(getGoals()));
   }

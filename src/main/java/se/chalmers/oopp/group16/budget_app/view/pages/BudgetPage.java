@@ -1,5 +1,6 @@
 package se.chalmers.oopp.group16.budget_app.view.pages;
 
+import java.sql.SQLException;
 import java.time.YearMonth;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -65,6 +66,8 @@ public class BudgetPage extends AnchorPane {
       message.setText("The limit is saved.");
     } catch (IllegalArgumentException ex) {
       message.setText(ex.getMessage());
+    } catch (SQLException ex) {
+      message.setText("Could not save the limit. Please try again.");
     }
   }
 
@@ -77,6 +80,15 @@ public class BudgetPage extends AnchorPane {
     YearMonth month = YearMonth.now();
     for (BudgetLimit limit : budget.getLimits()) {
       limitsList.getChildren().add(createLimitRow(limit, budget.getSpent(limit.category(), month)));
+    }
+  }
+
+  private void removeLimit(BudgetLimit limit) {
+    try {
+      services.budget().removeLimit(limit.category());
+      message.setText("");
+    } catch (SQLException ex) {
+      message.setText("Could not remove the limit. Please try again.");
     }
   }
 
@@ -102,7 +114,7 @@ public class BudgetPage extends AnchorPane {
 
     var removeButton = new Button("Remove");
     removeButton.setAccessibleText("Remove limit for " + name);
-    removeButton.setOnAction(event -> services.budget().removeLimit(limit.category()));
+    removeButton.setOnAction(event -> removeLimit(limit));
     return new HBox(10, status, removeButton);
   }
 }

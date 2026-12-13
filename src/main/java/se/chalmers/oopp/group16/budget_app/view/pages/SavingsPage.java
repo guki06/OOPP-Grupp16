@@ -1,5 +1,6 @@
 package se.chalmers.oopp.group16.budget_app.view.pages;
 
+import java.sql.SQLException;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -56,6 +57,8 @@ public class SavingsPage extends GridPane {
       message.setText("");
     } catch (IllegalArgumentException ex) {
       message.setText(ex.getMessage());
+    } catch (SQLException ex) {
+      message.setText("Could not save the goal. Please try again.");
     }
   }
 
@@ -73,6 +76,8 @@ public class SavingsPage extends GridPane {
       message.setText(updated.isReached() ? updated.name() + " is reached!" : "");
     } catch (IllegalArgumentException ex) {
       message.setText(ex.getMessage());
+    } catch (SQLException ex) {
+      message.setText("Could not save the deposit. Please try again.");
     }
   }
 
@@ -83,8 +88,12 @@ public class SavingsPage extends GridPane {
       message.setText("Select a savings goal first.");
       return;
     }
-    services.savings().removeGoal(goal);
-    message.setText("");
+    try {
+      services.savings().removeGoal(goal);
+      message.setText("");
+    } catch (SQLException ex) {
+      message.setText("Could not remove the goal. Please try again.");
+    }
   }
 
   private void subscribeAndRefresh() {
