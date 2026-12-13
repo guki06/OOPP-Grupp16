@@ -11,12 +11,12 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import se.chalmers.oopp.group16.budget_app.category.Category;
 import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcCategoryRepository;
 import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcTransactionRepository;
-import se.chalmers.oopp.group16.budget_app.money.Amount;
+import se.chalmers.oopp.group16.budget_app.model.Amount;
+import se.chalmers.oopp.group16.budget_app.model.Category;
+import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionsModel.Transaction;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository.TransactionDraft;
-import se.chalmers.oopp.group16.budget_app.transactions.TransactionsModel.Transaction;
 import se.chalmers.oopp.group16.budget_app.utils.logger.LoggerFactory;
 
 class JdbcTransactionRepositoryTest {

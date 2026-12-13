@@ -8,6 +8,8 @@ import se.chalmers.oopp.group16.budget_app.database.DatabaseConfig;
 import se.chalmers.oopp.group16.budget_app.database.MigrationRunner;
 import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcCategoryRepository;
 import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcTransactionRepository;
+import se.chalmers.oopp.group16.budget_app.model.Model;
+import se.chalmers.oopp.group16.budget_app.service.Services;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.logger.LoggerFactory;
 import se.chalmers.oopp.group16.budget_app.view.layouts.MainLayout;
