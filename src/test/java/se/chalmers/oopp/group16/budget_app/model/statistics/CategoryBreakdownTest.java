@@ -2,9 +2,9 @@ package se.chalmers.oopp.group16.budget_app.model.statistics;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static se.chalmers.oopp.group16.budget_app.model.statistics.Transactions.expense;
-import static se.chalmers.oopp.group16.budget_app.model.statistics.Transactions.income;
-import static se.chalmers.oopp.group16.budget_app.model.statistics.Transactions.kronor;
+import static se.chalmers.oopp.group16.budget_app.model.transactions.TestTransactions.expense;
+import static se.chalmers.oopp.group16.budget_app.model.transactions.TestTransactions.income;
+import static se.chalmers.oopp.group16.budget_app.model.transactions.TestTransactions.kronor;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;

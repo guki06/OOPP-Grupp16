@@ -3,10 +3,10 @@ package se.chalmers.oopp.group16.budget_app.model.statistics;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static se.chalmers.oopp.group16.budget_app.model.statistics.Transactions.expense;
-import static se.chalmers.oopp.group16.budget_app.model.statistics.Transactions.income;
-import static se.chalmers.oopp.group16.budget_app.model.statistics.Transactions.kronor;
-import static se.chalmers.oopp.group16.budget_app.model.statistics.Transactions.transaction;
+import static se.chalmers.oopp.group16.budget_app.model.transactions.TestTransactions.expense;
+import static se.chalmers.oopp.group16.budget_app.model.transactions.TestTransactions.income;
+import static se.chalmers.oopp.group16.budget_app.model.transactions.TestTransactions.kronor;
+import static se.chalmers.oopp.group16.budget_app.model.transactions.TestTransactions.transaction;
 
 import java.time.YearMonth;
 import java.util.List;
