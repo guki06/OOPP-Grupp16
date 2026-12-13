@@ -7,6 +7,11 @@ public final class Category {
   private final String name;
   private final String matchingKey;
 
+  /**
+   * Creates a category; surrounding whitespace is removed from the name.
+   *
+   * @throws IllegalArgumentException if the name is blank
+   */
   public Category(String name) {
     if (name == null || name.isBlank()) {
       throw new IllegalArgumentException("Category name must not be blank");
@@ -19,6 +24,10 @@ public final class Category {
     return name;
   }
 
+  /**
+   * The lower-case name used to compare and store categories, so that "Food" and "food" are the
+   * same category.
+   */
   public String matchingKey() {
     return matchingKey;
   }

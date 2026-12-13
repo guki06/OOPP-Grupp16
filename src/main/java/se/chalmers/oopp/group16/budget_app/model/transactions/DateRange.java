@@ -2,6 +2,7 @@ package se.chalmers.oopp.group16.budget_app.model.transactions;
 
 import java.time.LocalDate;
 
+/** A period of time relative to today, used to filter transactions. */
 public enum DateRange {
   ALL,
   TODAY,
@@ -10,6 +11,9 @@ public enum DateRange {
   LAST_30_DAYS,
   THIS_MONTH;
 
+  /**
+   * Whether {@code date} is within this range when today is {@code today}. Both ends are included.
+   */
   public boolean includes(LocalDate date, LocalDate today) {
     LocalDate start =
         switch (this) {

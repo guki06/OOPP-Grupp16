@@ -9,6 +9,10 @@ import se.chalmers.oopp.group16.budget_app.model.Amount;
  * capped at 100% and nothing remains.
  */
 public record SavingsGoal(String name, Amount targetAmount, Amount savedAmount) {
+  /**
+   * @throws IllegalArgumentException if the name is blank, the target is not positive or the saved
+   *     amount is negative
+   */
   public SavingsGoal {
     if (name == null || name.isBlank()) {
       throw new IllegalArgumentException("Enter a name for the savings goal.");
@@ -49,6 +53,7 @@ public record SavingsGoal(String name, Amount targetAmount, Amount savedAmount) 
     return remaining.isNegative() ? Amount.ZERO : remaining;
   }
 
+  /** Whether the saved amount has reached the target. */
   public boolean isReached() {
     return !savedAmount.isLessThan(targetAmount);
   }

@@ -9,18 +9,30 @@ import java.math.RoundingMode;
  * ArithmeticException} instead of silently overflowing.
  */
 public record Amount(long milliunits) implements Comparable<Amount> {
+  /** Zero kronor. */
   public static final Amount ZERO = new Amount(0);
 
   private static final String ENTRY_PATTERN = "[0-9]+(\\.[0-9]{1,2})?";
 
+  /** Creates an amount from signed milliunits, as stored in the database. */
   public static Amount fromMilliunits(long milliunits) {
     return new Amount(milliunits);
   }
 
+  /**
+   * Creates an amount of whole kronor.
+   *
+   * @throws ArithmeticException if the amount does not fit in a {@code long} of milliunits
+   */
   public static Amount ofKronor(long kronor) {
     return new Amount(Math.multiplyExact(kronor, 1000L));
   }
 
+  /**
+   * Creates an amount from kronor with at most three decimals.
+   *
+   * @throws IllegalArgumentException if the value is too large or has more than three decimals
+   */
   public static Amount ofKronor(BigDecimal kronor) {
     try {
       return new Amount(
@@ -57,26 +69,32 @@ public record Amount(long milliunits) implements Comparable<Amount> {
     return expense ? magnitude.negate() : magnitude;
   }
 
+  /** Returns this amount plus {@code other}. */
   public Amount add(Amount other) {
     return new Amount(Math.addExact(milliunits, other.milliunits));
   }
 
+  /** Returns this amount minus {@code other}. */
   public Amount subtract(Amount other) {
     return new Amount(Math.subtractExact(milliunits, other.milliunits));
   }
 
+  /** Returns the amount with the opposite sign, turning an income into an expense and back. */
   public Amount negate() {
     return new Amount(Math.negateExact(milliunits));
   }
 
+  /** Returns the amount without its sign. */
   public Amount abs() {
     return new Amount(Math.absExact(milliunits));
   }
 
+  /** Whether this is less than zero, as for an expense. */
   public boolean isNegative() {
     return milliunits < 0;
   }
 
+  /** Whether this is more than zero, as for an income. */
   public boolean isPositive() {
     return milliunits > 0;
   }
@@ -114,6 +132,7 @@ public record Amount(long milliunits) implements Comparable<Amount> {
     return BigDecimal.valueOf(milliunits, 3);
   }
 
+  /** The amount without its sign, in kronor and without trailing zeros, e.g. {@code 12.5}. */
   public BigDecimal magnitudeInKronor() {
     return BigDecimal.valueOf(milliunits, 3).abs().stripTrailingZeros();
   }

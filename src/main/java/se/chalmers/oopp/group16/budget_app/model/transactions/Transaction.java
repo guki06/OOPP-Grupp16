@@ -20,18 +20,22 @@ public record Transaction(
     Objects.requireNonNull(amount, "amount");
   }
 
+  /** Whether the amount is positive. */
   public boolean isIncome() {
     return amount.isPositive();
   }
 
+  /** Whether the amount is negative. */
   public boolean isExpense() {
     return amount.isNegative();
   }
 
+  /** Whether the transaction is dated in {@code month}. */
   public boolean belongsTo(YearMonth month) {
     return YearMonth.from(date).equals(month);
   }
 
+  /** Whether the transaction is in {@code other}; {@code null} means uncategorized. */
   public boolean hasCategory(Category other) {
     return Objects.equals(category, other);
   }

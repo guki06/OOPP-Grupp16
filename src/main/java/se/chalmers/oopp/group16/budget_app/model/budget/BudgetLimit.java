@@ -6,6 +6,9 @@ import se.chalmers.oopp.group16.budget_app.model.Category;
 
 /** A monthly spending limit for one category. */
 public record BudgetLimit(Category category, Amount limit) {
+  /**
+   * @throws IllegalArgumentException if the limit is not greater than zero
+   */
   public BudgetLimit {
     Objects.requireNonNull(category, "category");
     Objects.requireNonNull(limit, "limit");

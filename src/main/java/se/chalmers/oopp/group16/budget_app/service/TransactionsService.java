@@ -22,6 +22,7 @@ import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
  * updated when that succeeds, so a failed save leaves the model unchanged.
  */
 public class TransactionsService {
+  /** What the user typed in the transaction dialog, before it is validated. */
   public record TransactionInput(
       LocalDate date,
       String account,
@@ -52,10 +53,17 @@ public class TransactionsService {
     this.logger = logger;
   }
 
+  /** The stored categories, for the category picker. */
   public List<CategoryEntry> listCategories() throws SQLException {
     return categories.findAll();
   }
 
+  /**
+   * Saves a new transaction and adds it to the ledger.
+   *
+   * @throws IllegalArgumentException with a message for the user if the input is invalid
+   * @throws SQLException if it could not be saved; the ledger is then unchanged
+   */
   public Transaction createTransaction(TransactionInput input) throws SQLException {
     Amount amount = Amount.parseEntry(input.amountText(), input.expense());
     Transaction saved = repository.create(toDraft(input, amount, trimAccount(input.account())));
@@ -82,6 +90,12 @@ public class TransactionsService {
     return saved;
   }
 
+  /**
+   * Saves the changes to {@code original} and replaces it in the ledger.
+   *
+   * @throws IllegalArgumentException with a message for the user if the input is invalid
+   * @throws SQLException if it could not be saved; the ledger is then unchanged
+   */
   public Transaction editTransaction(Transaction original, TransactionInput input)
       throws SQLException {
     String amountText = input.amountText().strip().replace(',', '.');
@@ -114,6 +128,7 @@ public class TransactionsService {
     return trimmed.isEmpty() ? null : trimmed;
   }
 
+  /** Chooses which transactions the transactions page shows. */
   public void selectDateRange(DateRange range) {
     filter.setDateRange(range);
   }

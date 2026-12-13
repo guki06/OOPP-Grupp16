@@ -45,6 +45,7 @@ public final class MonthlyReport {
     return month;
   }
 
+  /** The total earned this month. */
   public Amount totalIncome() {
     return totalIncome;
   }
@@ -78,10 +79,12 @@ public final class MonthlyReport {
     return dailyExpenses;
   }
 
+  /** How this month's expenses are distributed over categories. */
   public CategoryBreakdown categoryBreakdown() {
     return new CategoryBreakdown(transactions);
   }
 
+  /** Whether anything was registered this month. */
   public boolean hasTransactions() {
     return !transactions.isEmpty();
   }

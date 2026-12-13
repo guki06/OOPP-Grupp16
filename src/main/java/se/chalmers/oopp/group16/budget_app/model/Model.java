@@ -53,22 +53,27 @@ public class Model {
         new SavingsPlan(goals));
   }
 
+  /** The page the user is on. */
   public NavigationModel nav() {
     return navModel;
   }
 
+  /** Every income and expense; the single source of truth for all pages. */
   public TransactionLedger ledger() {
     return ledger;
   }
 
+  /** The date range chosen on the transactions page. */
   public TransactionFilter transactionFilter() {
     return transactionFilter;
   }
 
+  /** The monthly category limits. */
   public Budget budget() {
     return budget;
   }
 
+  /** The savings goals. */
   public SavingsPlan savings() {
     return savings;
   }

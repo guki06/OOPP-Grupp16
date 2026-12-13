@@ -7,6 +7,7 @@ import javax.sql.DataSource;
 import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.repository.CategoryRepository;
 
+/** SQLite implementation of {@link CategoryRepository}. */
 public class JdbcCategoryRepository implements CategoryRepository {
   private final DataSource dataSource;
 

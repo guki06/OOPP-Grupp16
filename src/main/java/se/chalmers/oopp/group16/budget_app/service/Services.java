@@ -38,18 +38,22 @@ public class Services {
             logger);
   }
 
+  /** Sets and removes budget limits. */
   public BudgetService budget() {
     return budget;
   }
 
+  /** Switches between pages. */
   public NavigationService nav() {
     return nav;
   }
 
+  /** Creates, deposits to and removes savings goals. */
   public SavingsService savings() {
     return savings;
   }
 
+  /** Registers, edits, deletes and filters transactions. */
   public TransactionsService transactions() {
     return transactions;
   }
