@@ -22,14 +22,17 @@ public class TransactionFilter {
     this.clock = clock;
   }
 
+  /** The chosen range; {@link DateRange#ALL} from the start. */
   public DateRange getDateRange() {
     return dateRange.get();
   }
 
+  /** Chooses a new range and notifies observers of the visible transactions. */
   public void setDateRange(DateRange range) {
     dateRange.set(Objects.requireNonNull(range, "range"));
   }
 
+  /** The ledger's transactions within the chosen range, newest first. */
   public List<Transaction> getVisibleTransactions() {
     return ledger.getTransactions(dateRange.get(), LocalDate.now(clock));
   }

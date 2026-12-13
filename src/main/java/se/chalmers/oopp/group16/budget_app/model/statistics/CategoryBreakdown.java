@@ -26,10 +26,12 @@ public final class CategoryBreakdown {
    * @param percentage the share of all spending, from 0 to 100
    */
   public record CategoryTotal(Category category, Amount spent, double percentage) {
+    /** Whether this total is for expenses without a category. */
     public boolean isUncategorized() {
       return category == null;
     }
 
+    /** The category name, or {@link #UNCATEGORIZED}. */
     public String name() {
       return category == null ? UNCATEGORIZED : category.name();
     }
@@ -44,6 +46,7 @@ public final class CategoryBreakdown {
   private final List<CategoryTotal> totals;
   private final Amount totalSpent;
 
+  /** Sums the expenses in {@code transactions} per category. */
   public CategoryBreakdown(Collection<Transaction> transactions) {
     Map<Category, Amount> spentByCategory = new LinkedHashMap<>();
     Amount total = Amount.ZERO;
@@ -93,6 +96,7 @@ public final class CategoryBreakdown {
     return spentOn(category).percentageOf(totalSpent);
   }
 
+  /** Whether there were no expenses. */
   public boolean isEmpty() {
     return totals.isEmpty();
   }

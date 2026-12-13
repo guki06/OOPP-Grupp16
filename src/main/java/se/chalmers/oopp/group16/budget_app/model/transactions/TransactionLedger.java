@@ -17,13 +17,20 @@ import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
  * transaction registered anywhere is reflected everywhere.
  */
 public class TransactionLedger {
+  /** Orders by date, newest first; transactions on the same date by id, highest first. */
   public static final Comparator<Transaction> NEWEST_FIRST =
       Comparator.comparing(Transaction::date).thenComparingLong(Transaction::id).reversed();
 
   private final ObservableList<Transaction> transactions = new ObservableList<>();
 
+  /** Creates an empty ledger. */
   public TransactionLedger() {}
 
+  /**
+   * Creates a ledger with stored transactions.
+   *
+   * @throws IllegalArgumentException if two transactions have the same id
+   */
   public TransactionLedger(Collection<Transaction> initialTransactions) {
     initialTransactions.forEach(this::addTransaction);
   }
@@ -70,6 +77,7 @@ public class TransactionLedger {
     return transactions.get().stream().map(Transaction::amount).reduce(Amount.ZERO, Amount::add);
   }
 
+  /** The transaction with {@code id}, if there is one. */
   public Optional<Transaction> findById(long id) {
     return transactions.get().stream().filter(transaction -> transaction.id() == id).findFirst();
   }
@@ -89,6 +97,7 @@ public class TransactionLedger {
     transactions.add(transaction);
   }
 
+  /** Removes the transaction with the same id; does nothing if there is none. */
   public void removeTransaction(Transaction transaction) {
     findById(transaction.id()).ifPresent(transactions::remove);
   }

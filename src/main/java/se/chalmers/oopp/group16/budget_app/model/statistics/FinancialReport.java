@@ -10,6 +10,7 @@ import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 
 /** Monthly summaries of the transaction history, relative to a reference date. */
 public final class FinancialReport {
+  /** The number of months in {@link #lastTwelveMonths()}. */
   public static final int MONTHS_IN_OVERVIEW = 12;
 
   private final List<Transaction> transactions;
@@ -28,10 +29,12 @@ public final class FinancialReport {
     return referenceDate;
   }
 
+  /** The report for the month of the reference date. */
   public MonthlyReport currentMonth() {
     return forMonth(YearMonth.from(referenceDate));
   }
 
+  /** The report for any {@code month}, also one without transactions. */
   public MonthlyReport forMonth(YearMonth month) {
     return new MonthlyReport(month, transactions);
   }

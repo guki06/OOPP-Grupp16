@@ -12,6 +12,7 @@ import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository;
 
+/** SQLite implementation of {@link TransactionRepository}. */
 public class JdbcTransactionRepository implements TransactionRepository {
   private static final String SELECT_TRANSACTIONS =
       """
