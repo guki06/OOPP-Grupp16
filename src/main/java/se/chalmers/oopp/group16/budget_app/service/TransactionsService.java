@@ -77,8 +77,7 @@ public class TransactionsService {
       categoryId = categories.findOrCreate(new Category(categoryName)).id();
     }
     Transaction saved =
-        repository.create(
-            new TransactionDraft(LocalDate.now(clock), null, null, categoryId, amount));
+        repository.create(new TransactionDraft(LocalDate.now(clock), null, "", categoryId, amount));
     ledger.addTransaction(saved);
     return saved;
   }

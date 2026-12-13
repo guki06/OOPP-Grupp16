@@ -131,6 +131,7 @@ class TransactionsServiceTest {
     Transaction saved = service.registerToday(" food ", "150", true);
 
     assertEquals(TODAY, saved.date());
+    assertEquals("", saved.notes(), "the database column is NOT NULL");
     assertEquals(new Category("Food"), saved.category());
     assertEquals(Amount.ofKronor(-150), saved.amount());
     assertEquals(List.of(saved), ledger.getTransactions());
