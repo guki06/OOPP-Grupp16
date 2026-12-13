@@ -97,7 +97,7 @@ public class BudgetPage extends AnchorPane {
                 + " kr"
                 + state);
     if (limit.isReached(spent)) {
-      status.setStyle("-fx-text-fill: #b00020; -fx-font-weight: bold;");
+      status.getStyleClass().add("limit-reached");
     }
 
     var removeButton = new Button("Remove");

@@ -7,7 +7,7 @@
          xmlns="http://javafx.com/javafx"
          xmlns:fx="http://javafx.com/fxml"
          hgap="32" vgap="32"
-         style="-fx-padding: 24 32 24 24;">
+         styleClass="page">
 
     <columnConstraints>
         <ColumnConstraints percentWidth="34"/>
@@ -20,15 +20,15 @@
           spacing="24">
 
 
-        <VBox HBox.hgrow="ALWAYS" spacing="16" style="-fx-background-color: #315F50; -fx-background-radius: 20; -fx-padding: 24;">
-            <Label text="Money left to spend" style="-fx-text-fill: white;"/>
-            <Label fx:id="remainingValue" text="0 kr" style="-fx-font-size: 36px; -fx-font-weight: bold; -fx-text-fill: white;"/>
-            <Label text="This month" style="-fx-text-fill: white;"/>
+        <VBox HBox.hgrow="ALWAYS" spacing="16" styleClass="summary-card">
+            <Label text="Money left to spend"/>
+            <Label fx:id="remainingValue" text="0 kr" styleClass="summary-value"/>
+            <Label text="This month"/>
             <Region VBox.vgrow="ALWAYS"/>
             <HBox alignment="CENTER_LEFT">
-                <Label fx:id="spentValue" text="0 kr spent" style="-fx-text-fill: white;"/>
+                <Label fx:id="spentValue" text="0 kr spent"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Label fx:id="spendingPercentage" text="0%" style="-fx-text-fill: white;"/>
+                <Label fx:id="spendingPercentage" text="0%"/>
             </HBox>
             <ProgressBar fx:id="spendingProgress" progress="0"
                          maxWidth="Infinity" prefHeight="12"/>
@@ -36,18 +36,18 @@
 
 
         <VBox spacing="16" prefWidth="260" minWidth="220">
-            <VBox spacing="10" style="-fx-background-color: white; -fx-background-radius: 16; -fx-padding: 20;">
+            <VBox spacing="10" styleClass="info-card">
                 <Label text="Incomes"/>
                 <HBox alignment="CENTER_LEFT" spacing="6">
-                    <Label fx:id="totalIncomeValue" text="0" style="-fx-font-size: 24px; -fx-font-weight: bold;"/>
+                    <Label fx:id="totalIncomeValue" text="0" styleClass="card-value"/>
                     <Label text="kr"/>
                 </HBox>
             </VBox>
 
-            <VBox spacing="10" style="-fx-background-color: white; -fx-background-radius: 16; -fx-padding: 20;">
+            <VBox spacing="10" styleClass="info-card">
                 <Label text="Expenses"/>
                 <HBox alignment="CENTER_LEFT" spacing="6">
-                    <Label fx:id="totalExpensesValue" text="0" style="-fx-font-size: 24px; -fx-font-weight: bold;"/>
+                    <Label fx:id="totalExpensesValue" text="0" styleClass="card-value"/>
                     <Label text="kr"/>
                 </HBox>
             </VBox>
@@ -58,33 +58,33 @@
     <VBox GridPane.rowIndex="1" GridPane.columnIndex="0" spacing="32">
 
         <VBox spacing="8">
-            <Label text="New income"/>
+            <Label text="New income" styleClass="section-title"/>
             <TextField fx:id="incomeCategoryField" promptText="Category"
                        onAction="#handleIncomeSubmit"/>
             <TextField fx:id="incomeTextField" promptText="Amount (kr)"
                        onAction="#handleIncomeSubmit"/>
-            <Button text="Add a new income" onAction="#handleIncomeSubmit"/>
+            <Button text="Add a new income" styleClass="primary" onAction="#handleIncomeSubmit"/>
         </VBox>
 
         <VBox spacing="8">
-            <Label text="Ny utgift"/>
+            <Label text="New expense" styleClass="section-title"/>
             <TextField fx:id="expenseCategoryField" promptText="Category"
                        onAction="#handleExpenseSubmit"/>
             <TextField fx:id="expenseTextField" promptText="Amount (kr)"
                        onAction="#handleExpenseSubmit"/>
-            <Button text="Add a new expense" onAction="#handleExpenseSubmit"/>
+            <Button text="Add a new expense" styleClass="primary" onAction="#handleExpenseSubmit"/>
         </VBox>
     </VBox>
 
 
     <VBox GridPane.rowIndex="1" GridPane.columnIndex="1" spacing="6">
-        <Label text="Latest expenses"/>
+        <Label text="Latest expenses" styleClass="section-title"/>
         <ListView fx:id="recentExpensesList"/>
     </VBox>
 
 
     <VBox GridPane.rowIndex="1" GridPane.columnIndex="2" spacing="6">
-        <Label text="Latest incomes"/>
+        <Label text="Latest incomes" styleClass="section-title"/>
         <ListView fx:id="recentIncomesList"/>
     </VBox>
 

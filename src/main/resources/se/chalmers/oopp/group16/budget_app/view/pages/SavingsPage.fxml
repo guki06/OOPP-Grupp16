@@ -9,14 +9,14 @@
 <fx:root type="GridPane"
          xmlns="http://javafx.com/javafx"
          xmlns:fx="http://javafx.com/fxml"
-         hgap="20" vgap="20">
+         hgap="20" vgap="20" styleClass="page">
 
     <VBox GridPane.rowIndex="0"
           GridPane.columnIndex="0"
           GridPane.columnSpan="2"
           spacing="10">
 
-        <Label text="My savings goals" />
+        <Label text="My savings goals" styleClass="page-title" />
 
         <Label text="Set savings goals and track your progress." />
 
@@ -27,7 +27,7 @@
           GridPane.columnSpan="2"
           spacing="10">
 
-        <Label text="Create a new savings goal:" />
+        <Label text="Create a new savings goal" styleClass="section-title" />
 
         <HBox spacing="10">
             <TextField fx:id="goalNameField"
@@ -37,6 +37,7 @@
                        promptText="Target sum (kr)" />
 
             <Button text="Add"
+                    styleClass="primary"
                     onAction="#handleAddGoal" />
         </HBox>
 
@@ -49,7 +50,7 @@
           GridPane.columnSpan="2"
           spacing="10">
 
-        <Label text="Your savings goals:" />
+        <Label text="Your savings goals" styleClass="section-title" />
 
         <ListView fx:id="goalsListView"
                   prefHeight="400"

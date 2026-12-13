@@ -41,6 +41,9 @@ public class TransactionDialog extends Dialog<Transaction> {
       SaveAction save,
       ILogger logger) {
     initOwner(owner);
+    if (owner != null && owner.getScene() != null) {
+      getDialogPane().getStylesheets().addAll(owner.getScene().getStylesheets());
+    }
     setTitle(original == null ? "New transaction" : "Edit transaction");
 
     var type = new ChoiceBox<String>();
@@ -71,7 +74,7 @@ public class TransactionDialog extends Dialog<Transaction> {
 
     var error = new Label();
     error.setWrapText(true);
-    error.setStyle("-fx-text-fill: #b00020;");
+    error.getStyleClass().add("error-text");
 
     var fields = new GridPane();
     fields.setPadding(new Insets(16));
