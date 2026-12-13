@@ -8,8 +8,12 @@ import javax.sql.DataSource;
 import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 
+/**
+ * Brings the SQLite schema up to {@link #LATEST_VERSION}. Each migration runs at most once, and all
+ * pending migrations run in one transaction so that a failure leaves the database unchanged.
+ */
 public class MigrationRunner {
-  private static final int LATEST_VERSION = 2;
+  private static final int LATEST_VERSION = 3;
 
   private final ILogger logger;
   private final DataSource dataSource;
@@ -19,6 +23,7 @@ public class MigrationRunner {
     this.logger = logger;
   }
 
+  /** Runs every migration that the database has not seen yet. */
   public void migrate() throws SQLException, IOException {
     try (var connection = dataSource.getConnection()) {
       connection.setAutoCommit(false);
@@ -34,6 +39,10 @@ public class MigrationRunner {
         }
         if (version < 2) {
           migrateCategories(connection);
+        }
+        if (version < 3) {
+          executeSqlFile(
+              connection, "migrations/v0003/01-create-budget-limits-and-savings-goals.sql");
         }
         if (version < LATEST_VERSION) {
           try (var statement =

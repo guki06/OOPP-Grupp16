@@ -6,7 +6,9 @@ import javafx.stage.Stage;
 import javax.sql.DataSource;
 import se.chalmers.oopp.group16.budget_app.database.DatabaseConfig;
 import se.chalmers.oopp.group16.budget_app.database.MigrationRunner;
+import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcBudgetLimitRepository;
 import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcCategoryRepository;
+import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcSavingsGoalRepository;
 import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcTransactionRepository;
 import se.chalmers.oopp.group16.budget_app.model.Model;
 import se.chalmers.oopp.group16.budget_app.service.Services;
@@ -14,6 +16,10 @@ import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.logger.LoggerFactory;
 import se.chalmers.oopp.group16.budget_app.view.layouts.MainLayout;
 
+/**
+ * Starts the application: migrates the database, loads the stored data into the {@link Model},
+ * wires the services and shows the main window.
+ */
 public class Main extends Application {
 
   private final ILogger logger;
@@ -30,9 +36,13 @@ public class Main extends Application {
   public void init() throws Exception {
     super.init();
     new MigrationRunner(dataSource, logger).migrate();
-    var repository = new JdbcTransactionRepository(dataSource);
-    model = Model.defaultModel(repository.findAll());
-    services = new Services(model, repository, new JdbcCategoryRepository(dataSource), logger);
+    var transactions = new JdbcTransactionRepository(dataSource);
+    var limits = new JdbcBudgetLimitRepository(dataSource);
+    var goals = new JdbcSavingsGoalRepository(dataSource);
+    model = Model.defaultModel(transactions.findAll(), limits.findAll(), goals.findAll());
+    services =
+        new Services(
+            model, transactions, new JdbcCategoryRepository(dataSource), limits, goals, logger);
   }
 
   @Override

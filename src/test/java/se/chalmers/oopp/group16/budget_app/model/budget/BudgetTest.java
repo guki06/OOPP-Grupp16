@@ -107,4 +107,19 @@ class BudgetTest {
 
     assertEquals(2, calls[0]);
   }
+
+  @Test
+  void startsWithStoredLimitsWhereTheLastOneForACategoryWins() {
+    var restored =
+        new Budget(
+            ledger,
+            List.of(
+                new BudgetLimit(FOOD, kronor(1000)),
+                new BudgetLimit(TRANSPORT, kronor(400)),
+                new BudgetLimit(new Category("food"), kronor(1200))));
+
+    assertEquals(
+        List.of(new BudgetLimit(FOOD, kronor(1200)), new BudgetLimit(TRANSPORT, kronor(400))),
+        restored.getLimits());
+  }
 }

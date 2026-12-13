@@ -20,14 +20,26 @@ public class Budget {
   private final TransactionLedger ledger;
   private final ObservableList<BudgetLimit> limits = new ObservableList<>();
 
+  /** Creates a budget without limits that evaluates spending in {@code ledger}. */
   public Budget(TransactionLedger ledger) {
-    this.ledger = Objects.requireNonNull(ledger, "ledger");
+    this(ledger, List.of());
   }
 
+  /**
+   * Creates a budget with stored limits, for example loaded from the database. A later limit for
+   * the same category replaces an earlier one.
+   */
+  public Budget(TransactionLedger ledger, List<BudgetLimit> initialLimits) {
+    this.ledger = Objects.requireNonNull(ledger, "ledger");
+    initialLimits.forEach(this::addLimit);
+  }
+
+  /** Returns a snapshot of the current limits. */
   public List<BudgetLimit> getLimits() {
     return List.copyOf(limits.get());
   }
 
+  /** Returns the limit for {@code category}, or empty when it has none. */
   public Optional<BudgetLimit> getLimit(Category category) {
     return limits.get().stream().filter(limit -> limit.category().equals(category)).findFirst();
   }
@@ -45,6 +57,7 @@ public class Budget {
     limits.add(limit);
   }
 
+  /** Removes the limit for {@code category}; does nothing when it has none. */
   public void removeLimit(Category category) {
     getLimit(category).ifPresent(limits::remove);
   }
@@ -66,6 +79,7 @@ public class Budget {
     return getLimit(category).map(limit -> limit.remaining(getSpent(category, month)));
   }
 
+  /** Returns the limits whose spending in {@code month} is over the limit. */
   public List<BudgetLimit> getExceededLimits(YearMonth month) {
     return limits.get().stream()
         .filter(limit -> limit.isExceeded(getSpent(limit.category(), month)))

@@ -1,34 +1,60 @@
 package se.chalmers.oopp.group16.budget_app.service;
 
+import java.sql.SQLException;
+import java.util.Objects;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.savings.SavingsGoal;
 import se.chalmers.oopp.group16.budget_app.model.savings.SavingsPlan;
+import se.chalmers.oopp.group16.budget_app.repository.SavingsGoalRepository;
 
-/** Turns user input into savings operations. Validation errors come from the domain objects. */
+/**
+ * Turns user input into savings operations. Validation errors come from the domain objects. Every
+ * operation is validated by the model first, then written to the database, and only then applied to
+ * the model, so a failed save leaves the plan unchanged.
+ */
 public class SavingsService {
   private final SavingsPlan plan;
+  private final SavingsGoalRepository repository;
 
-  public SavingsService(SavingsPlan plan) {
-    this.plan = plan;
+  public SavingsService(SavingsPlan plan, SavingsGoalRepository repository) {
+    this.plan = Objects.requireNonNull(plan, "plan");
+    this.repository = Objects.requireNonNull(repository, "repository");
   }
 
   /**
+   * Creates a goal with nothing saved yet.
+   *
    * @throws IllegalArgumentException with a message for the user if the input is invalid
+   * @throws SQLException if the goal could not be saved
    */
-  public SavingsGoal createGoal(String name, String targetText) {
+  public SavingsGoal createGoal(String name, String targetText) throws SQLException {
     var goal = new SavingsGoal(name, Amount.parsePositive(targetText));
+    plan.checkCanAdd(goal);
+    repository.save(goal);
     plan.addGoal(goal);
     return goal;
   }
 
   /**
+   * Adds a deposit to {@code goal} and returns the updated goal.
+   *
    * @throws IllegalArgumentException with a message for the user if the input is invalid
+   * @throws SQLException if the deposit could not be saved
    */
-  public SavingsGoal deposit(SavingsGoal goal, String amountText) {
-    return plan.deposit(goal, Amount.parsePositive(amountText));
+  public SavingsGoal deposit(SavingsGoal goal, String amountText) throws SQLException {
+    SavingsGoal updated = plan.requireGoal(goal).deposit(Amount.parsePositive(amountText));
+    repository.save(updated);
+    plan.replaceGoal(goal, updated);
+    return updated;
   }
 
-  public void removeGoal(SavingsGoal goal) {
+  /**
+   * Removes {@code goal} from the plan.
+   *
+   * @throws SQLException if the goal could not be deleted; the plan is then unchanged
+   */
+  public void removeGoal(SavingsGoal goal) throws SQLException {
+    repository.delete(goal);
     plan.removeGoal(goal);
   }
 }
