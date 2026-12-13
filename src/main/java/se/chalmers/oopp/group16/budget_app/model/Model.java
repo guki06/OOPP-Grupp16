@@ -8,7 +8,6 @@ import se.chalmers.oopp.group16.budget_app.model.savings.SavingsPlan;
 import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionFilter;
 import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionLedger;
-import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 
 /** The application state. Budget and statistics are calculated from the one shared ledger. */
 public class Model {
@@ -31,10 +30,10 @@ public class Model {
     this.savings = savings;
   }
 
-  public static Model defaultModel(ILogger logger, List<Transaction> transactions) {
+  public static Model defaultModel(List<Transaction> transactions) {
     var ledger = new TransactionLedger(transactions);
     return new Model(
-        NavigationModel.defaultModel(logger),
+        NavigationModel.defaultModel(),
         ledger,
         new TransactionFilter(ledger, Clock.systemDefaultZone()),
         new Budget(ledger),

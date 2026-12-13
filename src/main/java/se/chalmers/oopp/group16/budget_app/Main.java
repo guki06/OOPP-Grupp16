@@ -31,7 +31,7 @@ public class Main extends Application {
     super.init();
     new MigrationRunner(dataSource, logger).migrate();
     var repository = new JdbcTransactionRepository(dataSource);
-    model = Model.defaultModel(logger, repository.findAll());
+    model = Model.defaultModel(repository.findAll());
     services = new Services(model, repository, new JdbcCategoryRepository(dataSource), logger);
   }
 

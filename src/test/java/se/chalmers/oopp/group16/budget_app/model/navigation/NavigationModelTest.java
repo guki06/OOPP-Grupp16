@@ -6,14 +6,12 @@ import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
 import se.chalmers.oopp.group16.budget_app.model.navigation.NavigationModel.Page;
 import se.chalmers.oopp.group16.budget_app.service.NavigationService;
-import se.chalmers.oopp.group16.budget_app.utils.logger.LoggerFactory;
 
 class NavigationModelTest {
 
   @Test
   void navigatingToAnotherPage_notifiesListeners() {
-    NavigationModel navigation =
-        new NavigationModel(LoggerFactory.createVoidLogger(), Page.HomePage);
+    NavigationModel navigation = new NavigationModel(Page.HomePage);
     NavigationService controller = new NavigationService(navigation);
     var notifications = new ArrayList<Page>();
 
@@ -26,8 +24,7 @@ class NavigationModelTest {
 
   @Test
   void navigatingToTheSamePage_DoesNotNotifyListeners() {
-    NavigationModel navigation =
-        new NavigationModel(LoggerFactory.createVoidLogger(), Page.HomePage);
+    NavigationModel navigation = new NavigationModel(Page.HomePage);
     NavigationService controller = new NavigationService(navigation);
     var notifications = new ArrayList<Page>();
 

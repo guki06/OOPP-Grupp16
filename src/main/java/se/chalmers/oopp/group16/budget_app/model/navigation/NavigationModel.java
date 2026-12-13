@@ -1,7 +1,6 @@
 package se.chalmers.oopp.group16.budget_app.model.navigation;
 
 import java.util.function.Consumer;
-import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableValue;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 
@@ -15,16 +14,14 @@ public class NavigationModel {
     SavingsPage,
   }
 
-  private final ILogger logger;
   private final ObservableValue<Page> currentPage;
 
-  public NavigationModel(ILogger logger, Page currentPage) {
-    this.logger = logger;
+  public NavigationModel(Page currentPage) {
     this.currentPage = new ObservableValue<>(currentPage);
   }
 
-  public static NavigationModel defaultModel(ILogger logger) {
-    return new NavigationModel(logger, Page.HomePage);
+  public static NavigationModel defaultModel() {
+    return new NavigationModel(Page.HomePage);
   }
 
   public Page getCurrentPage() {
