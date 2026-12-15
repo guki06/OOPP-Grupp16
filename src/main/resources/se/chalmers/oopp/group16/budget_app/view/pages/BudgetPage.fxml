@@ -18,18 +18,18 @@
             </padding>
             <children>
                 <Label text="Budget limits per category"
-                       style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+                       styleClass="page-title"/>
                 <HBox spacing="8.0">
                     <children>
                         <TextField fx:id="categoryField" promptText="Category"
                                    accessibleText="Category" HBox.hgrow="ALWAYS"/>
                         <TextField fx:id="limitField" promptText="Limit in sek"
                                    accessibleText="Limit in sek"/>
-                        <Button text="Save limit" onAction="#handleSaveLimit"/>
+                        <Button text="Save limit" styleClass="primary" onAction="#handleSaveLimit"/>
                     </children>
                 </HBox>
                 <Label fx:id="message" wrapText="true"/>
-                <Label text="Your limits" style="-fx-font-weight: bold;"/>
+                <Label text="Your limits" styleClass="section-title"/>
                 <VBox fx:id="limitsList" spacing="8.0"/>
             </children>
         </VBox>

@@ -11,9 +11,9 @@
                 AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"
                 AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
         <content>
-            <VBox spacing="16" style="-fx-padding: 20;">
+            <VBox spacing="16" styleClass="page">
                 <Label text="Statistics"
-                       style="-fx-font-size: 24px; -fx-font-weight: bold;" />
+                       styleClass="page-title" />
 
                 <FlowPane hgap="24" vgap="12">
                     <VBox spacing="4">
