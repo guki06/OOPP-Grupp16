@@ -1,26 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<?import javafx.geometry.Insets?>
 <fx:root type="BorderPane"
             xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
-            prefHeight="400.0" prefWidth="600.0">
+            prefHeight="720.0" prefWidth="1100.0">
     <left>
-        <VBox>
-            <padding>
-                <Insets topRightBottomLeft="12" />
-            </padding>
-            <Button text="Home page" onAction="#showHomePage" />
-            <Button text="Budget page" onAction="#showBudgetPage" />
-            <Button text="Savings page" onAction="#showSavingsPage" />
-            <Button text="Statistics page" onAction="#showStatisticsPage" />
-            <Button text="Transactions page" onAction="#showTransactionsPage" />
+        <VBox styleClass="sidebar">
+            <Label text="Budget App" styleClass="app-title" />
+            <Button fx:id="homeButton" text="Home" styleClass="nav-button"
+                    onAction="#showHomePage" />
+            <Button fx:id="transactionsButton" text="Transactions" styleClass="nav-button"
+                    onAction="#showTransactionsPage" />
+            <Button fx:id="budgetButton" text="Budget" styleClass="nav-button"
+                    onAction="#showBudgetPage" />
+            <Button fx:id="savingsButton" text="Savings" styleClass="nav-button"
+                    onAction="#showSavingsPage" />
+            <Button fx:id="statisticsButton" text="Statistics" styleClass="nav-button"
+                    onAction="#showStatisticsPage" />
         </VBox>
     </left>
     <center>
