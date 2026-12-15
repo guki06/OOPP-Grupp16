@@ -5,7 +5,7 @@ import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
-import se.chalmers.oopp.group16.budget_app.money.Amount;
+import se.chalmers.oopp.group16.budget_app.model.Amount;
 
 public final class MoneyFormatter {
   private MoneyFormatter() {}

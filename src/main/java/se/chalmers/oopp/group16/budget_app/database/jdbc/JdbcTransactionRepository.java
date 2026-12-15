@@ -7,11 +7,13 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import javax.sql.DataSource;
-import se.chalmers.oopp.group16.budget_app.category.Category;
-import se.chalmers.oopp.group16.budget_app.money.Amount;
+import se.chalmers.oopp.group16.budget_app.model.Amount;
+import se.chalmers.oopp.group16.budget_app.model.Category;
+import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
+import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository;
-import se.chalmers.oopp.group16.budget_app.transactions.TransactionsModel.Transaction;
 
+/** SQLite implementation of {@link TransactionRepository}. */
 public class JdbcTransactionRepository implements TransactionRepository {
   private static final String SELECT_TRANSACTIONS =
       """
@@ -26,7 +28,7 @@ public class JdbcTransactionRepository implements TransactionRepository {
   }
 
   @Override
-  public List<Transaction> findAll() throws SQLException {
+  public List<Transaction> findAll() throws PersistenceException {
     try (var connection = dataSource.getConnection();
         var statement = connection.createStatement();
         var rows =
@@ -36,32 +38,42 @@ public class JdbcTransactionRepository implements TransactionRepository {
         transactions.add(readTransaction(rows));
       }
       return transactions;
+    } catch (SQLException ex) {
+      throw new PersistenceException("Could not read transactions", ex);
     }
   }
 
   @Override
-  public Transaction create(TransactionDraft draft) throws SQLException {
-    return save(
-        """
-        INSERT INTO transactions (date, account, notes, category_id, amount_milliunits)
-        VALUES (?, ?, ?, ?, ?)
-        RETURNING id
-        """,
-        draft,
-        null);
+  public Transaction create(TransactionDraft draft) throws PersistenceException {
+    try {
+      return save(
+          """
+          INSERT INTO transactions (date, account, notes, category_id, amount_milliunits)
+          VALUES (?, ?, ?, ?, ?)
+          RETURNING id
+          """,
+          draft,
+          null);
+    } catch (SQLException ex) {
+      throw new PersistenceException("Could not create transactions", ex);
+    }
   }
 
   @Override
-  public Transaction edit(long id, TransactionDraft draft) throws SQLException {
-    return save(
-        """
-        UPDATE transactions SET date = ?, account = ?, notes = ?, category_id = ?,
-                                amount_milliunits = ?
-        WHERE id = ?
-        RETURNING id
-        """,
-        draft,
-        id);
+  public Transaction edit(long id, TransactionDraft draft) throws PersistenceException {
+    try {
+      return save(
+          """
+          UPDATE transactions SET date = ?, account = ?, notes = ?, category_id = ?,
+                                  amount_milliunits = ?
+          WHERE id = ?
+          RETURNING id
+          """,
+          draft,
+          id);
+    } catch (SQLException ex) {
+      throw new PersistenceException("Could not edit transactions", ex);
+    }
   }
 
   private Transaction save(String sql, TransactionDraft draft, Long id) throws SQLException {
@@ -116,16 +128,18 @@ public class JdbcTransactionRepository implements TransactionRepository {
         LocalDate.parse(rows.getString("date")),
         rows.getString("account"),
         rows.getString("notes"),
-        category == null ? null : new Category(category),
+        category == null ? null : Category.of(category),
         Amount.fromMilliunits(rows.getLong("amount_milliunits")));
   }
 
   @Override
-  public void delete(long id) throws SQLException {
+  public void delete(long id) throws PersistenceException {
     try (var connection = dataSource.getConnection();
         var statement = connection.prepareStatement("DELETE FROM transactions WHERE id = ?")) {
       statement.setLong(1, id);
       statement.executeUpdate();
+    } catch (SQLException ex) {
+      throw new PersistenceException("Could not delete transactions", ex);
     }
   }
 }

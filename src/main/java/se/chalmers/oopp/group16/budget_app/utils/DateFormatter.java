@@ -15,9 +15,4 @@ public final class DateFormatter {
   public static String format(LocalDate date) {
     return date.format(FORMATTER);
   }
-
-  /** Parses dates such as "1 Dec 26", with two-digit years interpreted as 2000–2099. */
-  public static LocalDate parse(String date) {
-    return LocalDate.parse(date, FORMATTER);
-  }
 }

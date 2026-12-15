@@ -1,6 +1,5 @@
 package se.chalmers.oopp.group16.budget_app.view.components;
 
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 import javafx.event.ActionEvent;
@@ -14,9 +13,10 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Window;
+import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 import se.chalmers.oopp.group16.budget_app.repository.CategoryRepository.CategoryEntry;
-import se.chalmers.oopp.group16.budget_app.transactions.TransactionsModel.Transaction;
-import se.chalmers.oopp.group16.budget_app.transactions.TransactionsService.TransactionInput;
+import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
+import se.chalmers.oopp.group16.budget_app.service.TransactionsService.TransactionInput;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 
 public class TransactionDialog extends Dialog<Transaction> {
@@ -24,7 +24,7 @@ public class TransactionDialog extends Dialog<Transaction> {
 
   @FunctionalInterface
   public interface SaveAction {
-    Transaction save(TransactionInput input) throws SQLException;
+    Transaction save(TransactionInput input) throws PersistenceException;
   }
 
   private record CategoryOption(Long id, String label) {
@@ -41,6 +41,9 @@ public class TransactionDialog extends Dialog<Transaction> {
       SaveAction save,
       ILogger logger) {
     initOwner(owner);
+    if (owner != null && owner.getScene() != null) {
+      getDialogPane().getStylesheets().addAll(owner.getScene().getStylesheets());
+    }
     setTitle(original == null ? "New transaction" : "Edit transaction");
 
     var type = new ChoiceBox<String>();
@@ -62,7 +65,7 @@ public class TransactionDialog extends Dialog<Transaction> {
     var notes = new TextField();
     var account = new TextField();
     if (original != null) {
-      type.setValue(original.amount().milliunits() < 0 ? "Expense" : "Income");
+      type.setValue(original.isExpense() ? "Expense" : "Income");
       amount.setText(original.amount().magnitudeInKronor().toPlainString().replace('.', ','));
       date.setValue(original.date());
       notes.setText(original.notes());
@@ -71,7 +74,7 @@ public class TransactionDialog extends Dialog<Transaction> {
 
     var error = new Label();
     error.setWrapText(true);
-    error.setStyle("-fx-text-fill: #b00020;");
+    error.getStyleClass().add("error-text");
 
     var fields = new GridPane();
     fields.setPadding(new Insets(16));
@@ -107,7 +110,7 @@ public class TransactionDialog extends Dialog<Transaction> {
               } catch (IllegalArgumentException ex) {
                 error.setText(ex.getMessage());
                 event.consume();
-              } catch (SQLException ex) {
+              } catch (PersistenceException ex) {
                 logger.error("Could not save transaction: " + ex.getMessage());
                 error.setText("Could not save the transaction.");
                 event.consume();

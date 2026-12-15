@@ -6,12 +6,20 @@ import javafx.stage.Stage;
 import javax.sql.DataSource;
 import se.chalmers.oopp.group16.budget_app.database.DatabaseConfig;
 import se.chalmers.oopp.group16.budget_app.database.MigrationRunner;
+import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcBudgetLimitRepository;
 import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcCategoryRepository;
+import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcSavingsGoalRepository;
 import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcTransactionRepository;
+import se.chalmers.oopp.group16.budget_app.model.Model;
+import se.chalmers.oopp.group16.budget_app.service.Services;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.logger.LoggerFactory;
 import se.chalmers.oopp.group16.budget_app.view.layouts.MainLayout;
 
+/**
+ * Starts the application: migrates the database, wires the services and shows the main window. Each
+ * page loads its own model through its service when it is opened.
+ */
 public class Main extends Application {
 
   private final ILogger logger;
@@ -28,9 +36,15 @@ public class Main extends Application {
   public void init() throws Exception {
     super.init();
     new MigrationRunner(dataSource, logger).migrate();
-    var repository = new JdbcTransactionRepository(dataSource);
-    model = Model.defaultModel(logger, repository.findAll());
-    services = new Services(model, repository, new JdbcCategoryRepository(dataSource), logger);
+    model = Model.defaultModel();
+    services =
+        new Services(
+            model,
+            new JdbcTransactionRepository(dataSource),
+            new JdbcCategoryRepository(dataSource),
+            new JdbcBudgetLimitRepository(dataSource),
+            new JdbcSavingsGoalRepository(dataSource),
+            logger);
   }
 
   @Override
@@ -38,7 +52,7 @@ public class Main extends Application {
     var layout = new MainLayout(logger, model, services);
     var scene = new Scene(layout);
     stage.setScene(scene);
-    stage.setTitle("Budget App - JavaFX Test");
+    stage.setTitle("Budget App");
     stage.show();
   }
 

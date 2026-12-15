@@ -1,70 +1,42 @@
 package se.chalmers.oopp.group16.budget_app.view.pages;
 
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
-import se.chalmers.oopp.group16.budget_app.Model;
-import se.chalmers.oopp.group16.budget_app.Services;
-import se.chalmers.oopp.group16.budget_app.savings.SavingsGoal;
+import se.chalmers.oopp.group16.budget_app.model.savings.SavingsGoal;
+import se.chalmers.oopp.group16.budget_app.model.savings.SavingsPlan;
+import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
+import se.chalmers.oopp.group16.budget_app.service.Services;
+import se.chalmers.oopp.group16.budget_app.utils.MoneyFormatter;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 
+/** Controller for the savings page. Validation and progress live in {@link SavingsGoal}. */
 public class SavingsPage extends GridPane {
-
   @FXML private TextField goalNameField;
-
   @FXML private TextField targetAmountField;
-
+  @FXML private TextField depositField;
+  @FXML private Label message;
   @FXML private ListView<SavingsGoal> goalsListView;
 
   private final ILogger logger;
-  private final Model model;
   private final Services services;
-
+  private SavingsPlan plan;
   private Subscription savingsSubscription;
 
-  public SavingsPage(ILogger logger, Model model, Services services) {
+  public SavingsPage(ILogger logger, Services services) {
     this.logger = logger;
-    this.model = model;
     this.services = services;
-
     ViewLoader.loadComponent(this, getClass().getResource("SavingsPage.fxml"));
   }
 
   @FXML
   private void initialize() {
-    goalsListView.setCellFactory(
-        listView ->
-            new ListCell<>() {
-              @Override
-              protected void updateItem(SavingsGoal goal, boolean empty) {
-                super.updateItem(goal, empty);
-
-                if (empty || goal == null) {
-                  setText(null);
-                } else {
-                  setText(
-                      goal.getName()
-                          + "\nSaved: "
-                          + goal.getSavedAmount()
-                          + " kr"
-                          + " av "
-                          + goal.getTargetAmount()
-                          + " kr"
-                          + "\n"
-                          + String.format("%.1f", goal.getProgressPercentage())
-                          + "% Achieved"
-                          + " | "
-                          + goal.getRemainingAmount()
-                          + " kr left");
-                }
-              }
-            });
-
+    goalsListView.setCellFactory(listView -> new GoalCell());
     sceneProperty()
         .addListener(
             (property, oldScene, newScene) -> {
@@ -78,38 +50,65 @@ public class SavingsPage extends GridPane {
 
   @FXML
   private void handleAddGoal() {
-    String name = goalNameField.getText().trim();
-    String amountText = targetAmountField.getText().trim();
-
-    if (name.isEmpty() || amountText.isEmpty()) {
-      showError("Enter both name and savings goal.");
+    if (plan == null) {
       return;
     }
-
     try {
-      int targetAmount = Integer.parseInt(amountText);
-
-      if (targetAmount <= 0) {
-        showError("Savings goal must be bigger than 0.");
-        return;
-      }
-
-      SavingsGoal goal = new SavingsGoal(name, targetAmount, 0);
-      services.savings().addSavingsGoal(goal);
-
+      services.savings().createGoal(plan, goalNameField.getText(), targetAmountField.getText());
       goalNameField.clear();
       targetAmountField.clear();
+      message.setText("");
+    } catch (IllegalArgumentException ex) {
+      message.setText(ex.getMessage());
+    } catch (PersistenceException ex) {
+      message.setText("Could not save the goal. Please try again.");
+    }
+  }
 
-    } catch (NumberFormatException e) {
-      showError("Savings goal must be an integer.");
+  @FXML
+  private void handleDeposit() {
+    SavingsGoal goal = goalsListView.getSelectionModel().getSelectedItem();
+    if (goal == null) {
+      message.setText("Select a savings goal first.");
+      return;
+    }
+    try {
+      SavingsGoal updated = services.savings().deposit(plan, goal, depositField.getText());
+      goalsListView.getSelectionModel().select(updated);
+      depositField.clear();
+      message.setText(updated.isReached() ? updated.name() + " is reached!" : "");
+    } catch (IllegalArgumentException ex) {
+      message.setText(ex.getMessage());
+    } catch (PersistenceException ex) {
+      message.setText("Could not save the deposit. Please try again.");
+    }
+  }
+
+  @FXML
+  private void handleRemoveGoal() {
+    SavingsGoal goal = goalsListView.getSelectionModel().getSelectedItem();
+    if (goal == null) {
+      message.setText("Select a savings goal first.");
+      return;
+    }
+    try {
+      services.savings().removeGoal(plan, goal);
+      message.setText("");
+    } catch (PersistenceException ex) {
+      message.setText("Could not remove the goal. Please try again.");
     }
   }
 
   private void subscribeAndRefresh() {
-    var savings = model.savings();
-    savingsSubscription =
-        savings.onSavingsGoalsChange(goals -> goalsListView.getItems().setAll(goals));
-    goalsListView.getItems().setAll(savings.getSavingsGoals());
+    try {
+      plan = services.savings().loadPlan();
+    } catch (PersistenceException ex) {
+      logger.error("Could not load savings goals: " + ex.getMessage());
+      message.setText("Could not load your savings goals. Please try again.");
+      return;
+    }
+    savingsSubscription = plan.onChange(goals -> goalsListView.getItems().setAll(goals));
+    goalsListView.getItems().setAll(plan.getGoals());
   }
 
   private void dispose() {
@@ -119,11 +118,25 @@ public class SavingsPage extends GridPane {
     }
   }
 
-  private void showError(String message) {
-    Alert alert = new Alert(Alert.AlertType.ERROR);
-    alert.setTitle("incorrect input");
-    alert.setHeaderText(null);
-    alert.setContentText(message);
-    alert.showAndWait();
+  private static final class GoalCell extends ListCell<SavingsGoal> {
+    @Override
+    protected void updateItem(SavingsGoal goal, boolean empty) {
+      super.updateItem(goal, empty);
+      if (empty || goal == null) {
+        setText(null);
+        return;
+      }
+      setText(
+          goal.name()
+              + "\nSaved: "
+              + MoneyFormatter.format(goal.savedAmount())
+              + " kr of "
+              + MoneyFormatter.format(goal.targetAmount())
+              + " kr\n"
+              + String.format("%.1f", goal.getProgressPercentage())
+              + "% achieved | "
+              + MoneyFormatter.format(goal.getRemainingAmount())
+              + " kr left");
+    }
   }
 }
