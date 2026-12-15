@@ -12,8 +12,8 @@ import javafx.scene.layout.VBox;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 
 /**
- * A card on the home page with a title, an optional "View all" link and a list of rows, separated
- * by lines.
+ * A card on the home page with a title, an optional "View all" link, an optional header node under
+ * the title and a list of rows, separated by lines.
  */
 public class ListCard extends VBox {
   private static final String PLACEHOLDER = "Nothing to show yet.";
@@ -21,6 +21,8 @@ public class ListCard extends VBox {
   @FXML private Label titleLabel;
   @FXML private VBox rows;
   @FXML private Hyperlink viewAllLink;
+
+  private Node header;
 
   public ListCard() {
     ViewLoader.loadComponent(this, getClass().getResource("ListCard.fxml"));
@@ -32,6 +34,19 @@ public class ListCard extends VBox {
 
   public void setTitle(String title) {
     titleLabel.setText(title);
+  }
+
+  public Node getHeader() {
+    return header;
+  }
+
+  /** Shows {@code node} between the title and the rows; {@code null} shows nothing there. */
+  public void setHeader(Node node) {
+    getChildren().remove(header);
+    header = node;
+    if (node != null) {
+      getChildren().add(getChildren().indexOf(rows), node);
+    }
   }
 
   public EventHandler<ActionEvent> getOnViewAll() {

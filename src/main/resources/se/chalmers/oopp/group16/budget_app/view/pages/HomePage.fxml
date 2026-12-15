@@ -17,54 +17,45 @@
     </columnConstraints>
 
 
-    <HBox GridPane.rowIndex="0" GridPane.columnIndex="0" GridPane.columnSpan="3"
-          spacing="24">
-
-
-        <VBox HBox.hgrow="ALWAYS" spacing="16" styleClass="summary-card">
-            <Label text="Money left to spend"/>
-            <Label fx:id="remainingValue" text="0 kr" styleClass="summary-value"/>
-            <Label text="This month"/>
-            <Region VBox.vgrow="ALWAYS"/>
-            <HBox alignment="CENTER_LEFT">
-                <Label fx:id="spentValue" text="0 kr spent"/>
-                <Region HBox.hgrow="ALWAYS"/>
-                <Label fx:id="spendingPercentage" text="0%"/>
-            </HBox>
-            <ProgressBar fx:id="spendingProgress" progress="0"
-                         maxWidth="Infinity" prefHeight="12" minHeight="12"/>
-        </VBox>
-
-
-        <VBox spacing="16" prefWidth="260" minWidth="220">
-            <VBox spacing="10" styleClass="info-card">
-                <Label text="Incomes"/>
-                <HBox alignment="CENTER_LEFT" spacing="6">
-                    <Label fx:id="totalIncomeValue" text="0" styleClass="card-value"/>
-                    <Label text="kr"/>
-                </HBox>
-            </VBox>
-
-            <VBox spacing="10" styleClass="info-card">
-                <Label text="Expenses"/>
-                <HBox alignment="CENTER_LEFT" spacing="6">
-                    <Label fx:id="totalExpensesValue" text="0" styleClass="card-value"/>
-                    <Label text="kr"/>
-                </HBox>
-            </VBox>
-        </VBox>
-    </HBox>
+    <VBox GridPane.rowIndex="0" GridPane.columnIndex="0" GridPane.columnSpan="3"
+          spacing="16" styleClass="summary-card">
+        <Label text="Money left to spend"/>
+        <Label fx:id="remainingValue" text="0 kr" styleClass="summary-value"/>
+        <Label text="This month"/>
+        <Region VBox.vgrow="ALWAYS"/>
+        <HBox alignment="CENTER_LEFT">
+            <Label fx:id="spentValue" text="0 kr spent"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="spendingPercentage" text="0%"/>
+        </HBox>
+        <ProgressBar fx:id="spendingProgress" progress="0"
+                     maxWidth="Infinity" prefHeight="12" minHeight="12"/>
+    </VBox>
 
 
     <ListCard fx:id="mostSpentCard" GridPane.rowIndex="1" GridPane.columnIndex="0"
               GridPane.valignment="TOP" title="Most spent categories" onViewAll="#handleViewStatistics"/>
 
 
-    <ListCard fx:id="recentExpensesCard" GridPane.rowIndex="1" GridPane.columnIndex="1"
-              GridPane.valignment="TOP" title="Latest expenses" onViewAll="#handleViewTransactions"/>
+    <ListCard fx:id="recentIncomesCard" GridPane.rowIndex="1" GridPane.columnIndex="1"
+              GridPane.valignment="TOP" title="Incomes" onViewAll="#handleViewTransactions">
+        <header>
+            <HBox alignment="BASELINE_LEFT" spacing="6" styleClass="income-total">
+                <Label fx:id="totalIncomeValue" text="0" styleClass="card-value"/>
+                <Label text="kr"/>
+            </HBox>
+        </header>
+    </ListCard>
 
 
-    <ListCard fx:id="recentIncomesCard" GridPane.rowIndex="1" GridPane.columnIndex="2"
-              GridPane.valignment="TOP" title="Latest incomes" onViewAll="#handleViewTransactions"/>
+    <ListCard fx:id="recentExpensesCard" GridPane.rowIndex="1" GridPane.columnIndex="2"
+              GridPane.valignment="TOP" title="Expenses" onViewAll="#handleViewTransactions">
+        <header>
+            <HBox alignment="BASELINE_LEFT" spacing="6" styleClass="expense-total">
+                <Label fx:id="totalExpensesValue" text="0" styleClass="card-value"/>
+                <Label text="kr"/>
+            </HBox>
+        </header>
+    </ListCard>
 
 </fx:root>

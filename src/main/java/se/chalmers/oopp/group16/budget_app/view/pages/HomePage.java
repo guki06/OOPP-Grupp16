@@ -103,7 +103,7 @@ public class HomePage extends GridPane {
 
     remainingValue.setText(MoneyFormatter.format(month.result()) + " kr");
     totalIncomeValue.setText(income);
-    totalExpensesValue.setText(expenses);
+    totalExpensesValue.setText(month.totalExpenses().isZero() ? expenses : "-" + expenses);
     spentValue.setText(expenses + " kr used of " + income + " kr");
     spendingProgress.setProgress(Math.min(percentage, 100) / 100);
     spendingPercentage.setText(month.totalIncome().isZero() ? "–" : Math.round(percentage) + "%");
