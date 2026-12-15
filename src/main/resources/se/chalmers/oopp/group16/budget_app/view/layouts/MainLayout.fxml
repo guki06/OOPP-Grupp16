@@ -2,6 +2,7 @@
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import se.chalmers.oopp.group16.budget_app.view.components.Icon?>
 
 <fx:root type="BorderPane"
             xmlns="http://javafx.com/javafx"
@@ -11,15 +12,25 @@
         <VBox styleClass="sidebar">
             <Label text="Budget App" styleClass="app-title" />
             <Button fx:id="homeButton" text="Home" styleClass="nav-button"
-                    onAction="#showHomePage" />
+                    onAction="#showHomePage">
+                <graphic><Icon fx:factory="home" /></graphic>
+            </Button>
             <Button fx:id="transactionsButton" text="Transactions" styleClass="nav-button"
-                    onAction="#showTransactionsPage" />
+                    onAction="#showTransactionsPage">
+                <graphic><Icon fx:factory="transactions" /></graphic>
+            </Button>
             <Button fx:id="budgetButton" text="Budget" styleClass="nav-button"
-                    onAction="#showBudgetPage" />
+                    onAction="#showBudgetPage">
+                <graphic><Icon fx:factory="budget" /></graphic>
+            </Button>
             <Button fx:id="savingsButton" text="Savings" styleClass="nav-button"
-                    onAction="#showSavingsPage" />
+                    onAction="#showSavingsPage">
+                <graphic><Icon fx:factory="savings" /></graphic>
+            </Button>
             <Button fx:id="statisticsButton" text="Statistics" styleClass="nav-button"
-                    onAction="#showStatisticsPage" />
+                    onAction="#showStatisticsPage">
+                <graphic><Icon fx:factory="statistics" /></graphic>
+            </Button>
         </VBox>
     </left>
     <center>
