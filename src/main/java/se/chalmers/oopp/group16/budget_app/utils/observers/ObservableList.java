@@ -4,6 +4,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
+/**
+ * A list that notifies subscribers after every change.
+ *
+ * @param <T> the type of the elements
+ */
 public class ObservableList<T> implements Observable<List<T>> {
   private final List<T> list = new ArrayList<>();
   private final List<Consumer<List<T>>> listeners = new ArrayList<>();
@@ -13,6 +18,7 @@ public class ObservableList<T> implements Observable<List<T>> {
     return list;
   }
 
+  /** Adds {@code value} at the end and notifies subscribers. */
   public void add(T value) {
     list.add(value);
 
@@ -21,6 +27,7 @@ public class ObservableList<T> implements Observable<List<T>> {
     }
   }
 
+  /** Removes the first occurrence of {@code value} and notifies subscribers. */
   public void remove(T value) {
     if (list.remove(value)) {
       for (var listener : listeners) {
@@ -29,6 +36,7 @@ public class ObservableList<T> implements Observable<List<T>> {
     }
   }
 
+  /** Replaces the element at {@code index} and notifies subscribers. */
   public void set(int index, T value) {
     list.set(index, value);
 
