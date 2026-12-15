@@ -14,6 +14,7 @@ import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
  */
 public class Services {
   private final BudgetService budget;
+  private final CategoryService categories;
   private final NavigationService nav;
   private final SavingsService savings;
   private final StatisticsService statistics;
@@ -28,6 +29,7 @@ public class Services {
       ILogger logger) {
     Clock clock = Clock.systemDefaultZone();
     this.budget = new BudgetService(limits, repository);
+    this.categories = new CategoryService(categories);
     this.nav = new NavigationService(model.nav());
     this.savings = new SavingsService(goals);
     this.statistics = new StatisticsService(repository, clock);
@@ -37,6 +39,11 @@ public class Services {
   /** Loads the budget and sets and removes budget limits. */
   public BudgetService budget() {
     return budget;
+  }
+
+  /** Loads category catalogs and creates categories. */
+  public CategoryService categories() {
+    return categories;
   }
 
   /** Switches between pages. */

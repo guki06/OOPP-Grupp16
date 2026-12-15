@@ -9,6 +9,7 @@ import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
+import se.chalmers.oopp.group16.budget_app.model.CategoryCatalog;
 import se.chalmers.oopp.group16.budget_app.model.budget.Budget;
 import se.chalmers.oopp.group16.budget_app.model.budget.BudgetLimit;
 import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
@@ -17,6 +18,7 @@ import se.chalmers.oopp.group16.budget_app.utils.MoneyFormatter;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
+import se.chalmers.oopp.group16.budget_app.view.components.CategoryPicker;
 
 /** Controller for the budget page. Spending per limit is calculated by {@link Budget}. */
 public class BudgetPage extends AnchorPane {
@@ -24,7 +26,7 @@ public class BudgetPage extends AnchorPane {
   private final Services services;
   private Budget budget;
 
-  @FXML private TextField categoryField;
+  @FXML private CategoryPicker categoryPicker;
   @FXML private TextField limitField;
   @FXML private Label message;
   @FXML private VBox limitsList;
@@ -50,13 +52,17 @@ public class BudgetPage extends AnchorPane {
   }
 
   private void subscribeAndRefresh() {
+    CategoryCatalog categories;
     try {
       budget = services.budget().loadBudget();
+      categories = services.categories().loadCatalog();
     } catch (PersistenceException ex) {
       logger.error("Could not load the budget: " + ex.getMessage());
       message.setText("Could not load the budget. Please try again.");
       return;
     }
+    categoryPicker.connect(
+        categories, name -> services.categories().findOrCreate(categories, name));
     budgetSubscription = budget.onChange(this::refreshLimits);
     refreshLimits();
   }
@@ -74,8 +80,8 @@ public class BudgetPage extends AnchorPane {
       return;
     }
     try {
-      services.budget().setLimit(budget, categoryField.getText(), limitField.getText());
-      categoryField.clear();
+      services.budget().setLimit(budget, categoryPicker.getCategoryName(), limitField.getText());
+      categoryPicker.clear();
       limitField.clear();
       message.setText("The limit is saved.");
     } catch (IllegalArgumentException ex) {
