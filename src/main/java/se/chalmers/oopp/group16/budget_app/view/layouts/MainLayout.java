@@ -1,7 +1,9 @@
 package se.chalmers.oopp.group16.budget_app.view.layouts;
 
+import java.util.Map;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
+import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
 import se.chalmers.oopp.group16.budget_app.model.Model;
 import se.chalmers.oopp.group16.budget_app.model.navigation.NavigationModel.Page;
@@ -20,6 +22,12 @@ public class MainLayout extends BorderPane {
   Model model;
   Services services;
 
+  @FXML private Button homeButton;
+  @FXML private Button budgetButton;
+  @FXML private Button savingsButton;
+  @FXML private Button statisticsButton;
+  @FXML private Button transactionsButton;
+
   public MainLayout(ILogger logger, Model model, Services services) {
     this.logger = logger;
     this.model = model;
@@ -34,10 +42,30 @@ public class MainLayout extends BorderPane {
         .onCurrentPageChange(
             page -> {
               setCenter(getPage(page));
+              markActive(page);
             });
 
     var currPage = model.nav().getCurrentPage();
     setCenter(getPage(currPage));
+    markActive(currPage);
+  }
+
+  /** Highlights the navigation button of the page that is shown. */
+  private void markActive(Page page) {
+    var buttons =
+        Map.of(
+            Page.HomePage, homeButton,
+            Page.BudgetPage, budgetButton,
+            Page.SavingsPage, savingsButton,
+            Page.StatisticsPage, statisticsButton,
+            Page.TransactionsPage, transactionsButton);
+    buttons.forEach(
+        (buttonPage, button) -> {
+          button.getStyleClass().remove("active");
+          if (buttonPage == page) {
+            button.getStyleClass().add("active");
+          }
+        });
   }
 
   @FXML
