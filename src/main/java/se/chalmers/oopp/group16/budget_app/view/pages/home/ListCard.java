@@ -1,19 +1,26 @@
 package se.chalmers.oopp.group16.budget_app.view.pages.home;
 
 import java.util.List;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.Separator;
 import javafx.scene.layout.VBox;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 
-/** A card on the home page with a title and a list of rows, separated by lines. */
+/**
+ * A card on the home page with a title, an optional "View all" link and a list of rows, separated
+ * by lines.
+ */
 public class ListCard extends VBox {
   private static final String PLACEHOLDER = "Nothing to show yet.";
 
   @FXML private Label titleLabel;
   @FXML private VBox rows;
+  @FXML private Hyperlink viewAllLink;
 
   public ListCard() {
     ViewLoader.loadComponent(this, getClass().getResource("ListCard.fxml"));
@@ -25,6 +32,17 @@ public class ListCard extends VBox {
 
   public void setTitle(String title) {
     titleLabel.setText(title);
+  }
+
+  public EventHandler<ActionEvent> getOnViewAll() {
+    return viewAllLink.getOnAction();
+  }
+
+  /** Shows a "View all" link in the header that runs {@code handler}; {@code null} hides it. */
+  public void setOnViewAll(EventHandler<ActionEvent> handler) {
+    viewAllLink.setOnAction(handler);
+    viewAllLink.setVisible(handler != null);
+    viewAllLink.setManaged(handler != null);
   }
 
   /** Replaces the rows of the card, or shows a placeholder when {@code newRows} is empty. */

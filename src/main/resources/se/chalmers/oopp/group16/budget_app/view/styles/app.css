@@ -129,6 +129,12 @@
     -fx-padding: 4;
 }
 
+.view-all {
+    -fx-text-fill: -app-green;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
 .muted {
     -fx-text-fill: -app-muted;
 }

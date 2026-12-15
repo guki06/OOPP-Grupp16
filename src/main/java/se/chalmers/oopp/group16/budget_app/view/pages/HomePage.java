@@ -7,6 +7,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.GridPane;
 import se.chalmers.oopp.group16.budget_app.model.home.HomePageModel;
+import se.chalmers.oopp.group16.budget_app.model.navigation.NavigationModel.Page;
 import se.chalmers.oopp.group16.budget_app.model.statistics.MonthlyReport;
 import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.service.Services;
@@ -70,6 +71,16 @@ public class HomePage extends GridPane {
     }
     subscriptions.add(page.onChange(this::refresh));
     refresh();
+  }
+
+  @FXML
+  private void handleViewStatistics() {
+    services.nav().goToPage(Page.StatisticsPage);
+  }
+
+  @FXML
+  private void handleViewTransactions() {
+    services.nav().goToPage(Page.TransactionsPage);
   }
 
   private void dispose() {

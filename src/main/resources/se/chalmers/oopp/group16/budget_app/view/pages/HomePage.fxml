@@ -57,14 +57,14 @@
 
 
     <ListCard fx:id="mostSpentCard" GridPane.rowIndex="1" GridPane.columnIndex="0"
-              GridPane.valignment="TOP" title="Most spent categories"/>
+              GridPane.valignment="TOP" title="Most spent categories" onViewAll="#handleViewStatistics"/>
 
 
     <ListCard fx:id="recentExpensesCard" GridPane.rowIndex="1" GridPane.columnIndex="1"
-              GridPane.valignment="TOP" title="Latest expenses"/>
+              GridPane.valignment="TOP" title="Latest expenses" onViewAll="#handleViewTransactions"/>
 
 
     <ListCard fx:id="recentIncomesCard" GridPane.rowIndex="1" GridPane.columnIndex="2"
-              GridPane.valignment="TOP" title="Latest incomes"/>
+              GridPane.valignment="TOP" title="Latest incomes" onViewAll="#handleViewTransactions"/>
 
 </fx:root>

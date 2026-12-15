@@ -8,6 +8,11 @@
          xmlns:fx="http://javafx.com/fxml"
          spacing="12"
          styleClass="info-card">
-    <Label fx:id="titleLabel" styleClass="section-title"/>
+    <HBox alignment="CENTER_LEFT">
+        <Label fx:id="titleLabel" styleClass="section-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Hyperlink fx:id="viewAllLink" text="View all" styleClass="view-all"
+                   visible="false" managed="false"/>
+    </HBox>
     <VBox fx:id="rows"/>
 </fx:root>
