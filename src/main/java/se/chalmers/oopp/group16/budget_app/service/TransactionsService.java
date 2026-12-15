@@ -3,7 +3,6 @@ package se.chalmers.oopp.group16.budget_app.service;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Objects;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
@@ -13,7 +12,6 @@ import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionLedger;
 import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionsPageModel;
 import se.chalmers.oopp.group16.budget_app.repository.CategoryRepository;
-import se.chalmers.oopp.group16.budget_app.repository.CategoryRepository.CategoryEntry;
 import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository.TransactionDraft;
@@ -30,7 +28,7 @@ public class TransactionsService {
       LocalDate date,
       String account,
       String notes,
-      Long categoryId,
+      String categoryName,
       String amountText,
       boolean expense) {}
 
@@ -68,11 +66,6 @@ public class TransactionsService {
     return new HomePageModel(TransactionLedger.of(repository.findAll()), clock);
   }
 
-  /** The stored categories, for the category picker. */
-  public List<CategoryEntry> listCategories() throws PersistenceException {
-    return categories.findAll();
-  }
-
   /**
    * Saves a new transaction and adds it to {@code ledger}.
    *
@@ -98,12 +91,9 @@ public class TransactionsService {
       TransactionLedger ledger, String categoryName, String amountText, boolean expense)
       throws PersistenceException, IllegalArgumentException {
     Amount amount = Amount.parseEntry(amountText, expense);
-    Long categoryId = null;
-    if (categoryName != null && !categoryName.isBlank()) {
-      categoryId = categories.findOrCreate(Category.of(categoryName)).id();
-    }
     Transaction saved =
-        repository.create(new TransactionDraft(LocalDate.now(clock), null, "", categoryId, amount));
+        repository.create(
+            new TransactionDraft(LocalDate.now(clock), null, "", categoryId(categoryName), amount));
     ledger.addTransaction(saved);
     return saved;
   }
@@ -145,11 +135,17 @@ public class TransactionsService {
   }
 
   private TransactionDraft toDraft(TransactionInput input, Amount amount, String account)
-      throws IllegalArgumentException {
+      throws PersistenceException, IllegalArgumentException {
     if (input.date() == null) {
       throw new IllegalArgumentException("Choose a date.");
     }
-    return new TransactionDraft(input.date(), account, input.notes(), input.categoryId(), amount);
+    return new TransactionDraft(
+        input.date(), account, input.notes(), categoryId(input.categoryName()), amount);
+  }
+
+  /** The id of the category named {@code name}, created if needed; null when blank. */
+  private Long categoryId(String name) throws PersistenceException {
+    return name == null || name.isBlank() ? null : categories.findOrCreate(Category.of(name)).id();
   }
 
   private String trimAccount(String account) {

@@ -13,6 +13,7 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.AnchorPane;
+import se.chalmers.oopp.group16.budget_app.model.CategoryCatalog;
 import se.chalmers.oopp.group16.budget_app.model.transactions.DateRange;
 import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionsPageModel;
@@ -118,11 +119,13 @@ public class TransactionsPage extends AnchorPane {
   private void openTransactionDialog(Transaction original, SaveAction save) {
     transactionMessage.setText("");
     try {
+      CategoryCatalog categories = services.categories().loadCatalog();
       var dialog =
           new TransactionDialog(
               getScene().getWindow(),
               original,
-              services.transactions().listCategories(),
+              categories,
+              name -> services.categories().findOrCreate(categories, name),
               save,
               logger);
       dialog
