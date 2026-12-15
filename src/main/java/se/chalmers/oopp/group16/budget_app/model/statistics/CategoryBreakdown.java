@@ -5,7 +5,6 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -15,25 +14,21 @@ import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 
 /** How a collection of expenses is distributed over categories. Incomes are ignored. */
 public final class CategoryBreakdown {
-  /** Shown for expenses that have no category. */
-  public static final String UNCATEGORIZED = "Uncategorized";
-
   /**
    * The spending in one category.
    *
-   * @param category the category, or {@code null} for uncategorized expenses
+   * @param category the category, or empty for uncategorized expenses
    * @param spent the total spent, as a positive amount
    * @param percentage the share of all spending, from 0 to 100
    */
-  public record CategoryTotal(Category category, Amount spent, double percentage) {
-    /** Whether this total is for expenses without a category. */
-    public boolean isUncategorized() {
-      return category == null;
+  public record CategoryTotal(Optional<Category> category, Amount spent, double percentage) {
+    public CategoryTotal {
+      Objects.requireNonNull(category, "category");
     }
 
-    /** The category name, or {@link #UNCATEGORIZED}. */
-    public String name() {
-      return category == null ? UNCATEGORIZED : category.name();
+    /** Whether this total is for expenses without a category. */
+    public boolean isUncategorized() {
+      return category.isEmpty();
     }
   }
 
@@ -41,7 +36,7 @@ public final class CategoryBreakdown {
       Comparator.comparingLong((CategoryTotal total) -> total.spent().milliunits())
           .reversed()
           .thenComparing(CategoryTotal::isUncategorized)
-          .thenComparing(total -> total.name().toLowerCase(Locale.ROOT));
+          .thenComparing(total -> total.category().map(Category::matchingKey).orElse(""));
 
   private final List<CategoryTotal> totals;
   private final Amount totalSpent;
@@ -62,7 +57,9 @@ public final class CategoryBreakdown {
     var result = new ArrayList<CategoryTotal>();
     spentByCategory.forEach(
         (category, spent) ->
-            result.add(new CategoryTotal(category, spent, spent.percentageOf(totalSpent))));
+            result.add(
+                new CategoryTotal(
+                    Optional.ofNullable(category), spent, spent.percentageOf(totalSpent))));
     result.sort(LARGEST_FIRST);
     this.totals = List.copyOf(result);
   }
@@ -85,7 +82,7 @@ public final class CategoryBreakdown {
   /** The amount spent in {@code category}, or zero; {@code null} means uncategorized. */
   public Amount spentOn(Category category) {
     return totals.stream()
-        .filter(total -> Objects.equals(total.category(), category))
+        .filter(total -> Objects.equals(total.category().orElse(null), category))
         .map(CategoryTotal::spent)
         .findFirst()
         .orElse(Amount.ZERO);

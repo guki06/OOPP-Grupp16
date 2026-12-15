@@ -7,6 +7,7 @@ import static se.chalmers.oopp.group16.budget_app.model.transactions.TestTransac
 import static se.chalmers.oopp.group16.budget_app.model.transactions.TestTransactions.kronor;
 
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
@@ -24,7 +25,8 @@ class CategoryBreakdownTest {
                 income("2026-12-04", 10_000)));
 
     assertEquals(
-        List.of("Rent", "Food"), breakdown.totals().stream().map(CategoryTotal::name).toList());
+        List.of("Rent", "Food"),
+        breakdown.totals().stream().map(total -> total.category().orElseThrow().name()).toList());
     assertEquals(kronor(150), breakdown.totals().get(1).spent());
     assertEquals(kronor(550), breakdown.totalSpent());
   }
@@ -36,7 +38,7 @@ class CategoryBreakdownTest {
             List.of(expense("2026-12-01", "Food", 100), expense("2026-12-02", "Rent", 400)));
 
     CategoryTotal largest = breakdown.largest().orElseThrow();
-    assertEquals(new Category("Rent"), largest.category());
+    assertEquals(Optional.of(new Category("Rent")), largest.category());
     assertEquals(kronor(400), largest.spent());
   }
 
@@ -61,7 +63,7 @@ class CategoryBreakdownTest {
         new CategoryBreakdown(
             List.of(expense("2026-12-01", "Travel", 100), expense("2026-12-02", "Books", 100)));
 
-    assertEquals("Books", breakdown.largest().orElseThrow().name());
+    assertEquals(Optional.of(new Category("Books")), breakdown.largest().orElseThrow().category());
     assertEquals(50.0, breakdown.totals().get(1).percentage(), 1e-9);
   }
 
@@ -76,7 +78,7 @@ class CategoryBreakdownTest {
 
     CategoryTotal uncategorized = breakdown.totals().get(0);
     assertTrue(uncategorized.isUncategorized());
-    assertEquals(CategoryBreakdown.UNCATEGORIZED, uncategorized.name());
+    assertEquals(Optional.empty(), uncategorized.category());
     assertEquals(kronor(50), uncategorized.spent());
   }
 

@@ -13,8 +13,10 @@ import javafx.scene.chart.XYChart;
 import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
+import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.model.Model;
 import se.chalmers.oopp.group16.budget_app.model.statistics.CategoryBreakdown;
+import se.chalmers.oopp.group16.budget_app.model.statistics.CategoryBreakdown.CategoryTotal;
 import se.chalmers.oopp.group16.budget_app.model.statistics.FinancialReport;
 import se.chalmers.oopp.group16.budget_app.model.statistics.MonthlyReport;
 import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
@@ -30,6 +32,8 @@ import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
  * classes it returns; this class only observes the transaction history and draws the results.
  */
 public class StatisticsPage extends AnchorPane {
+  private static final String UNCATEGORIZED = "Uncategorized";
+
   private final TransactionLedger ledger;
   private Subscription transactionsSub;
 
@@ -89,14 +93,18 @@ public class StatisticsPage extends AnchorPane {
   private void showCategories(CategoryBreakdown breakdown) {
     var slices = new ArrayList<PieChart.Data>();
     for (var total : breakdown.totals()) {
-      slices.add(new PieChart.Data(total.name(), total.spent().inKronor().doubleValue()));
+      slices.add(new PieChart.Data(categoryName(total), total.spent().inKronor().doubleValue()));
     }
     categoryChart.getData().setAll(slices);
     largestCategoryLabel.setText(
         breakdown
             .largest()
-            .map(total -> total.name() + " · " + formatKronor(total.spent()))
+            .map(total -> categoryName(total) + " · " + formatKronor(total.spent()))
             .orElse("No data"));
+  }
+
+  private static String categoryName(CategoryTotal total) {
+    return total.category().map(Category::name).orElse(UNCATEGORIZED);
   }
 
   private void showDailyExpenses(MonthlyReport month, LocalDate today) {
