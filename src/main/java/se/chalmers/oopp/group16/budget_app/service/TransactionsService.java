@@ -1,5 +1,6 @@
 package se.chalmers.oopp.group16.budget_app.service;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
@@ -64,7 +65,8 @@ public class TransactionsService {
    * @throws IllegalArgumentException with a message for the user if the input is invalid
    * @throws PersistenceException if it could not be saved; the ledger is then unchanged
    */
-  public Transaction createTransaction(TransactionInput input) throws PersistenceException {
+  public Transaction createTransaction(TransactionInput input)
+      throws PersistenceException, IllegalArgumentException {
     Amount amount = Amount.parseEntry(input.amountText(), input.expense());
     Transaction saved = repository.create(toDraft(input, amount, trimAccount(input.account())));
     ledger.addTransaction(saved);
@@ -78,7 +80,7 @@ public class TransactionsService {
    * @throws IllegalArgumentException with a message for the user if the input is invalid
    */
   public Transaction registerToday(String categoryName, String amountText, boolean expense)
-      throws PersistenceException {
+      throws PersistenceException, IllegalArgumentException {
     Amount amount = Amount.parseEntry(amountText, expense);
     Long categoryId = null;
     if (categoryName != null && !categoryName.isBlank()) {
@@ -97,11 +99,10 @@ public class TransactionsService {
    * @throws PersistenceException if it could not be saved; the ledger is then unchanged
    */
   public Transaction editTransaction(Transaction original, TransactionInput input)
-      throws PersistenceException {
-    String amountText = input.amountText().strip().replace(',', '.');
+      throws PersistenceException, IllegalArgumentException {
     boolean sameAmount =
         input.expense() == original.isExpense()
-            && amountText.equals(original.amount().magnitudeInKronor().toPlainString());
+            && hasMagnitude(input.amountText(), original.amount());
     Amount amount =
         sameAmount ? original.amount() : Amount.parseEntry(input.amountText(), input.expense());
     String account =
@@ -111,6 +112,19 @@ public class TransactionsService {
     Transaction saved = repository.edit(original.id(), toDraft(input, amount, account));
     ledger.replaceTransaction(saved);
     return saved;
+  }
+
+  /**
+   * Whether {@code text} is the same number as the magnitude of {@code amount}, so that an
+   * unchanged amount is kept as it is, even if it has more decimals than the user may type.
+   */
+  private static boolean hasMagnitude(String text, Amount amount) {
+    try {
+      var typed = new BigDecimal(text.strip().replace(',', '.'));
+      return typed.compareTo(amount.magnitudeInKronor()) == 0;
+    } catch (NumberFormatException ex) {
+      return false;
+    }
   }
 
   private TransactionDraft toDraft(TransactionInput input, Amount amount, String account) {

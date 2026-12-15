@@ -25,6 +25,7 @@ import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionLedger;
 import se.chalmers.oopp.group16.budget_app.repository.CategoryRepository;
 import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository;
+import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository.TransactionDraft;
 import se.chalmers.oopp.group16.budget_app.service.TransactionsService.TransactionInput;
 import se.chalmers.oopp.group16.budget_app.utils.logger.LoggerFactory;
 
@@ -96,6 +97,19 @@ class TransactionsServiceTest {
     assertEquals(original.id(), edited.id());
     assertEquals(Amount.ofKronor(25), edited.amount());
     assertEquals(List.of(edited), ledger.getTransactions());
+  }
+
+  @Test
+  void anUnchangedAmountIsComparedAsANumberAndKept() throws PersistenceException {
+    Transaction original =
+        repository.create(
+            new TransactionDraft(
+                LocalDate.of(2026, 12, 1), null, "", null, Amount.fromMilliunits(-12_345)));
+    ledger.addTransaction(original);
+
+    Transaction edited = service.editTransaction(original, input("12,3450", true));
+
+    assertEquals(original.amount(), edited.amount());
   }
 
   @Test
