@@ -3,7 +3,6 @@ package se.chalmers.oopp.group16.budget_app.database.jdbc;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import javax.sql.DataSource;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.savings.SavingsGoal;
@@ -40,7 +39,8 @@ public class JdbcSavingsGoalRepository implements SavingsGoalRepository {
   }
 
   @Override
-  public void save(SavingsGoal goal) throws PersistenceException {
+  public void insertOrUpdate(String name, Amount targetAmount, Amount savedAmount)
+      throws PersistenceException {
     try (var connection = dataSource.getConnection();
         var statement =
             connection.prepareStatement(
@@ -52,10 +52,10 @@ public class JdbcSavingsGoalRepository implements SavingsGoalRepository {
                   target_milliunits = excluded.target_milliunits,
                   saved_milliunits = excluded.saved_milliunits
                 """)) {
-      statement.setString(1, goal.name());
-      statement.setString(2, nameKey(goal));
-      statement.setLong(3, goal.targetAmount().milliunits());
-      statement.setLong(4, goal.savedAmount().milliunits());
+      statement.setString(1, name);
+      statement.setString(2, SavingsGoal.nameKey(name));
+      statement.setLong(3, targetAmount.milliunits());
+      statement.setLong(4, savedAmount.milliunits());
       statement.executeUpdate();
     } catch (SQLException ex) {
       throw new PersistenceException("Could not save savings goals", ex);
@@ -63,18 +63,14 @@ public class JdbcSavingsGoalRepository implements SavingsGoalRepository {
   }
 
   @Override
-  public void delete(SavingsGoal goal) throws PersistenceException {
+  public void deleteByKey(String nameKey) throws PersistenceException {
     try (var connection = dataSource.getConnection();
         var statement =
             connection.prepareStatement("DELETE FROM savings_goals WHERE name_key = ?")) {
-      statement.setString(1, nameKey(goal));
+      statement.setString(1, nameKey);
       statement.executeUpdate();
     } catch (SQLException ex) {
       throw new PersistenceException("Could not delete savings goals", ex);
     }
-  }
-
-  private static String nameKey(SavingsGoal goal) {
-    return goal.name().toLowerCase(Locale.ROOT);
   }
 }

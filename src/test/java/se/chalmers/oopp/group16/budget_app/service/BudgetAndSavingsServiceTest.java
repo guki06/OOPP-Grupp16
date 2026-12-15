@@ -30,16 +30,16 @@ class BudgetAndSavingsServiceTest {
     }
 
     @Override
-    public void save(BudgetLimit limit) throws PersistenceException {
+    public void insertOrUpdate(Category category, Amount limit) throws PersistenceException {
       failIfAsked();
-      saved.removeIf(existing -> existing.category().equals(limit.category()));
-      saved.add(limit);
+      saved.removeIf(existing -> existing.category().equals(category));
+      saved.add(new BudgetLimit(category, limit));
     }
 
     @Override
-    public void delete(Category category) throws PersistenceException {
+    public void deleteByKey(String nameKey) throws PersistenceException {
       failIfAsked();
-      saved.removeIf(existing -> existing.category().equals(category));
+      saved.removeIf(existing -> existing.category().matchingKey().equals(nameKey));
     }
 
     private void failIfAsked() throws PersistenceException {
@@ -60,16 +60,17 @@ class BudgetAndSavingsServiceTest {
     }
 
     @Override
-    public void save(SavingsGoal goal) throws PersistenceException {
+    public void insertOrUpdate(String name, Amount targetAmount, Amount savedAmount)
+        throws PersistenceException {
       failIfAsked();
-      saved.removeIf(existing -> existing.hasSameName(goal.name()));
-      saved.add(goal);
+      saved.removeIf(existing -> existing.hasSameName(name));
+      saved.add(new SavingsGoal(name, targetAmount, savedAmount));
     }
 
     @Override
-    public void delete(SavingsGoal goal) throws PersistenceException {
+    public void deleteByKey(String nameKey) throws PersistenceException {
       failIfAsked();
-      saved.removeIf(existing -> existing.hasSameName(goal.name()));
+      saved.removeIf(existing -> existing.nameKey().equals(nameKey));
     }
 
     private void failIfAsked() throws PersistenceException {

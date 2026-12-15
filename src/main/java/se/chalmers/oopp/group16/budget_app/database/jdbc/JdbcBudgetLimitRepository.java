@@ -47,7 +47,7 @@ public class JdbcBudgetLimitRepository implements BudgetLimitRepository {
   }
 
   @Override
-  public void save(BudgetLimit limit) throws PersistenceException {
+  public void insertOrUpdate(Category category, Amount limit) throws PersistenceException {
     try (var connection = dataSource.getConnection()) {
       connection.setAutoCommit(false);
       try (var insertCategory =
@@ -61,11 +61,11 @@ public class JdbcBudgetLimitRepository implements BudgetLimitRepository {
                   VALUES ((SELECT id FROM categories WHERE name_key = ?), ?)
                   ON CONFLICT(category_id) DO UPDATE SET limit_milliunits = excluded.limit_milliunits
                   """)) {
-        insertCategory.setString(1, limit.category().name());
-        insertCategory.setString(2, limit.category().matchingKey());
+        insertCategory.setString(1, category.name());
+        insertCategory.setString(2, category.matchingKey());
         insertCategory.executeUpdate();
-        upsertLimit.setString(1, limit.category().matchingKey());
-        upsertLimit.setLong(2, limit.limit().milliunits());
+        upsertLimit.setString(1, category.matchingKey());
+        upsertLimit.setLong(2, limit.milliunits());
         upsertLimit.executeUpdate();
         connection.commit();
       } catch (SQLException ex) {
@@ -78,7 +78,7 @@ public class JdbcBudgetLimitRepository implements BudgetLimitRepository {
   }
 
   @Override
-  public void delete(Category category) throws PersistenceException {
+  public void deleteByKey(String nameKey) throws PersistenceException {
     try (var connection = dataSource.getConnection();
         var statement =
             connection.prepareStatement(
@@ -86,7 +86,7 @@ public class JdbcBudgetLimitRepository implements BudgetLimitRepository {
                 DELETE FROM budget_limits
                 WHERE category_id = (SELECT id FROM categories WHERE name_key = ?)
                 """)) {
-      statement.setString(1, category.matchingKey());
+      statement.setString(1, nameKey);
       statement.executeUpdate();
     } catch (SQLException ex) {
       throw new PersistenceException("Could not delete budget limits", ex);

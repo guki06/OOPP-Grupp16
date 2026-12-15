@@ -27,12 +27,13 @@ public class BudgetService {
    * @throws IllegalArgumentException with a message for the user if the input is invalid
    * @throws PersistenceException if the limit could not be saved; the budget is then unchanged
    */
-  public BudgetLimit setLimit(String categoryName, String limitText) throws PersistenceException {
+  public BudgetLimit setLimit(String categoryName, String limitText)
+      throws PersistenceException, IllegalArgumentException {
     if (categoryName == null || categoryName.isBlank()) {
       throw new IllegalArgumentException("Enter a category.");
     }
     var limit = new BudgetLimit(new Category(categoryName), Amount.parsePositive(limitText));
-    repository.save(limit);
+    repository.insertOrUpdate(limit.category(), limit.limit());
     budget.addLimit(limit);
     return limit;
   }
@@ -43,7 +44,7 @@ public class BudgetService {
    * @throws PersistenceException if the limit could not be deleted; the budget is then unchanged
    */
   public void removeLimit(Category category) throws PersistenceException {
-    repository.delete(category);
+    repository.deleteByKey(category.matchingKey());
     budget.removeLimit(category);
   }
 }

@@ -27,10 +27,11 @@ public class SavingsService {
    * @throws IllegalArgumentException with a message for the user if the input is invalid
    * @throws PersistenceException if the goal could not be saved
    */
-  public SavingsGoal createGoal(String name, String targetText) throws PersistenceException {
+  public SavingsGoal createGoal(String name, String targetText)
+      throws PersistenceException, IllegalArgumentException {
     var goal = new SavingsGoal(name, Amount.parsePositive(targetText));
     plan.checkCanAdd(goal);
-    repository.save(goal);
+    repository.insertOrUpdate(goal.name(), goal.targetAmount(), goal.savedAmount());
     plan.addGoal(goal);
     return goal;
   }
@@ -41,9 +42,10 @@ public class SavingsService {
    * @throws IllegalArgumentException with a message for the user if the input is invalid
    * @throws PersistenceException if the deposit could not be saved
    */
-  public SavingsGoal deposit(SavingsGoal goal, String amountText) throws PersistenceException {
+  public SavingsGoal deposit(SavingsGoal goal, String amountText)
+      throws PersistenceException, IllegalArgumentException {
     SavingsGoal updated = plan.requireGoal(goal).deposit(Amount.parsePositive(amountText));
-    repository.save(updated);
+    repository.insertOrUpdate(updated.name(), updated.targetAmount(), updated.savedAmount());
     plan.replaceGoal(goal, updated);
     return updated;
   }
@@ -54,7 +56,7 @@ public class SavingsService {
    * @throws PersistenceException if the goal could not be deleted; the plan is then unchanged
    */
   public void removeGoal(SavingsGoal goal) throws PersistenceException {
-    repository.delete(goal);
+    repository.deleteByKey(goal.nameKey());
     plan.removeGoal(goal);
   }
 }

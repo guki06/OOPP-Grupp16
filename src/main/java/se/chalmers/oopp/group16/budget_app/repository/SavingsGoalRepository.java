@@ -1,6 +1,7 @@
 package se.chalmers.oopp.group16.budget_app.repository;
 
 import java.util.List;
+import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.savings.SavingsGoal;
 
 /**
@@ -12,9 +13,16 @@ public interface SavingsGoalRepository {
   /** Returns every stored goal in the order they were created. */
   List<SavingsGoal> findAll() throws PersistenceException;
 
-  /** Stores {@code goal}, replacing the stored goal with the same name if there is one. */
-  void save(SavingsGoal goal) throws PersistenceException;
+  /**
+   * Stores a goal called {@code name}, replacing the stored goal with the same name if there is
+   * one.
+   */
+  void insertOrUpdate(String name, Amount targetAmount, Amount savedAmount)
+      throws PersistenceException;
 
-  /** Removes the goal with the same name as {@code goal}; does nothing if there is none. */
-  void delete(SavingsGoal goal) throws PersistenceException;
+  /**
+   * Removes the goal with {@code nameKey} (see {@link SavingsGoal#nameKey()}); does nothing if
+   * there is none.
+   */
+  void deleteByKey(String nameKey) throws PersistenceException;
 }

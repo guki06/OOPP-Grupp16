@@ -1,5 +1,6 @@
 package se.chalmers.oopp.group16.budget_app.model.savings;
 
+import java.util.Locale;
 import java.util.Objects;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 
@@ -56,6 +57,16 @@ public record SavingsGoal(String name, Amount targetAmount, Amount savedAmount) 
   /** Whether the saved amount has reached the target. */
   public boolean isReached() {
     return !savedAmount.isLessThan(targetAmount);
+  }
+
+  /** The lower-case name used to store the goal, so that "Trip" and "trip" are the same goal. */
+  public String nameKey() {
+    return nameKey(name);
+  }
+
+  /** The key {@link #nameKey()} would give a goal called {@code name}. */
+  public static String nameKey(String name) {
+    return name.strip().toLowerCase(Locale.ROOT);
   }
 
   /** Whether {@code other} has the same name, ignoring case. */
