@@ -2,6 +2,7 @@
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import se.chalmers.oopp.group16.budget_app.view.components.CategoryPicker?>
 
 <fx:root type="GridPane"
          xmlns="http://javafx.com/javafx"
@@ -59,8 +60,7 @@
 
         <VBox spacing="8">
             <Label text="New income" styleClass="section-title"/>
-            <TextField fx:id="incomeCategoryField" promptText="Category"
-                       onAction="#handleIncomeSubmit"/>
+            <CategoryPicker fx:id="incomeCategoryPicker" allowNone="true"/>
             <TextField fx:id="incomeTextField" promptText="Amount (kr)"
                        onAction="#handleIncomeSubmit"/>
             <Button text="Add a new income" styleClass="primary" onAction="#handleIncomeSubmit"/>
@@ -68,8 +68,7 @@
 
         <VBox spacing="8">
             <Label text="New expense" styleClass="section-title"/>
-            <TextField fx:id="expenseCategoryField" promptText="Category"
-                       onAction="#handleExpenseSubmit"/>
+            <CategoryPicker fx:id="expenseCategoryPicker" allowNone="true"/>
             <TextField fx:id="expenseTextField" promptText="Amount (kr)"
                        onAction="#handleExpenseSubmit"/>
             <Button text="Add a new expense" styleClass="primary" onAction="#handleExpenseSubmit"/>
