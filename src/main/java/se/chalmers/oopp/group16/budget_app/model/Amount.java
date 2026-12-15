@@ -24,7 +24,7 @@ public record Amount(long milliunits) implements Comparable<Amount> {
    *
    * @throws ArithmeticException if the amount does not fit in a {@code long} of milliunits
    */
-  public static Amount ofKronor(long kronor) {
+  public static Amount ofKronor(long kronor) throws ArithmeticException {
     return new Amount(Math.multiplyExact(kronor, 1000L));
   }
 
@@ -33,7 +33,7 @@ public record Amount(long milliunits) implements Comparable<Amount> {
    *
    * @throws IllegalArgumentException if the value is too large or has more than three decimals
    */
-  public static Amount ofKronor(BigDecimal kronor) {
+  public static Amount ofKronor(BigDecimal kronor) throws IllegalArgumentException {
     try {
       return new Amount(
           kronor.movePointRight(3).setScale(0, RoundingMode.UNNECESSARY).longValueExact());
@@ -47,7 +47,7 @@ public record Amount(long milliunits) implements Comparable<Amount> {
    *
    * @throws IllegalArgumentException with a message that can be shown to the user
    */
-  public static Amount parsePositive(String text) {
+  public static Amount parsePositive(String text) throws IllegalArgumentException {
     String normalized = text == null ? "" : text.strip().replace(',', '.');
     if (!normalized.matches(ENTRY_PATTERN)) {
       throw new IllegalArgumentException("Enter a positive amount with up to two decimal places.");
@@ -63,8 +63,12 @@ public record Amount(long milliunits) implements Comparable<Amount> {
     }
   }
 
-  /** Parses a transaction entry: a positive amount that is negated when it is an expense. */
-  public static Amount parseEntry(String text, boolean expense) {
+  /**
+   * Parses a transaction entry: a positive amount that is negated when it is an expense.
+   *
+   * @throws IllegalArgumentException with a message that can be shown to the user
+   */
+  public static Amount parseEntry(String text, boolean expense) throws IllegalArgumentException {
     Amount magnitude = parsePositive(text);
     return expense ? magnitude.negate() : magnitude;
   }

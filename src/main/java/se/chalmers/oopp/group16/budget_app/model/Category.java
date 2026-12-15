@@ -12,7 +12,7 @@ public final class Category {
    *
    * @throws IllegalArgumentException if the name is blank
    */
-  public Category(String name) {
+  public Category(String name) throws IllegalArgumentException {
     if (name == null || name.isBlank()) {
       throw new IllegalArgumentException("Category name must not be blank");
     }

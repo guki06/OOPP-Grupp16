@@ -24,7 +24,7 @@ public class SavingsPlan {
    *
    * @throws IllegalArgumentException if two goals have the same name
    */
-  public SavingsPlan(List<SavingsGoal> initialGoals) {
+  public SavingsPlan(List<SavingsGoal> initialGoals) throws IllegalArgumentException {
     initialGoals.forEach(this::addGoal);
   }
 
@@ -39,7 +39,7 @@ public class SavingsPlan {
    *
    * @throws IllegalArgumentException if a goal with the same name already exists
    */
-  public void checkCanAdd(SavingsGoal goal) {
+  public void checkCanAdd(SavingsGoal goal) throws IllegalArgumentException {
     Objects.requireNonNull(goal, "goal");
     if (goals.get().stream().anyMatch(existing -> existing.hasSameName(goal.name()))) {
       throw new IllegalArgumentException("There is already a goal called " + goal.name() + ".");
@@ -51,7 +51,7 @@ public class SavingsPlan {
    *
    * @throws IllegalArgumentException if a goal with the same name already exists
    */
-  public void addGoal(SavingsGoal goal) {
+  public void addGoal(SavingsGoal goal) throws IllegalArgumentException {
     checkCanAdd(goal);
     goals.add(goal);
   }
@@ -66,7 +66,7 @@ public class SavingsPlan {
    *
    * @throws IllegalArgumentException if the goal is not in the plan or the amount is not positive
    */
-  public SavingsGoal deposit(SavingsGoal goal, Amount amount) {
+  public SavingsGoal deposit(SavingsGoal goal, Amount amount) throws IllegalArgumentException {
     SavingsGoal updated = requireGoal(goal).deposit(amount);
     replaceGoal(goal, updated);
     return updated;
@@ -77,7 +77,7 @@ public class SavingsPlan {
    *
    * @throws IllegalArgumentException if the goal has been removed or replaced
    */
-  public SavingsGoal requireGoal(SavingsGoal goal) {
+  public SavingsGoal requireGoal(SavingsGoal goal) throws IllegalArgumentException {
     if (!goals.get().contains(goal)) {
       throw new IllegalArgumentException("That savings goal no longer exists.");
     }
@@ -90,7 +90,8 @@ public class SavingsPlan {
    * @throws IllegalArgumentException if {@code original} is not in the plan or the goals have
    *     different names
    */
-  public void replaceGoal(SavingsGoal original, SavingsGoal updated) {
+  public void replaceGoal(SavingsGoal original, SavingsGoal updated)
+      throws IllegalArgumentException {
     Objects.requireNonNull(updated, "updated");
     int index = goals.get().indexOf(requireGoal(original));
     if (!original.hasSameName(updated.name())) {

@@ -31,7 +31,8 @@ public class TransactionLedger {
    *
    * @throws IllegalArgumentException if two transactions have the same id
    */
-  public TransactionLedger(Collection<Transaction> initialTransactions) {
+  public TransactionLedger(Collection<Transaction> initialTransactions)
+      throws IllegalArgumentException {
     initialTransactions.forEach(this::addTransaction);
   }
 
@@ -89,7 +90,7 @@ public class TransactionLedger {
   /**
    * @throws IllegalArgumentException if a transaction with the same id is already in the ledger
    */
-  public void addTransaction(Transaction transaction) {
+  public void addTransaction(Transaction transaction) throws IllegalArgumentException {
     Objects.requireNonNull(transaction, "transaction");
     if (findById(transaction.id()).isPresent()) {
       throw new IllegalArgumentException("Duplicate transaction id " + transaction.id());
@@ -107,7 +108,7 @@ public class TransactionLedger {
    *
    * @throws IllegalArgumentException if no transaction has that id
    */
-  public void replaceTransaction(Transaction transaction) {
+  public void replaceTransaction(Transaction transaction) throws IllegalArgumentException {
     var items = transactions.get();
     for (int index = 0; index < items.size(); index++) {
       if (items.get(index).id() == transaction.id()) {
