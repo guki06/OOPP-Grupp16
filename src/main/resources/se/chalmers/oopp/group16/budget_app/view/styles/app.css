@@ -116,6 +116,19 @@
     -fx-border-width: 1 0 0 0;
 }
 
+.share-bar > .track {
+    -fx-background-color: -app-divider;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+}
+
+.share-bar > .bar {
+    -fx-background-color: -app-green;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+    -fx-padding: 4;
+}
+
 .muted {
     -fx-text-fill: -app-muted;
 }

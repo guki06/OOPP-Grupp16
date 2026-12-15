@@ -2,7 +2,6 @@
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import se.chalmers.oopp.group16.budget_app.view.components.CategoryPicker?>
 <?import se.chalmers.oopp.group16.budget_app.view.pages.home.ListCard?>
 
 <fx:root type="GridPane"
@@ -57,24 +56,8 @@
     </HBox>
 
 
-    <VBox GridPane.rowIndex="1" GridPane.columnIndex="0" spacing="32">
-
-        <VBox spacing="8">
-            <Label text="New income" styleClass="section-title"/>
-            <CategoryPicker fx:id="incomeCategoryPicker" allowNone="true"/>
-            <TextField fx:id="incomeTextField" promptText="Amount (kr)"
-                       onAction="#handleIncomeSubmit"/>
-            <Button text="Add a new income" styleClass="primary" onAction="#handleIncomeSubmit"/>
-        </VBox>
-
-        <VBox spacing="8">
-            <Label text="New expense" styleClass="section-title"/>
-            <CategoryPicker fx:id="expenseCategoryPicker" allowNone="true"/>
-            <TextField fx:id="expenseTextField" promptText="Amount (kr)"
-                       onAction="#handleExpenseSubmit"/>
-            <Button text="Add a new expense" styleClass="primary" onAction="#handleExpenseSubmit"/>
-        </VBox>
-    </VBox>
+    <ListCard fx:id="mostSpentCard" GridPane.rowIndex="1" GridPane.columnIndex="0"
+              GridPane.valignment="TOP" title="Most spent categories"/>
 
 
     <ListCard fx:id="recentExpensesCard" GridPane.rowIndex="1" GridPane.columnIndex="1"
