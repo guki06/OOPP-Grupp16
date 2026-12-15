@@ -53,8 +53,8 @@ class JdbcBudgetAndSavingsRepositoryTest {
     limits.insertOrUpdate(Category.of("Travel"), Amount.fromMilliunits(800_000));
 
     assertEquals(
-        List.of(Category.of("Travel")),
-        categories.findAll().stream().map(entry -> entry.category()).toList());
+        List.of("Travel"),
+        categories.findAll().stream().map(entry -> entry.category().name()).toList());
   }
 
   @Test
