@@ -32,7 +32,7 @@
                 <Label fx:id="spendingPercentage" text="0%"/>
             </HBox>
             <ProgressBar fx:id="spendingProgress" progress="0"
-                         maxWidth="Infinity" prefHeight="12"/>
+                         maxWidth="Infinity" prefHeight="12" minHeight="12"/>
         </VBox>
 
 

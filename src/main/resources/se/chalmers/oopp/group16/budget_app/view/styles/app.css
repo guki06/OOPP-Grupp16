@@ -76,6 +76,19 @@
     -fx-font-weight: bold;
 }
 
+.summary-card .progress-bar > .track {
+    -fx-background-color: rgba(255, 255, 255, 0.2);
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+}
+
+.summary-card .progress-bar > .bar {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+    -fx-padding: 6;
+}
+
 .info-card {
     -fx-background-color: -app-surface;
     -fx-background-radius: 16;
