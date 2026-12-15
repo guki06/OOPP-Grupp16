@@ -4,6 +4,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import se.chalmers.oopp.group16.budget_app.utils.logger.LoggerFactory;
 
+/** Replaces the local database with sample data. Run it on its own to get a demo database. */
 public class Seed {
   public static void main(String[] args) throws Exception {
     var path = DatabaseConfig.DEFAULT_PATH;

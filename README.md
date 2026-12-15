@@ -52,6 +52,8 @@ With Nix, launch your editor from `nix develop` or a direnv-enabled terminal.
 - **Services** carry out user actions, such as adding a savings goal or deleting a transaction.
 - **Models** hold the app's state and rules. They can be tested without opening a window.
 
+Each page has its own model, such as `TransactionsPageModel` or `Budget`. When a page opens, it asks its service to load that model from the database, and every change goes through the service, which saves it first and then updates the page's model. The database is the single source of truth, so pages never depend on each other's models.
+
 ### Where things live
 
 ```text
@@ -62,7 +64,7 @@ src/test/java/        Tests
 view/
 ├── layouts/      App shell and navigation (MainLayout)
 ├── pages/        Full screens (TransactionsPage, SavingsPage)
-└── components/   Reusable UI pieces (ActionsCell, RecentExpenseItem)
+└── components/   Reusable UI pieces (ActionsCell, TransactionDialog)
 ```
 
 `Main.java` opens the window and connects the views, services, and models. Models and services live together in feature packages such as `budget`, `savings`, and `transactions`.

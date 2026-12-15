@@ -10,12 +10,13 @@
          xmlns:fx="http://javafx.com/fxml">
 
     <VBox AnchorPane.topAnchor="0" AnchorPane.rightAnchor="0"
-          AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0">
+          AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0"
+          spacing="12" styleClass="page">
         <HBox alignment="CENTER_LEFT" spacing="8">
-            <Label text="Transactions" />
+            <Label text="Transactions" styleClass="page-title" />
             <Region HBox.hgrow="ALWAYS" />
             <ComboBox fx:id="dateRangeSelect" />
-            <Button text="New transaction" onAction="#handleNewTransaction" />
+            <Button text="New transaction" styleClass="primary" onAction="#handleNewTransaction" />
         </HBox>
         <Label fx:id="transactionMessage" wrapText="true" />
         <TableView fx:id="transactionsTable" VBox.vgrow="ALWAYS">
