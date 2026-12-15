@@ -9,17 +9,22 @@ import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableValue;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 
 /**
- * The date range chosen on the transactions page. It only selects what that page shows and never
- * changes the ledger, so other pages always see the full history.
+ * The state of one transactions page: the transactions it loaded and the date range the user chose.
+ * A new model is loaded each time the page is opened, so it never affects what other pages show.
  */
-public class TransactionFilter {
+public class TransactionsPageModel {
   private final TransactionLedger ledger;
   private final Clock clock;
   private final ObservableValue<DateRange> dateRange = new ObservableValue<>(DateRange.ALL);
 
-  public TransactionFilter(TransactionLedger ledger, Clock clock) {
-    this.ledger = ledger;
-    this.clock = clock;
+  public TransactionsPageModel(TransactionLedger ledger, Clock clock) {
+    this.ledger = Objects.requireNonNull(ledger, "ledger");
+    this.clock = Objects.requireNonNull(clock, "clock");
+  }
+
+  /** The transactions of this page, which the service updates after saving a change. */
+  public TransactionLedger ledger() {
+    return ledger;
   }
 
   /** The chosen range; {@link DateRange#ALL} from the start. */
@@ -32,12 +37,12 @@ public class TransactionFilter {
     dateRange.set(Objects.requireNonNull(range, "range"));
   }
 
-  /** The ledger's transactions within the chosen range, newest first. */
+  /** The transactions within the chosen range, newest first. */
   public List<Transaction> getVisibleTransactions() {
     return ledger.getTransactions(dateRange.get(), LocalDate.now(clock));
   }
 
-  /** Notifies {@code listener} when the ledger or the chosen range changes. */
+  /** Notifies {@code listener} when the transactions or the chosen range change. */
   public Subscription onVisibleTransactionsChange(Consumer<List<Transaction>> listener) {
     var ledgerSub = ledger.onChange(items -> listener.accept(getVisibleTransactions()));
     var rangeSub = dateRange.subscribe(range -> listener.accept(getVisibleTransactions()));

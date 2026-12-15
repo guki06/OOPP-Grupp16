@@ -17,8 +17,8 @@ import se.chalmers.oopp.group16.budget_app.utils.logger.LoggerFactory;
 import se.chalmers.oopp.group16.budget_app.view.layouts.MainLayout;
 
 /**
- * Starts the application: migrates the database, loads the stored data into the {@link Model},
- * wires the services and shows the main window.
+ * Starts the application: migrates the database, wires the services and shows the main window. Each
+ * page loads its own model through its service when it is opened.
  */
 public class Main extends Application {
 
@@ -36,13 +36,15 @@ public class Main extends Application {
   public void init() throws Exception {
     super.init();
     new MigrationRunner(dataSource, logger).migrate();
-    var transactions = new JdbcTransactionRepository(dataSource);
-    var limits = new JdbcBudgetLimitRepository(dataSource);
-    var goals = new JdbcSavingsGoalRepository(dataSource);
-    model = Model.defaultModel(transactions.findAll(), limits.findAll(), goals.findAll());
+    model = Model.defaultModel();
     services =
         new Services(
-            model, transactions, new JdbcCategoryRepository(dataSource), limits, goals, logger);
+            model,
+            new JdbcTransactionRepository(dataSource),
+            new JdbcCategoryRepository(dataSource),
+            new JdbcBudgetLimitRepository(dataSource),
+            new JdbcSavingsGoalRepository(dataSource),
+            logger);
   }
 
   @Override

@@ -13,7 +13,7 @@ import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableList;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 
 /**
- * Monthly spending limits per category, evaluated against the shared transaction ledger. Only
+ * Monthly spending limits per category, evaluated against a transaction ledger. Only
  * expenses in the given month count towards a limit.
  */
 public class Budget {

@@ -6,7 +6,6 @@ import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
-import se.chalmers.oopp.group16.budget_app.model.Model;
 import se.chalmers.oopp.group16.budget_app.model.savings.SavingsGoal;
 import se.chalmers.oopp.group16.budget_app.model.savings.SavingsPlan;
 import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
@@ -24,12 +23,13 @@ public class SavingsPage extends GridPane {
   @FXML private Label message;
   @FXML private ListView<SavingsGoal> goalsListView;
 
-  private final SavingsPlan plan;
+  private final ILogger logger;
   private final Services services;
+  private SavingsPlan plan;
   private Subscription savingsSubscription;
 
-  public SavingsPage(ILogger logger, Model model, Services services) {
-    this.plan = model.savings();
+  public SavingsPage(ILogger logger, Services services) {
+    this.logger = logger;
     this.services = services;
     ViewLoader.loadComponent(this, getClass().getResource("SavingsPage.fxml"));
   }
@@ -50,8 +50,11 @@ public class SavingsPage extends GridPane {
 
   @FXML
   private void handleAddGoal() {
+    if (plan == null) {
+      return;
+    }
     try {
-      services.savings().createGoal(goalNameField.getText(), targetAmountField.getText());
+      services.savings().createGoal(plan, goalNameField.getText(), targetAmountField.getText());
       goalNameField.clear();
       targetAmountField.clear();
       message.setText("");
@@ -70,7 +73,7 @@ public class SavingsPage extends GridPane {
       return;
     }
     try {
-      SavingsGoal updated = services.savings().deposit(goal, depositField.getText());
+      SavingsGoal updated = services.savings().deposit(plan, goal, depositField.getText());
       goalsListView.getSelectionModel().select(updated);
       depositField.clear();
       message.setText(updated.isReached() ? updated.name() + " is reached!" : "");
@@ -89,7 +92,7 @@ public class SavingsPage extends GridPane {
       return;
     }
     try {
-      services.savings().removeGoal(goal);
+      services.savings().removeGoal(plan, goal);
       message.setText("");
     } catch (PersistenceException ex) {
       message.setText("Could not remove the goal. Please try again.");
@@ -97,6 +100,13 @@ public class SavingsPage extends GridPane {
   }
 
   private void subscribeAndRefresh() {
+    try {
+      plan = services.savings().loadPlan();
+    } catch (PersistenceException ex) {
+      logger.error("Could not load savings goals: " + ex.getMessage());
+      message.setText("Could not load your savings goals. Please try again.");
+      return;
+    }
     savingsSubscription = plan.onChange(goals -> goalsListView.getItems().setAll(goals));
     goalsListView.getItems().setAll(plan.getGoals());
   }

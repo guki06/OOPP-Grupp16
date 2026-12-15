@@ -1,6 +1,5 @@
 package se.chalmers.oopp.group16.budget_app.view.pages;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import javafx.fxml.FXML;
@@ -11,11 +10,9 @@ import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.GridPane;
-import se.chalmers.oopp.group16.budget_app.model.Model;
-import se.chalmers.oopp.group16.budget_app.model.statistics.FinancialReport;
+import se.chalmers.oopp.group16.budget_app.model.home.HomePageModel;
 import se.chalmers.oopp.group16.budget_app.model.statistics.MonthlyReport;
 import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
-import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionLedger;
 import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.service.Services;
 import se.chalmers.oopp.group16.budget_app.utils.DateFormatter;
@@ -33,8 +30,8 @@ public class HomePage extends GridPane {
   private static final int RECENT_LIMIT = 20;
 
   private final ILogger logger;
-  private final TransactionLedger ledger;
   private final Services services;
+  private HomePageModel page;
   private final List<Subscription> subscriptions = new ArrayList<>();
 
   @FXML private Label totalIncomeValue;
@@ -50,9 +47,8 @@ public class HomePage extends GridPane {
   @FXML private ListView<Transaction> recentExpensesList;
   @FXML private ListView<Transaction> recentIncomesList;
 
-  public HomePage(ILogger logger, Model model, Services services) {
+  public HomePage(ILogger logger, Services services) {
     this.logger = logger;
-    this.ledger = model.ledger();
     this.services = services;
     ViewLoader.loadComponent(this, getClass().getResource("HomePage.fxml"));
   }
@@ -74,7 +70,14 @@ public class HomePage extends GridPane {
   }
 
   private void subscribeAndRefresh() {
-    subscriptions.add(ledger.onChange(transactions -> refresh()));
+    try {
+      page = services.transactions().loadHomePage();
+    } catch (PersistenceException ex) {
+      logger.error("Could not load transactions: " + ex.getMessage());
+      spentValue.setText("Could not load your transactions.");
+      return;
+    }
+    subscriptions.add(page.onChange(this::refresh));
     refresh();
   }
 
@@ -94,10 +97,14 @@ public class HomePage extends GridPane {
   }
 
   private void submit(TextField amountField, TextField categoryField, boolean expense) {
+    if (page == null) {
+      markError(amountField, "Your transactions could not be loaded.");
+      return;
+    }
     try {
       services
           .transactions()
-          .registerToday(categoryField.getText(), amountField.getText(), expense);
+          .registerToday(page.ledger(), categoryField.getText(), amountField.getText(), expense);
       amountField.getStyleClass().remove(ERROR_CLASS);
       amountField.setTooltip(null);
       amountField.clear();
@@ -118,11 +125,10 @@ public class HomePage extends GridPane {
   }
 
   private void refresh() {
-    recentExpensesList.getItems().setAll(ledger.getRecentExpenses(RECENT_LIMIT));
-    recentIncomesList.getItems().setAll(ledger.getRecentIncomes(RECENT_LIMIT));
+    recentExpensesList.getItems().setAll(page.recentExpenses(RECENT_LIMIT));
+    recentIncomesList.getItems().setAll(page.recentIncomes(RECENT_LIMIT));
 
-    MonthlyReport month =
-        new FinancialReport(ledger.getTransactions(), LocalDate.now()).currentMonth();
+    MonthlyReport month = page.currentMonth();
     String income = MoneyFormatter.format(month.totalIncome());
     String expenses = MoneyFormatter.format(month.totalExpenses());
     double percentage = month.spendingPercentage();

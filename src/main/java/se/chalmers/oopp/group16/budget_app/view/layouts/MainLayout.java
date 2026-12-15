@@ -95,11 +95,11 @@ public class MainLayout extends BorderPane {
 
   private Parent getPage(Page p) {
     return switch (p) {
-      case Page.HomePage -> new HomePage(logger, model, services);
-      case Page.BudgetPage -> new BudgetPage(logger, model, services);
-      case Page.SavingsPage -> new SavingsPage(logger, model, services);
-      case Page.StatisticsPage -> new StatisticsPage(logger, model, services);
-      case Page.TransactionsPage -> new TransactionsPage(logger, model, services);
+      case Page.HomePage -> new HomePage(logger, services);
+      case Page.BudgetPage -> new BudgetPage(logger, services);
+      case Page.SavingsPage -> new SavingsPage(logger, services);
+      case Page.StatisticsPage -> new StatisticsPage(logger, services);
+      case Page.TransactionsPage -> new TransactionsPage(logger, services);
     };
   }
 }

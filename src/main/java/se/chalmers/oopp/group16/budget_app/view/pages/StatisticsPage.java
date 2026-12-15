@@ -14,18 +14,15 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
-import se.chalmers.oopp.group16.budget_app.model.Model;
 import se.chalmers.oopp.group16.budget_app.model.statistics.CategoryBreakdown;
 import se.chalmers.oopp.group16.budget_app.model.statistics.CategoryBreakdown.CategoryTotal;
 import se.chalmers.oopp.group16.budget_app.model.statistics.FinancialReport;
 import se.chalmers.oopp.group16.budget_app.model.statistics.MonthlyReport;
-import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
-import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionLedger;
+import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.service.Services;
 import se.chalmers.oopp.group16.budget_app.utils.MoneyFormatter;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
-import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 
 /**
  * Controller for the statistics page. All calculations happen in {@link FinancialReport} and the
@@ -34,8 +31,8 @@ import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 public class StatisticsPage extends AnchorPane {
   private static final String UNCATEGORIZED = "Uncategorized";
 
-  private final TransactionLedger ledger;
-  private Subscription transactionsSub;
+  private final ILogger logger;
+  private final Services services;
 
   @FXML private Label totalExpensesLabel;
   @FXML private Label totalIncomeLabel;
@@ -45,8 +42,9 @@ public class StatisticsPage extends AnchorPane {
   @FXML private LineChart<Number, Number> dailyExpensesChart;
   @FXML private BarChart<String, Number> monthlyResultChart;
 
-  public StatisticsPage(ILogger logger, Model model, Services services) {
-    this.ledger = model.ledger();
+  public StatisticsPage(ILogger logger, Services services) {
+    this.logger = logger;
+    this.services = services;
     ViewLoader.loadComponent(this, getClass().getResource("StatisticsPage.fxml"));
   }
 
@@ -55,29 +53,26 @@ public class StatisticsPage extends AnchorPane {
     sceneProperty()
         .addListener(
             (property, oldScene, newScene) -> {
-              if (newScene == null) {
-                dispose();
-              } else if (oldScene == null) {
-                subscribeAndRefresh();
+              if (oldScene == null && newScene != null) {
+                load();
               }
             });
   }
 
-  private void subscribeAndRefresh() {
-    // The full ledger, not the filtered view, so the Transactions page filter has no effect here.
-    transactionsSub = ledger.onChange(this::refresh);
-    refresh(ledger.getTransactions());
-  }
-
-  private void dispose() {
-    if (transactionsSub != null) {
-      transactionsSub.unsubscribe();
-      transactionsSub = null;
+  /** Loads the report once; nothing can change the transactions while this page is shown. */
+  private void load() {
+    FinancialReport report;
+    try {
+      report = services.statistics().loadReport();
+    } catch (PersistenceException ex) {
+      logger.error("Could not load statistics: " + ex.getMessage());
+      largestCategoryLabel.setText("Could not load your transactions.");
+      return;
     }
+    show(report);
   }
 
-  private void refresh(List<Transaction> history) {
-    var report = new FinancialReport(history, LocalDate.now());
+  private void show(FinancialReport report) {
     MonthlyReport currentMonth = report.currentMonth();
 
     totalExpensesLabel.setText(formatKronor(currentMonth.totalExpenses()));

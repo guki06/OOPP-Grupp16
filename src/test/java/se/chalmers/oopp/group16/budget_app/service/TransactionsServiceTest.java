@@ -18,10 +18,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
+import se.chalmers.oopp.group16.budget_app.model.home.HomePageModel;
 import se.chalmers.oopp.group16.budget_app.model.transactions.DateRange;
 import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
-import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionFilter;
 import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionLedger;
+import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionsPageModel;
 import se.chalmers.oopp.group16.budget_app.repository.CategoryRepository;
 import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository;
@@ -37,7 +38,7 @@ class TransactionsServiceTest {
   private FakeTransactionRepository repository;
   private FakeCategoryRepository categories;
   private TransactionLedger ledger;
-  private TransactionFilter filter;
+  private TransactionsPageModel page;
   private TransactionsService service;
 
   @BeforeEach
@@ -45,10 +46,9 @@ class TransactionsServiceTest {
     repository = new FakeTransactionRepository();
     categories = new FakeCategoryRepository();
     ledger = TransactionLedger.empty();
-    filter = new TransactionFilter(ledger, CLOCK);
+    page = new TransactionsPageModel(ledger, CLOCK);
     service =
-        new TransactionsService(
-            ledger, filter, repository, categories, CLOCK, LoggerFactory.createVoidLogger());
+        new TransactionsService(repository, categories, CLOCK, LoggerFactory.createVoidLogger());
   }
 
   private static TransactionInput input(String amount, boolean expense) {
@@ -60,7 +60,7 @@ class TransactionsServiceTest {
     var received = new ArrayList<List<Transaction>>();
     ledger.onChange(received::add);
 
-    Transaction saved = service.createTransaction(input("89,50", true));
+    Transaction saved = service.createTransaction(ledger, input("89,50", true));
 
     assertEquals(List.of(saved), ledger.getTransactions());
     assertEquals(Amount.fromMilliunits(-89_500), saved.amount());
@@ -71,10 +71,13 @@ class TransactionsServiceTest {
 
   @Test
   void invalidInputIsRejectedBeforeSaving() {
-    assertThrows(IllegalArgumentException.class, () -> service.createTransaction(input("0", true)));
+    assertThrows(
+        IllegalArgumentException.class, () -> service.createTransaction(ledger, input("0", true)));
     assertThrows(
         IllegalArgumentException.class,
-        () -> service.createTransaction(new TransactionInput(null, "", "", null, "10", true)));
+        () ->
+            service.createTransaction(
+                ledger, new TransactionInput(null, "", "", null, "10", true)));
 
     assertTrue(ledger.isEmpty());
     assertTrue(repository.rows.isEmpty());
@@ -84,15 +87,16 @@ class TransactionsServiceTest {
   void failedSaveLeavesTheLedgerUnchanged() {
     repository.failNext = true;
 
-    assertThrows(PersistenceException.class, () -> service.createTransaction(input("10", true)));
+    assertThrows(
+        PersistenceException.class, () -> service.createTransaction(ledger, input("10", true)));
     assertTrue(ledger.isEmpty());
   }
 
   @Test
   void editsATransaction() throws PersistenceException {
-    Transaction original = service.createTransaction(input("10", true));
+    Transaction original = service.createTransaction(ledger, input("10", true));
 
-    Transaction edited = service.editTransaction(original, input("25", false));
+    Transaction edited = service.editTransaction(ledger, original, input("25", false));
 
     assertEquals(original.id(), edited.id());
     assertEquals(Amount.ofKronor(25), edited.amount());
@@ -107,26 +111,27 @@ class TransactionsServiceTest {
                 LocalDate.of(2026, 12, 1), null, "", null, Amount.fromMilliunits(-12_345)));
     ledger.addTransaction(original);
 
-    Transaction edited = service.editTransaction(original, input("12,3450", true));
+    Transaction edited = service.editTransaction(ledger, original, input("12,3450", true));
 
     assertEquals(original.amount(), edited.amount());
   }
 
   @Test
   void failedEditKeepsTheOriginal() throws PersistenceException {
-    Transaction original = service.createTransaction(input("10", true));
+    Transaction original = service.createTransaction(ledger, input("10", true));
     repository.failNext = true;
 
     assertThrows(
-        PersistenceException.class, () -> service.editTransaction(original, input("25", true)));
+        PersistenceException.class,
+        () -> service.editTransaction(ledger, original, input("25", true)));
     assertEquals(List.of(original), ledger.getTransactions());
   }
 
   @Test
   void deletesATransaction() throws PersistenceException {
-    Transaction saved = service.createTransaction(input("10", true));
+    Transaction saved = service.createTransaction(ledger, input("10", true));
 
-    assertTrue(service.deleteTransaction(saved));
+    assertTrue(service.deleteTransaction(ledger, saved));
 
     assertTrue(ledger.isEmpty());
     assertTrue(repository.rows.isEmpty());
@@ -134,16 +139,16 @@ class TransactionsServiceTest {
 
   @Test
   void failedDeleteKeepsTheTransaction() throws PersistenceException {
-    Transaction saved = service.createTransaction(input("10", true));
+    Transaction saved = service.createTransaction(ledger, input("10", true));
     repository.failNext = true;
 
-    assertFalse(service.deleteTransaction(saved));
+    assertFalse(service.deleteTransaction(ledger, saved));
     assertEquals(List.of(saved), ledger.getTransactions());
   }
 
   @Test
   void registersTodayWithANewCategory() throws PersistenceException {
-    Transaction saved = service.registerToday(" food ", "150", true);
+    Transaction saved = service.registerToday(ledger, " food ", "150", true);
 
     assertEquals(TODAY, saved.date());
     assertEquals("", saved.notes(), "the database column is NOT NULL");
@@ -151,13 +156,13 @@ class TransactionsServiceTest {
     assertEquals(Amount.ofKronor(-150), saved.amount());
     assertEquals(List.of(saved), ledger.getTransactions());
 
-    service.registerToday("FOOD", "10", true);
+    service.registerToday(ledger, "FOOD", "10", true);
     assertEquals(1, categories.byKey.size());
   }
 
   @Test
   void registersTodayWithoutACategory() throws PersistenceException {
-    Transaction saved = service.registerToday("  ", "1000", false);
+    Transaction saved = service.registerToday(ledger, "  ", "1000", false);
 
     assertNull(saved.category());
     assertTrue(saved.isIncome());
@@ -165,17 +170,40 @@ class TransactionsServiceTest {
 
   @Test
   void selectingADateRangeOnlyChangesTheFilter() throws PersistenceException {
-    service.createTransaction(new TransactionInput(TODAY.minusMonths(2), "", "", null, "10", true));
+    service.createTransaction(
+        ledger, new TransactionInput(TODAY.minusMonths(2), "", "", null, "10", true));
 
-    service.selectDateRange(DateRange.THIS_MONTH);
+    service.selectDateRange(page, DateRange.THIS_MONTH);
 
-    assertTrue(filter.getVisibleTransactions().isEmpty());
+    assertTrue(page.getVisibleTransactions().isEmpty());
     assertEquals(1, ledger.getTransactions().size());
+  }
+
+  @Test
+  void eachPageLoadsItsOwnCopyOfTheStoredTransactions() throws PersistenceException {
+    Transaction saved = service.createTransaction(ledger, input("10", true));
+
+    TransactionsPageModel transactionsPage = service.loadTransactionsPage();
+    HomePageModel homePage = service.loadHomePage();
+    service.deleteTransaction(transactionsPage.ledger(), saved);
+
+    assertTrue(transactionsPage.getVisibleTransactions().isEmpty());
+    assertEquals(List.of(saved), homePage.recentExpenses(5));
+    assertTrue(service.loadHomePage().recentExpenses(5).isEmpty());
+  }
+
+  @Test
+  void failedLoadIsReported() {
+    repository.failFindAll = true;
+
+    assertThrows(PersistenceException.class, service::loadTransactionsPage);
+    assertThrows(PersistenceException.class, service::loadHomePage);
   }
 
   private final class FakeTransactionRepository implements TransactionRepository {
     final Map<Long, Transaction> rows = new LinkedHashMap<>();
     boolean failNext;
+    boolean failFindAll;
     private long nextId = 1;
 
     private void maybeFail() throws PersistenceException {
@@ -186,7 +214,10 @@ class TransactionsServiceTest {
     }
 
     @Override
-    public List<Transaction> findAll() {
+    public List<Transaction> findAll() throws PersistenceException {
+      if (failFindAll) {
+        throw new PersistenceException("Simulated failure");
+      }
       return List.copyOf(rows.values());
     }
 

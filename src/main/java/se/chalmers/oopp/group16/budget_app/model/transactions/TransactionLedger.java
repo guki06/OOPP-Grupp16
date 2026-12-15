@@ -13,8 +13,8 @@ import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableList;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 
 /**
- * The application's single transaction history. Every page reads from the same ledger, so a
- * transaction registered anywhere is reflected everywhere.
+ * A transaction history that observers can follow. Each page model holds a ledger loaded from the
+ * database, and its service keeps the ledger in step with what it saves.
  */
 public class TransactionLedger {
   /** Orders by date, newest first; transactions on the same date by id, highest first. */

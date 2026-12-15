@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -13,10 +14,14 @@ import se.chalmers.oopp.group16.budget_app.model.budget.Budget;
 import se.chalmers.oopp.group16.budget_app.model.budget.BudgetLimit;
 import se.chalmers.oopp.group16.budget_app.model.savings.SavingsGoal;
 import se.chalmers.oopp.group16.budget_app.model.savings.SavingsPlan;
+import se.chalmers.oopp.group16.budget_app.model.transactions.TestTransactions;
+import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionLedger;
 import se.chalmers.oopp.group16.budget_app.repository.BudgetLimitRepository;
 import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.repository.SavingsGoalRepository;
+import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository;
+import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository.TransactionDraft;
 
 class BudgetAndSavingsServiceTest {
   /** Keeps limits in memory and can be told to fail, to test that the model stays unchanged. */
@@ -82,15 +87,59 @@ class BudgetAndSavingsServiceTest {
 
   private final Budget budget = new Budget(TransactionLedger.empty());
   private final FakeLimitRepository limitRepository = new FakeLimitRepository();
-  private final BudgetService budgetService = new BudgetService(budget, limitRepository);
+  private final List<Transaction> storedTransactions = new ArrayList<>();
+  private final BudgetService budgetService =
+      new BudgetService(limitRepository, new StoredTransactions());
 
   private final SavingsPlan plan = SavingsPlan.empty();
   private final FakeGoalRepository goalRepository = new FakeGoalRepository();
-  private final SavingsService savingsService = new SavingsService(plan, goalRepository);
+  private final SavingsService savingsService = new SavingsService(goalRepository);
+
+  /** Only reads; the budget and savings services never write transactions. */
+  private final class StoredTransactions implements TransactionRepository {
+    @Override
+    public List<Transaction> findAll() {
+      return List.copyOf(storedTransactions);
+    }
+
+    @Override
+    public Transaction create(TransactionDraft draft) {
+      throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public Transaction edit(long id, TransactionDraft draft) {
+      throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void delete(long id) {
+      throw new UnsupportedOperationException();
+    }
+  }
+
+  @Test
+  void budgetServiceLoadsStoredLimitsAndTheSpendingAgainstThem() throws PersistenceException {
+    limitRepository.saved.add(BudgetLimit.of(Category.of("Food"), Amount.ofKronor(1000)));
+    storedTransactions.add(TestTransactions.withId(1, "2026-12-03", "Food", -250));
+
+    Budget loaded = budgetService.loadBudget();
+
+    assertEquals(limitRepository.saved, loaded.getLimits());
+    assertEquals(
+        Amount.ofKronor(250), loaded.getSpent(Category.of("food"), YearMonth.of(2026, 12)));
+  }
+
+  @Test
+  void savingsServiceLoadsStoredGoals() throws PersistenceException {
+    goalRepository.saved.add(SavingsGoal.of("Trip", Amount.ofKronor(5000)));
+
+    assertEquals(goalRepository.saved, savingsService.loadPlan().getGoals());
+  }
 
   @Test
   void budgetServiceParsesInputAndSavesTheLimit() throws PersistenceException {
-    budgetService.setLimit(" Food ", "1000,50");
+    budgetService.setLimit(budget, " Food ", "1000,50");
 
     var expected = BudgetLimit.of(Category.of("food"), Amount.fromMilliunits(1_000_500));
     assertEquals(List.of(expected), budget.getLimits());
@@ -99,9 +148,10 @@ class BudgetAndSavingsServiceTest {
 
   @Test
   void budgetServiceRejectsInvalidInputWithoutChangingTheBudget() {
-    assertThrows(IllegalArgumentException.class, () -> budgetService.setLimit("", "100"));
-    assertThrows(IllegalArgumentException.class, () -> budgetService.setLimit("Food", "0"));
-    assertThrows(IllegalArgumentException.class, () -> budgetService.setLimit("Food", "abc"));
+    assertThrows(IllegalArgumentException.class, () -> budgetService.setLimit(budget, "", "100"));
+    assertThrows(IllegalArgumentException.class, () -> budgetService.setLimit(budget, "Food", "0"));
+    assertThrows(
+        IllegalArgumentException.class, () -> budgetService.setLimit(budget, "Food", "abc"));
     assertTrue(budget.getLimits().isEmpty());
     assertTrue(limitRepository.saved.isEmpty());
   }
@@ -110,15 +160,15 @@ class BudgetAndSavingsServiceTest {
   void budgetIsUnchangedWhenSavingTheLimitFails() {
     limitRepository.failing = true;
 
-    assertThrows(PersistenceException.class, () -> budgetService.setLimit("Food", "100"));
+    assertThrows(PersistenceException.class, () -> budgetService.setLimit(budget, "Food", "100"));
     assertTrue(budget.getLimits().isEmpty());
   }
 
   @Test
   void removingALimitRemovesItFromModelAndRepository() throws PersistenceException {
-    budgetService.setLimit("Food", "100");
+    budgetService.setLimit(budget, "Food", "100");
 
-    budgetService.removeLimit(Category.of("food"));
+    budgetService.removeLimit(budget, Category.of("food"));
 
     assertTrue(budget.getLimits().isEmpty());
     assertTrue(limitRepository.saved.isEmpty());
@@ -126,8 +176,8 @@ class BudgetAndSavingsServiceTest {
 
   @Test
   void savingsServiceCreatesGoalsAndDeposits() throws PersistenceException {
-    var goal = savingsService.createGoal("Trip", "10000");
-    var updated = savingsService.deposit(goal, "2500");
+    var goal = savingsService.createGoal(plan, "Trip", "10000");
+    var updated = savingsService.deposit(plan, goal, "2500");
 
     assertEquals(Amount.ofKronor(2500), updated.savedAmount());
     assertEquals(Amount.ofKronor(2500), plan.getTotalSaved());
@@ -136,35 +186,37 @@ class BudgetAndSavingsServiceTest {
 
   @Test
   void savingsServiceRejectsInvalidInput() {
-    assertThrows(IllegalArgumentException.class, () -> savingsService.createGoal("Trip", "-1"));
-    assertThrows(IllegalArgumentException.class, () -> savingsService.createGoal(" ", "100"));
+    assertThrows(
+        IllegalArgumentException.class, () -> savingsService.createGoal(plan, "Trip", "-1"));
+    assertThrows(IllegalArgumentException.class, () -> savingsService.createGoal(plan, " ", "100"));
     assertTrue(plan.getGoals().isEmpty());
     assertTrue(goalRepository.saved.isEmpty());
   }
 
   @Test
   void duplicateGoalIsRejectedBeforeAnythingIsSaved() throws PersistenceException {
-    var trip = savingsService.createGoal("Trip", "10000");
-    savingsService.deposit(trip, "100");
+    var trip = savingsService.createGoal(plan, "Trip", "10000");
+    savingsService.deposit(plan, trip, "100");
 
-    assertThrows(IllegalArgumentException.class, () -> savingsService.createGoal("trip", "50"));
+    assertThrows(
+        IllegalArgumentException.class, () -> savingsService.createGoal(plan, "trip", "50"));
     assertEquals(Amount.ofKronor(100), goalRepository.saved.get(0).savedAmount());
   }
 
   @Test
   void planIsUnchangedWhenSavingADepositFails() throws PersistenceException {
-    var goal = savingsService.createGoal("Trip", "10000");
+    var goal = savingsService.createGoal(plan, "Trip", "10000");
     goalRepository.failing = true;
 
-    assertThrows(PersistenceException.class, () -> savingsService.deposit(goal, "500"));
+    assertThrows(PersistenceException.class, () -> savingsService.deposit(plan, goal, "500"));
     assertEquals(List.of(goal), plan.getGoals());
   }
 
   @Test
   void removingAGoalRemovesItFromModelAndRepository() throws PersistenceException {
-    var goal = savingsService.createGoal("Trip", "10000");
+    var goal = savingsService.createGoal(plan, "Trip", "10000");
 
-    savingsService.removeGoal(goal);
+    savingsService.removeGoal(plan, goal);
 
     assertTrue(plan.getGoals().isEmpty());
     assertTrue(goalRepository.saved.isEmpty());
