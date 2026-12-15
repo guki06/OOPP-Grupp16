@@ -4,8 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
-import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
@@ -13,15 +11,15 @@ import javafx.scene.layout.GridPane;
 import se.chalmers.oopp.group16.budget_app.model.CategoryCatalog;
 import se.chalmers.oopp.group16.budget_app.model.home.HomePageModel;
 import se.chalmers.oopp.group16.budget_app.model.statistics.MonthlyReport;
-import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.service.Services;
-import se.chalmers.oopp.group16.budget_app.utils.DateFormatter;
 import se.chalmers.oopp.group16.budget_app.utils.MoneyFormatter;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 import se.chalmers.oopp.group16.budget_app.view.components.CategoryPicker;
+import se.chalmers.oopp.group16.budget_app.view.pages.home.ListCard;
+import se.chalmers.oopp.group16.budget_app.view.pages.home.TransactionRow;
 
 /**
  * Controller for the home page: a summary of this month and quick entry of incomes and expenses.
@@ -29,7 +27,7 @@ import se.chalmers.oopp.group16.budget_app.view.components.CategoryPicker;
  */
 public class HomePage extends GridPane {
   private static final String ERROR_CLASS = "input-error";
-  private static final int RECENT_LIMIT = 20;
+  private static final int RECENT_LIMIT = 6;
 
   private final ILogger logger;
   private final Services services;
@@ -46,8 +44,8 @@ public class HomePage extends GridPane {
   @FXML private CategoryPicker incomeCategoryPicker;
   @FXML private TextField expenseTextField;
   @FXML private CategoryPicker expenseCategoryPicker;
-  @FXML private ListView<Transaction> recentExpensesList;
-  @FXML private ListView<Transaction> recentIncomesList;
+  @FXML private ListCard recentExpensesCard;
+  @FXML private ListCard recentIncomesCard;
 
   public HomePage(ILogger logger, Services services) {
     this.logger = logger;
@@ -57,9 +55,6 @@ public class HomePage extends GridPane {
 
   @FXML
   private void initialize() {
-    recentExpensesList.setCellFactory(list -> new TransactionCell());
-    recentIncomesList.setCellFactory(list -> new TransactionCell());
-
     sceneProperty()
         .addListener(
             (property, oldScene, newScene) -> {
@@ -134,8 +129,10 @@ public class HomePage extends GridPane {
   }
 
   private void refresh() {
-    recentExpensesList.getItems().setAll(page.recentExpenses(RECENT_LIMIT));
-    recentIncomesList.getItems().setAll(page.recentIncomes(RECENT_LIMIT));
+    recentExpensesCard.setRows(
+        page.recentExpenses(RECENT_LIMIT).stream().map(TransactionRow::new).toList());
+    recentIncomesCard.setRows(
+        page.recentIncomes(RECENT_LIMIT).stream().map(TransactionRow::new).toList());
 
     MonthlyReport month = page.currentMonth();
     String income = MoneyFormatter.format(month.totalIncome());
@@ -148,22 +145,5 @@ public class HomePage extends GridPane {
     spentValue.setText(expenses + " kr used of " + income + " kr");
     spendingProgress.setProgress(Math.min(percentage, 100) / 100);
     spendingPercentage.setText(month.totalIncome().isZero() ? "–" : Math.round(percentage) + "%");
-  }
-
-  private static final class TransactionCell extends ListCell<Transaction> {
-    @Override
-    protected void updateItem(Transaction transaction, boolean empty) {
-      super.updateItem(transaction, empty);
-      if (empty || transaction == null) {
-        setText(null);
-        return;
-      }
-      String prefix = transaction.category() == null ? "" : transaction.category().name() + " - ";
-      setText(
-          prefix
-              + MoneyFormatter.format(transaction.amount().abs())
-              + " kr - "
-              + DateFormatter.format(transaction.date()));
-    }
   }
 }

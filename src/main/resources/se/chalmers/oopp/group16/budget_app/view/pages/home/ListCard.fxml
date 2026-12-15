@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<fx:root type="VBox"
+         xmlns="http://javafx.com/javafx"
+         xmlns:fx="http://javafx.com/fxml"
+         spacing="12"
+         styleClass="info-card">
+    <Label fx:id="titleLabel" styleClass="section-title"/>
+    <VBox fx:id="rows"/>
+</fx:root>

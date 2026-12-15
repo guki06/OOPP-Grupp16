@@ -6,6 +6,8 @@
     -app-error: #b00020;
     -app-surface: #ffffff;
     -app-background: #f4f6f5;
+    -app-muted: #6b7570;
+    -app-divider: #e6eae8;
     -fx-background-color: -app-background;
     -fx-font-size: 13px;
 }
@@ -98,6 +100,24 @@
 .card-value {
     -fx-font-size: 24px;
     -fx-font-weight: bold;
+}
+
+/* Rows in the home page's list cards */
+.list-row {
+    -fx-padding: 10 0 10 0;
+}
+
+.row-amount {
+    -fx-font-weight: bold;
+}
+
+.info-card .separator .line {
+    -fx-border-color: -app-divider;
+    -fx-border-width: 1 0 0 0;
+}
+
+.muted {
+    -fx-text-fill: -app-muted;
 }
 
 /* Feedback */

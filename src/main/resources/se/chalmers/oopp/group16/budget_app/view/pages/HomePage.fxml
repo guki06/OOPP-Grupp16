@@ -3,6 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import se.chalmers.oopp.group16.budget_app.view.components.CategoryPicker?>
+<?import se.chalmers.oopp.group16.budget_app.view.pages.home.ListCard?>
 
 <fx:root type="GridPane"
          xmlns="http://javafx.com/javafx"
@@ -76,15 +77,11 @@
     </VBox>
 
 
-    <VBox GridPane.rowIndex="1" GridPane.columnIndex="1" spacing="6">
-        <Label text="Latest expenses" styleClass="section-title"/>
-        <ListView fx:id="recentExpensesList"/>
-    </VBox>
+    <ListCard fx:id="recentExpensesCard" GridPane.rowIndex="1" GridPane.columnIndex="1"
+              GridPane.valignment="TOP" title="Latest expenses"/>
 
 
-    <VBox GridPane.rowIndex="1" GridPane.columnIndex="2" spacing="6">
-        <Label text="Latest incomes" styleClass="section-title"/>
-        <ListView fx:id="recentIncomesList"/>
-    </VBox>
+    <ListCard fx:id="recentIncomesCard" GridPane.rowIndex="1" GridPane.columnIndex="2"
+              GridPane.valignment="TOP" title="Latest incomes"/>
 
 </fx:root>
