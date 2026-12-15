@@ -5,18 +5,17 @@ import static se.chalmers.oopp.group16.budget_app.database.TestDatabase.createTe
 import static se.chalmers.oopp.group16.budget_app.database.TestDatabase.executeSql;
 
 import java.nio.file.Path;
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import se.chalmers.oopp.group16.budget_app.category.Category;
 import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcCategoryRepository;
 import se.chalmers.oopp.group16.budget_app.database.jdbc.JdbcTransactionRepository;
-import se.chalmers.oopp.group16.budget_app.money.Amount;
+import se.chalmers.oopp.group16.budget_app.model.Amount;
+import se.chalmers.oopp.group16.budget_app.model.Category;
+import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository.TransactionDraft;
-import se.chalmers.oopp.group16.budget_app.transactions.TransactionsModel.Transaction;
 import se.chalmers.oopp.group16.budget_app.utils.logger.LoggerFactory;
 
 class JdbcTransactionRepositoryTest {
@@ -26,7 +25,7 @@ class JdbcTransactionRepositoryTest {
           LocalDate.of(2026, 1, 3),
           "Maestro",
           "Salary",
-          new Category("Income"),
+          Category.of("Income"),
           Amount.fromMilliunits(25_000_000));
   private static final Transaction GROCERIES =
       new Transaction(
@@ -34,7 +33,7 @@ class JdbcTransactionRepositoryTest {
           LocalDate.of(2026, 1, 3),
           "Visa",
           "Groceries",
-          new Category("Food"),
+          Category.of("Food"),
           Amount.fromMilliunits(-523_500));
   private static final Transaction COFFEE =
       new Transaction(
@@ -42,7 +41,7 @@ class JdbcTransactionRepositoryTest {
           LocalDate.of(2026, 1, 2),
           null,
           "Coffee",
-          new Category("Food"),
+          Category.of("Food"),
           Amount.fromMilliunits(-42_500));
 
   @TempDir Path tempDir;
@@ -70,7 +69,7 @@ class JdbcTransactionRepositoryTest {
   }
 
   @Test
-  void findAllReturnsTransactionsByMostRecentDateThenHighestId() throws SQLException {
+  void findAllReturnsTransactionsByMostRecentDateThenHighestId() throws Exception {
     var transactions = repository.findAll();
 
     assertEquals(List.of(GROCERIES, SALARY, COFFEE), transactions);
@@ -87,7 +86,7 @@ class JdbcTransactionRepositoryTest {
   }
 
   @Test
-  void createPersistsTransactionForAReopenedRepository() throws SQLException {
+  void createPersistsTransactionForAReopenedRepository() throws Exception {
     var date = LocalDate.of(2026, 1, 4);
     var food =
         new JdbcCategoryRepository(createTestDb(tempDir))
@@ -103,7 +102,7 @@ class JdbcTransactionRepositoryTest {
     var reopened = new JdbcTransactionRepository(createTestDb(tempDir));
     assertEquals(
         List.of(
-            new Transaction(created.id(), date, "Debit", "Lunch", new Category("Food"), amount),
+            new Transaction(created.id(), date, "Debit", "Lunch", Category.of("Food"), amount),
             GROCERIES,
             SALARY,
             COFFEE),
@@ -111,7 +110,7 @@ class JdbcTransactionRepositoryTest {
   }
 
   @Test
-  void editUpdatesTheSameRowAndPreservesTheExactAmount() throws SQLException {
+  void editUpdatesTheSameRowAndPreservesTheExactAmount() throws Exception {
     var amount = Amount.fromMilliunits(-124_565);
     var original =
         repository.create(new TransactionDraft(LocalDate.of(2026, 1, 4), null, "", null, amount));
@@ -125,13 +124,13 @@ class JdbcTransactionRepositoryTest {
             GROCERIES,
             SALARY,
             COFFEE,
-            new Transaction(original.id(), date, "Visa", "Lunch", new Category("Food"), amount)),
+            new Transaction(original.id(), date, "Visa", "Lunch", Category.of("Food"), amount)),
         reopened.findAll());
     assertEquals("Food", edited.category().name());
   }
 
   @Test
-  void deleteRemovesOnlyTheRequestedTransaction() throws SQLException {
+  void deleteRemovesOnlyTheRequestedTransaction() throws Exception {
     repository.delete(GROCERIES.id());
 
     assertEquals(List.of(SALARY, COFFEE), repository.findAll());

@@ -3,9 +3,9 @@ package se.chalmers.oopp.group16.budget_app.view.layouts;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.layout.BorderPane;
-import se.chalmers.oopp.group16.budget_app.Model;
-import se.chalmers.oopp.group16.budget_app.Services;
-import se.chalmers.oopp.group16.budget_app.navigation.NavigationModel.Page;
+import se.chalmers.oopp.group16.budget_app.model.Model;
+import se.chalmers.oopp.group16.budget_app.model.navigation.NavigationModel.Page;
+import se.chalmers.oopp.group16.budget_app.service.Services;
 import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.view.pages.BudgetPage;
@@ -67,11 +67,11 @@ public class MainLayout extends BorderPane {
 
   private Parent getPage(Page p) {
     return switch (p) {
-      case Page.HomePage -> new HomePage(logger, model, services);
-      case Page.BudgetPage -> new BudgetPage(logger, model, services);
-      case Page.SavingsPage -> new SavingsPage(logger, model, services);
-      case Page.StatisticsPage -> new StatisticsPage(logger, model, services);
-      case Page.TransactionsPage -> new TransactionsPage(logger, model, services);
+      case Page.HomePage -> new HomePage(logger, services);
+      case Page.BudgetPage -> new BudgetPage(logger, services);
+      case Page.SavingsPage -> new SavingsPage(logger, services);
+      case Page.StatisticsPage -> new StatisticsPage(logger, services);
+      case Page.TransactionsPage -> new TransactionsPage(logger, services);
     };
   }
 }
