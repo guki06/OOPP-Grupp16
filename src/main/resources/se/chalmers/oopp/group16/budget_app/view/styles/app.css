@@ -62,7 +62,7 @@
 
 /* Cards on the home page */
 .summary-card {
-    -fx-background-color: -app-green;
+    -fx-background-color: linear-gradient(to bottom right, derive(-app-green, 12%), -app-green-dark);
     -fx-background-radius: 20;
     -fx-padding: 24;
 }
