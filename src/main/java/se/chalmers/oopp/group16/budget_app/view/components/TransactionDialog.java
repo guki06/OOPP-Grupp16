@@ -1,7 +1,6 @@
 package se.chalmers.oopp.group16.budget_app.view.components;
 
 import java.time.LocalDate;
-import java.util.List;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.scene.control.ButtonBar.ButtonData;
@@ -13,8 +12,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Window;
+import se.chalmers.oopp.group16.budget_app.model.CategoryCatalog;
 import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
-import se.chalmers.oopp.group16.budget_app.repository.CategoryRepository.CategoryEntry;
 import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.service.TransactionsService.TransactionInput;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
@@ -27,17 +26,11 @@ public class TransactionDialog extends Dialog<Transaction> {
     Transaction save(TransactionInput input) throws PersistenceException;
   }
 
-  private record CategoryOption(Long id, String label) {
-    @Override
-    public String toString() {
-      return label;
-    }
-  }
-
   public TransactionDialog(
       Window owner,
       Transaction original,
-      List<CategoryEntry> categories,
+      CategoryCatalog categories,
+      CategoryPicker.CreateAction createCategory,
       SaveAction save,
       ILogger logger) {
     initOwner(owner);
@@ -52,15 +45,11 @@ public class TransactionDialog extends Dialog<Transaction> {
     var amount = new TextField();
     var date = new DatePicker(LocalDate.now());
     date.setEditable(false);
-    var category = new ChoiceBox<CategoryOption>();
-    category.getItems().add(new CategoryOption(null, "Uncategorized"));
-    category.getSelectionModel().selectFirst();
-    for (CategoryEntry entry : categories) {
-      var option = new CategoryOption(entry.id(), entry.category().name());
-      category.getItems().add(option);
-      if (original != null && entry.category().equals(original.category())) {
-        category.setValue(option);
-      }
+    var category = new CategoryPicker();
+    category.setAllowNone(true);
+    category.connect(categories, createCategory);
+    if (original != null) {
+      category.select(original.category());
     }
     var notes = new TextField();
     var account = new TextField();
@@ -104,7 +93,7 @@ public class TransactionDialog extends Dialog<Transaction> {
                             date.getValue(),
                             account.getText(),
                             notes.getText(),
-                            category.getValue().id(),
+                            category.getCategoryName(),
                             amount.getText(),
                             "Expense".equals(type.getValue())));
               } catch (IllegalArgumentException ex) {
