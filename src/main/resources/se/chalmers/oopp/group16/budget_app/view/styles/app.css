@@ -12,14 +12,15 @@
 
 /* Navigation (#45) */
 .sidebar {
-    -fx-background-color: -app-green;
-    -fx-padding: 20 12 20 12;
-    -fx-spacing: 6;
-    -fx-pref-width: 190;
+    -fx-background-color: -app-surface;
+    -fx-border-color: transparent #e4e9e7 transparent transparent;
+    -fx-padding: 20 10 20 10;
+    -fx-spacing: 8;
+    -fx-pref-width: 200;
 }
 
 .sidebar .app-title {
-    -fx-text-fill: white;
+    -fx-text-fill: -app-green;
     -fx-font-size: 18px;
     -fx-font-weight: bold;
     -fx-padding: 0 8 16 8;
@@ -27,22 +28,35 @@
 
 .nav-button {
     -fx-background-color: transparent;
-    -fx-text-fill: #e6f0ec;
+    -fx-text-fill: #7a8580;
+    -fx-font-size: 14px;
     -fx-alignment: center-left;
-    -fx-padding: 10 12 10 12;
-    -fx-background-radius: 8;
+    -fx-graphic-text-gap: 14;
+    -fx-padding: 14 16 14 16;
+    -fx-background-radius: 14;
     -fx-cursor: hand;
     -fx-max-width: infinity;
 }
 
+.nav-button .icon {
+    -fx-fill: transparent;
+    -fx-stroke: #7a8580;
+    -fx-stroke-width: 1.5;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
 .nav-button:hover {
-    -fx-background-color: -app-green-dark;
+    -fx-background-color: #f2f5f4;
 }
 
 .nav-button.active {
-    -fx-background-color: white;
+    -fx-background-color: -app-green-light;
     -fx-text-fill: -app-green;
-    -fx-font-weight: bold;
+}
+
+.nav-button.active .icon {
+    -fx-stroke: -app-green;
 }
 
 /* Pages */
