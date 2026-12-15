@@ -10,8 +10,8 @@
          styleClass="list-row">
     <HBox alignment="CENTER_LEFT" spacing="6">
         <Label fx:id="nameLabel"/>
-        <Label text="•" styleClass="muted"/>
-        <Label fx:id="spentLabel" styleClass="row-amount"/>
+        <Label text="•" styleClass="muted" minWidth="-Infinity"/>
+        <Label fx:id="spentLabel" styleClass="row-amount" minWidth="-Infinity"/>
     </HBox>
     <HBox alignment="CENTER_LEFT" spacing="12">
         <ProgressBar fx:id="shareBar" styleClass="share-bar" HBox.hgrow="ALWAYS"
