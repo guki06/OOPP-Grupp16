@@ -6,6 +6,8 @@
     -app-error: #b00020;
     -app-surface: #ffffff;
     -app-background: #f4f6f5;
+    -app-muted: #6b7570;
+    -app-divider: #e6eae8;
     -fx-background-color: -app-background;
     -fx-font-size: 13px;
 }
@@ -76,7 +78,7 @@
 
 /* Cards on the home page */
 .summary-card {
-    -fx-background-color: -app-green;
+    -fx-background-color: linear-gradient(to bottom right, derive(-app-green, 12%), -app-green-dark);
     -fx-background-radius: 20;
     -fx-padding: 24;
 }
@@ -90,6 +92,19 @@
     -fx-font-weight: bold;
 }
 
+.summary-card .progress-bar > .track {
+    -fx-background-color: rgba(255, 255, 255, 0.2);
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+}
+
+.summary-card .progress-bar > .bar {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+    -fx-padding: 6;
+}
+
 .info-card {
     -fx-background-color: -app-surface;
     -fx-background-radius: 16;
@@ -99,6 +114,51 @@
 .card-value {
     -fx-font-size: 24px;
     -fx-font-weight: bold;
+}
+
+/* Rows in the home page's list cards */
+.list-row {
+    -fx-padding: 10 0 10 0;
+}
+
+.row-amount {
+    -fx-font-weight: bold;
+}
+
+.info-card .separator .line {
+    -fx-border-color: -app-divider;
+    -fx-border-width: 1 0 0 0;
+}
+
+.share-bar > .track {
+    -fx-background-color: -app-divider;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+}
+
+.share-bar > .bar {
+    -fx-background-color: -app-green;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+    -fx-padding: 4;
+}
+
+.income-total .label {
+    -fx-text-fill: -app-green;
+}
+
+.expense-total .label {
+    -fx-text-fill: -app-error;
+}
+
+.view-all {
+    -fx-text-fill: -app-green;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.muted {
+    -fx-text-fill: -app-muted;
 }
 
 /* Feedback */

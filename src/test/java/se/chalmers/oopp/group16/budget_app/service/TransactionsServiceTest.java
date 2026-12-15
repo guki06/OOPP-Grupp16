@@ -2,7 +2,6 @@ package se.chalmers.oopp.group16.budget_app.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -144,28 +143,6 @@ class TransactionsServiceTest {
 
     assertFalse(service.deleteTransaction(ledger, saved));
     assertEquals(List.of(saved), ledger.getTransactions());
-  }
-
-  @Test
-  void registersTodayWithANewCategory() throws PersistenceException {
-    Transaction saved = service.registerToday(ledger, " food ", "150", true);
-
-    assertEquals(TODAY, saved.date());
-    assertEquals("", saved.notes(), "the database column is NOT NULL");
-    assertEquals(Category.of("Food"), saved.category());
-    assertEquals(Amount.fromMilliunits(-150_000), saved.amount());
-    assertEquals(List.of(saved), ledger.getTransactions());
-
-    service.registerToday(ledger, "FOOD", "10", true);
-    assertEquals(1, categories.byKey.size());
-  }
-
-  @Test
-  void registersTodayWithoutACategory() throws PersistenceException {
-    Transaction saved = service.registerToday(ledger, "  ", "1000", false);
-
-    assertNull(saved.category());
-    assertTrue(saved.isIncome());
   }
 
   @Test

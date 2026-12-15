@@ -81,24 +81,6 @@ public class TransactionsService {
   }
 
   /**
-   * Registers an income or expense dated today, as from the quick entry on the home page, and adds
-   * it to {@code ledger}.
-   *
-   * @param categoryName a category name, created if it does not exist yet; blank for none
-   * @throws IllegalArgumentException with a message for the user if the input is invalid
-   */
-  public Transaction registerToday(
-      TransactionLedger ledger, String categoryName, String amountText, boolean expense)
-      throws PersistenceException, IllegalArgumentException {
-    Amount amount = Amount.parseEntry(amountText, expense);
-    Transaction saved =
-        repository.create(
-            new TransactionDraft(LocalDate.now(clock), null, "", categoryId(categoryName), amount));
-    ledger.addTransaction(saved);
-    return saved;
-  }
-
-  /**
    * Saves the changes to {@code original} and replaces it in {@code ledger}.
    *
    * @throws IllegalArgumentException with a message for the user if the input is invalid
