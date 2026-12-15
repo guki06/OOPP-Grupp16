@@ -9,9 +9,9 @@ import javafx.scene.shape.SVGPath;
  *
  * <p>Icons from Hugeicons (https://hugeicons.com), free stroke set, MIT License.
  */
-public final class Icons {
+public final class Icon {
 
-  private Icons() {}
+  private Icon() {}
 
   /** Hugeicons "home-07". */
   public static Node home() {
