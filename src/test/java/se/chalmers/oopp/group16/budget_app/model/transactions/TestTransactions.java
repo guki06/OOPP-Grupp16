@@ -35,7 +35,7 @@ public final class TestTransactions {
         null,
         null,
         category == null ? null : Category.of(category),
-        Amount.ofKronor(kronor));
+        Amount.fromMilliunits(kronor * 1000));
   }
 
   public static Amount kronor(long kronor) {

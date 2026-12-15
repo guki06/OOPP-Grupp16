@@ -69,11 +69,6 @@ public final class CategoryBreakdown {
     return totals;
   }
 
-  /** The total spent over all categories, as a positive amount. */
-  public Amount totalSpent() {
-    return totalSpent;
-  }
-
   /** The category with the most spending. Ties go to the category name first in order. */
   public Optional<CategoryTotal> largest() {
     return totals.stream().findFirst();
@@ -86,15 +81,5 @@ public final class CategoryBreakdown {
         .map(CategoryTotal::spent)
         .findFirst()
         .orElse(Amount.ZERO);
-  }
-
-  /** The share of all spending in {@code category}, from 0 to 100. */
-  public double percentageOf(Category category) {
-    return spentOn(category).percentageOf(totalSpent);
-  }
-
-  /** Whether there were no expenses. */
-  public boolean isEmpty() {
-    return totals.isEmpty();
   }
 }

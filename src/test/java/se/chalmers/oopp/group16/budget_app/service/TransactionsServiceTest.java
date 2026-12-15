@@ -79,7 +79,7 @@ class TransactionsServiceTest {
             service.createTransaction(
                 ledger, new TransactionInput(null, "", "", null, "10", true)));
 
-    assertTrue(ledger.isEmpty());
+    assertTrue(ledger.getTransactions().isEmpty());
     assertTrue(repository.rows.isEmpty());
   }
 
@@ -89,7 +89,7 @@ class TransactionsServiceTest {
 
     assertThrows(
         PersistenceException.class, () -> service.createTransaction(ledger, input("10", true)));
-    assertTrue(ledger.isEmpty());
+    assertTrue(ledger.getTransactions().isEmpty());
   }
 
   @Test
@@ -99,7 +99,7 @@ class TransactionsServiceTest {
     Transaction edited = service.editTransaction(ledger, original, input("25", false));
 
     assertEquals(original.id(), edited.id());
-    assertEquals(Amount.ofKronor(25), edited.amount());
+    assertEquals(Amount.fromMilliunits(25_000), edited.amount());
     assertEquals(List.of(edited), ledger.getTransactions());
   }
 
@@ -133,7 +133,7 @@ class TransactionsServiceTest {
 
     assertTrue(service.deleteTransaction(ledger, saved));
 
-    assertTrue(ledger.isEmpty());
+    assertTrue(ledger.getTransactions().isEmpty());
     assertTrue(repository.rows.isEmpty());
   }
 
@@ -153,7 +153,7 @@ class TransactionsServiceTest {
     assertEquals(TODAY, saved.date());
     assertEquals("", saved.notes(), "the database column is NOT NULL");
     assertEquals(Category.of("Food"), saved.category());
-    assertEquals(Amount.ofKronor(-150), saved.amount());
+    assertEquals(Amount.fromMilliunits(-150_000), saved.amount());
     assertEquals(List.of(saved), ledger.getTransactions());
 
     service.registerToday(ledger, "FOOD", "10", true);

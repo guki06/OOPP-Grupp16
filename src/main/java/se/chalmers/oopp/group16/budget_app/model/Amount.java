@@ -20,20 +20,11 @@ public record Amount(long milliunits) implements Comparable<Amount> {
   }
 
   /**
-   * Creates an amount of whole kronor.
-   *
-   * @throws ArithmeticException if the amount does not fit in a {@code long} of milliunits
-   */
-  public static Amount ofKronor(long kronor) throws ArithmeticException {
-    return new Amount(Math.multiplyExact(kronor, 1000L));
-  }
-
-  /**
    * Creates an amount from kronor with at most three decimals.
    *
    * @throws IllegalArgumentException if the value is too large or has more than three decimals
    */
-  public static Amount ofKronor(BigDecimal kronor) throws IllegalArgumentException {
+  private static Amount ofKronor(BigDecimal kronor) throws IllegalArgumentException {
     try {
       return new Amount(
           kronor.movePointRight(3).setScale(0, RoundingMode.UNNECESSARY).longValueExact());
@@ -73,23 +64,39 @@ public record Amount(long milliunits) implements Comparable<Amount> {
     return expense ? magnitude.negate() : magnitude;
   }
 
-  /** Returns this amount plus {@code other}. */
-  public Amount add(Amount other) {
+  /**
+   * Returns this amount plus {@code other}.
+   *
+   * @throws ArithmeticException if the result does not fit in a {@code long} of milliunits
+   */
+  public Amount add(Amount other) throws ArithmeticException {
     return new Amount(Math.addExact(milliunits, other.milliunits));
   }
 
-  /** Returns this amount minus {@code other}. */
-  public Amount subtract(Amount other) {
+  /**
+   * Returns this amount minus {@code other}.
+   *
+   * @throws ArithmeticException if the result does not fit in a {@code long} of milliunits
+   */
+  public Amount subtract(Amount other) throws ArithmeticException {
     return new Amount(Math.subtractExact(milliunits, other.milliunits));
   }
 
-  /** Returns the amount with the opposite sign, turning an income into an expense and back. */
-  public Amount negate() {
+  /**
+   * Returns the amount with the opposite sign, turning an income into an expense and back.
+   *
+   * @throws ArithmeticException if the result does not fit in a {@code long} of milliunits
+   */
+  public Amount negate() throws ArithmeticException {
     return new Amount(Math.negateExact(milliunits));
   }
 
-  /** Returns the amount without its sign. */
-  public Amount abs() {
+  /**
+   * Returns the amount without its sign.
+   *
+   * @throws ArithmeticException if the result does not fit in a {@code long} of milliunits
+   */
+  public Amount abs() throws ArithmeticException {
     return new Amount(Math.absExact(milliunits));
   }
 
@@ -105,10 +112,6 @@ public record Amount(long milliunits) implements Comparable<Amount> {
 
   public boolean isZero() {
     return milliunits == 0;
-  }
-
-  public boolean isGreaterThan(Amount other) {
-    return compareTo(other) > 0;
   }
 
   public boolean isLessThan(Amount other) {

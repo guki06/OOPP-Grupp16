@@ -9,7 +9,6 @@ import static se.chalmers.oopp.group16.budget_app.model.transactions.TestTransac
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
-import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.model.statistics.CategoryBreakdown.CategoryTotal;
 
@@ -28,7 +27,6 @@ class CategoryBreakdownTest {
         List.of("Rent", "Food"),
         breakdown.totals().stream().map(total -> total.category().orElseThrow().name()).toList());
     assertEquals(kronor(150), breakdown.totals().get(1).spent());
-    assertEquals(kronor(550), breakdown.totalSpent());
   }
 
   @Test
@@ -86,15 +84,14 @@ class CategoryBreakdownTest {
   void handlesNoTransactions() {
     var breakdown = new CategoryBreakdown(List.of());
 
-    assertTrue(breakdown.isEmpty());
+    assertTrue(breakdown.totals().isEmpty());
     assertTrue(breakdown.largest().isEmpty());
-    assertEquals(Amount.ZERO, breakdown.totalSpent());
   }
 
   @Test
   void handlesOnlyIncome() {
     var breakdown = new CategoryBreakdown(List.of(income("2026-12-01", 500)));
 
-    assertTrue(breakdown.isEmpty());
+    assertTrue(breakdown.totals().isEmpty());
   }
 }

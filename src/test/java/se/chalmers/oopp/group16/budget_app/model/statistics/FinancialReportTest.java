@@ -1,7 +1,6 @@
 package se.chalmers.oopp.group16.budget_app.model.statistics;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static se.chalmers.oopp.group16.budget_app.model.transactions.TestTransactions.expense;
 import static se.chalmers.oopp.group16.budget_app.model.transactions.TestTransactions.income;
 import static se.chalmers.oopp.group16.budget_app.model.transactions.TestTransactions.kronor;
@@ -38,7 +37,7 @@ class FinancialReportTest {
 
     assertEquals(kronor(1000), months.get(2).result());
     assertEquals(kronor(-200), months.get(11).result());
-    assertFalse(months.get(5).hasTransactions());
+    assertEquals(Amount.ZERO, months.get(5).totalExpenses());
     assertEquals(Amount.ZERO, months.get(5).result());
   }
 
@@ -62,7 +61,7 @@ class FinancialReportTest {
     var report =
         new FinancialReport(List.of(expense("2025-12-31", "Food", 10)), LocalDate.of(2026, 12, 1));
 
-    report.lastTwelveMonths().forEach(month -> assertFalse(month.hasTransactions()));
+    report.lastTwelveMonths().forEach(month -> assertEquals(Amount.ZERO, month.totalExpenses()));
   }
 
   @Test

@@ -35,7 +35,7 @@ public final class FinancialReport {
   }
 
   /** The report for any {@code month}, also one without transactions. */
-  public MonthlyReport forMonth(YearMonth month) {
+  private MonthlyReport forMonth(YearMonth month) {
     return new MonthlyReport(month, transactions);
   }
 

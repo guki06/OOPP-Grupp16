@@ -3,14 +3,12 @@ package se.chalmers.oopp.group16.budget_app.model.transactions;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static se.chalmers.oopp.group16.budget_app.model.transactions.TestTransactions.kronor;
 import static se.chalmers.oopp.group16.budget_app.model.transactions.TestTransactions.withId;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
 
 class TransactionLedgerTest {
@@ -43,8 +41,7 @@ class TransactionLedgerTest {
 
     ledger.replaceTransaction(cheaperFood);
 
-    assertEquals(cheaperFood, ledger.findById(2).orElseThrow());
-    assertEquals(2, ledger.getTransactions().size());
+    assertEquals(List.of(cheaperFood, SALARY), ledger.getTransactions());
   }
 
   @Test
@@ -66,17 +63,9 @@ class TransactionLedgerTest {
   }
 
   @Test
-  void balanceIsIncomeMinusExpenses() {
-    var ledger = TransactionLedger.of(List.of(SALARY, FOOD, RENT));
-
-    assertEquals(kronor(300), ledger.getBalance());
-  }
-
-  @Test
   void recentTransactionsAreNewestFirst() {
     var ledger = TransactionLedger.of(List.of(SALARY, FOOD, RENT));
 
-    assertEquals(List.of(FOOD, RENT), ledger.getRecentTransactions(2));
     assertEquals(List.of(FOOD, RENT), ledger.getRecentExpenses(5));
     assertEquals(List.of(SALARY), ledger.getRecentIncomes(5));
   }
@@ -120,9 +109,8 @@ class TransactionLedgerTest {
   void emptyLedger() {
     var ledger = TransactionLedger.empty();
 
-    assertTrue(ledger.isEmpty());
-    assertEquals(Amount.ZERO, ledger.getBalance());
-    assertTrue(ledger.getRecentTransactions(5).isEmpty());
+    assertTrue(ledger.getTransactions().isEmpty());
+    assertTrue(ledger.getRecentExpenses(5).isEmpty());
   }
 
   @Test

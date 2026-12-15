@@ -120,19 +120,20 @@ class BudgetAndSavingsServiceTest {
 
   @Test
   void budgetServiceLoadsStoredLimitsAndTheSpendingAgainstThem() throws PersistenceException {
-    limitRepository.saved.add(BudgetLimit.of(Category.of("Food"), Amount.ofKronor(1000)));
+    limitRepository.saved.add(BudgetLimit.of(Category.of("Food"), Amount.fromMilliunits(1000_000)));
     storedTransactions.add(TestTransactions.withId(1, "2026-12-03", "Food", -250));
 
     Budget loaded = budgetService.loadBudget();
 
     assertEquals(limitRepository.saved, loaded.getLimits());
     assertEquals(
-        Amount.ofKronor(250), loaded.getSpent(Category.of("food"), YearMonth.of(2026, 12)));
+        Amount.fromMilliunits(250_000),
+        loaded.getSpent(Category.of("food"), YearMonth.of(2026, 12)));
   }
 
   @Test
   void savingsServiceLoadsStoredGoals() throws PersistenceException {
-    goalRepository.saved.add(SavingsGoal.of("Trip", Amount.ofKronor(5000)));
+    goalRepository.saved.add(SavingsGoal.of("Trip", Amount.fromMilliunits(5000_000)));
 
     assertEquals(goalRepository.saved, savingsService.loadPlan().getGoals());
   }
@@ -179,8 +180,8 @@ class BudgetAndSavingsServiceTest {
     var goal = savingsService.createGoal(plan, "Trip", "10000");
     var updated = savingsService.deposit(plan, goal, "2500");
 
-    assertEquals(Amount.ofKronor(2500), updated.savedAmount());
-    assertEquals(Amount.ofKronor(2500), plan.getTotalSaved());
+    assertEquals(Amount.fromMilliunits(2500_000), updated.savedAmount());
+    assertEquals(List.of(updated), plan.getGoals());
     assertEquals(List.of(updated), goalRepository.saved);
   }
 
@@ -200,7 +201,7 @@ class BudgetAndSavingsServiceTest {
 
     assertThrows(
         IllegalArgumentException.class, () -> savingsService.createGoal(plan, "trip", "50"));
-    assertEquals(Amount.ofKronor(100), goalRepository.saved.get(0).savedAmount());
+    assertEquals(Amount.fromMilliunits(100_000), goalRepository.saved.get(0).savedAmount());
   }
 
   @Test

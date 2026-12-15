@@ -1,6 +1,7 @@
 package se.chalmers.oopp.group16.budget_app.model.budget;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static se.chalmers.oopp.group16.budget_app.model.transactions.TestTransactions.kronor;
 import static se.chalmers.oopp.group16.budget_app.model.transactions.TestTransactions.withId;
@@ -11,7 +12,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
-import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionLedger;
 
 class BudgetTest {
@@ -38,13 +38,12 @@ class BudgetTest {
 
   @Test
   void exampleScenarioFromTheIssue() {
-    BudgetLimit limit = budget.getLimit(FOOD).orElseThrow();
+    BudgetLimit limit = budget.getLimits().get(0);
     Amount spent = budget.getSpent(FOOD, DECEMBER);
 
     assertEquals(kronor(500), spent);
-    assertEquals(kronor(500), budget.getRemaining(FOOD, DECEMBER).orElseThrow());
-    assertEquals(50.0, limit.usagePercentage(spent), 1e-9);
-    assertTrue(budget.getExceededLimits(DECEMBER).isEmpty());
+    assertEquals(kronor(500), limit.remaining(spent));
+    assertFalse(limit.isReached(spent));
   }
 
   @Test
@@ -61,9 +60,7 @@ class BudgetTest {
   void addingALimitForTheSameCategoryReplacesIt() {
     budget.addLimit(BudgetLimit.of(Category.of("food"), kronor(400)));
 
-    assertEquals(1, budget.getLimits().size());
-    assertEquals(kronor(400), budget.getLimit(FOOD).orElseThrow().limit());
-    assertEquals(List.of(budget.getLimit(FOOD).orElseThrow()), budget.getExceededLimits(DECEMBER));
+    assertEquals(List.of(BudgetLimit.of(FOOD, kronor(400))), budget.getLimits());
   }
 
   @Test
@@ -74,23 +71,16 @@ class BudgetTest {
   }
 
   @Test
-  void categoryWithoutLimitHasNoRemaining() {
-    assertTrue(budget.getRemaining(TRANSPORT, DECEMBER).isEmpty());
-  }
-
-  @Test
   void editingATransactionUpdatesSpending() {
     ledger.replaceTransaction(withId(2, "2026-12-09", "Food", -800));
 
     assertEquals(kronor(1000), budget.getSpent(FOOD, DECEMBER));
-    assertEquals(Amount.ZERO, budget.getRemaining(FOOD, DECEMBER).orElseThrow());
+    assertTrue(budget.getLimits().get(0).isReached(kronor(1000)));
   }
 
   @Test
   void deletingATransactionUpdatesSpending() {
-    Transaction food = ledger.findById(1).orElseThrow();
-
-    ledger.removeTransaction(food);
+    ledger.removeTransaction(withId(1, "2026-12-02", "Food", -200));
 
     assertEquals(kronor(300), budget.getSpent(FOOD, DECEMBER));
   }

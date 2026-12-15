@@ -3,7 +3,6 @@ package se.chalmers.oopp.group16.budget_app.model.savings;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
-import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableList;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 
@@ -66,17 +65,6 @@ public class SavingsPlan {
   }
 
   /**
-   * Deposits {@code amount} into {@code goal} and returns the updated goal.
-   *
-   * @throws IllegalArgumentException if the goal is not in the plan or the amount is not positive
-   */
-  public SavingsGoal deposit(SavingsGoal goal, Amount amount) throws IllegalArgumentException {
-    SavingsGoal updated = requireGoal(goal).deposit(amount);
-    replaceGoal(goal, updated);
-    return updated;
-  }
-
-  /**
    * Returns {@code goal} if it is in the plan.
    *
    * @throws IllegalArgumentException if the goal has been removed or replaced
@@ -102,11 +90,6 @@ public class SavingsPlan {
       throw new IllegalArgumentException("A goal can only be replaced by a goal with its name.");
     }
     goals.set(index, updated);
-  }
-
-  /** The sum of what has been saved towards all goals. */
-  public Amount getTotalSaved() {
-    return goals.get().stream().map(SavingsGoal::savedAmount).reduce(Amount.ZERO, Amount::add);
   }
 
   /** Notifies {@code listener} with a snapshot of the goals whenever they change. */

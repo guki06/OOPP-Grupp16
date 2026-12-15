@@ -33,7 +33,7 @@ class TransactionTest {
   void requiresDateAndAmount() {
     assertThrows(
         NullPointerException.class,
-        () -> new Transaction(1, null, null, null, null, Amount.ofKronor(1)));
+        () -> new Transaction(1, null, null, null, null, Amount.fromMilliunits(1_000)));
     assertThrows(
         NullPointerException.class,
         () -> new Transaction(1, LocalDate.of(2026, 1, 1), null, null, Category.of("Food"), null));

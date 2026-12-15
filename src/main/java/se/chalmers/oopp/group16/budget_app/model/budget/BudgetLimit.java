@@ -46,16 +46,6 @@ public final class BudgetLimit {
     return !spent.isLessThan(limit);
   }
 
-  /** Whether {@code spent} is more than the limit. */
-  public boolean isExceeded(Amount spent) {
-    return spent.isGreaterThan(limit);
-  }
-
-  /** How much of the limit {@code spent} uses, in percent; can be over 100. */
-  public double usagePercentage(Amount spent) {
-    return spent.percentageOf(limit);
-  }
-
   @Override
   public boolean equals(Object other) {
     return other instanceof BudgetLimit that

@@ -1,7 +1,6 @@
 package se.chalmers.oopp.group16.budget_app.model.statistics;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static se.chalmers.oopp.group16.budget_app.model.transactions.TestTransactions.expense;
 import static se.chalmers.oopp.group16.budget_app.model.transactions.TestTransactions.income;
@@ -108,8 +107,7 @@ class MonthlyReportTest {
   void emptyMonthHasZeroTotals() {
     var report = new MonthlyReport(DECEMBER, List.of());
 
-    assertFalse(report.hasTransactions());
     assertEquals(Amount.ZERO, report.result());
-    assertTrue(report.categoryBreakdown().isEmpty());
+    assertTrue(report.categoryBreakdown().totals().isEmpty());
   }
 }

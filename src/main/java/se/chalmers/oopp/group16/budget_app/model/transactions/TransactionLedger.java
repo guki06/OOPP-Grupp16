@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
-import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableList;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
@@ -18,7 +17,7 @@ import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
  */
 public class TransactionLedger {
   /** Orders by date, newest first; transactions on the same date by id, highest first. */
-  public static final Comparator<Transaction> NEWEST_FIRST =
+  private static final Comparator<Transaction> NEWEST_FIRST =
       Comparator.comparing(Transaction::date).thenComparingLong(Transaction::id).reversed();
 
   private final ObservableList<Transaction> transactions = new ObservableList<>();
@@ -61,18 +60,6 @@ public class TransactionLedger {
         .toList();
   }
 
-  /**
-   * At most {@code limit} transactions, newest first.
-   *
-   * @throws IllegalArgumentException if {@code limit} is negative
-   */
-  public List<Transaction> getRecentTransactions(int limit) throws IllegalArgumentException {
-    if (limit < 0) {
-      throw new IllegalArgumentException("limit must not be negative");
-    }
-    return getTransactions().stream().limit(limit).toList();
-  }
-
   /** At most {@code limit} incomes, newest first. */
   public List<Transaction> getRecentIncomes(int limit) {
     return getTransactions().stream().filter(Transaction::isIncome).limit(limit).toList();
@@ -83,18 +70,9 @@ public class TransactionLedger {
     return getTransactions().stream().filter(Transaction::isExpense).limit(limit).toList();
   }
 
-  /** All incomes minus all expenses. */
-  public Amount getBalance() {
-    return transactions.get().stream().map(Transaction::amount).reduce(Amount.ZERO, Amount::add);
-  }
-
   /** The transaction with {@code id}, if there is one. */
-  public Optional<Transaction> findById(long id) {
+  private Optional<Transaction> findById(long id) {
     return transactions.get().stream().filter(transaction -> transaction.id() == id).findFirst();
-  }
-
-  public boolean isEmpty() {
-    return transactions.get().isEmpty();
   }
 
   /**

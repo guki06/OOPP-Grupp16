@@ -83,9 +83,4 @@ public final class MonthlyReport {
   public CategoryBreakdown categoryBreakdown() {
     return new CategoryBreakdown(transactions);
   }
-
-  /** Whether anything was registered this month. */
-  public boolean hasTransactions() {
-    return !transactions.isEmpty();
-  }
 }

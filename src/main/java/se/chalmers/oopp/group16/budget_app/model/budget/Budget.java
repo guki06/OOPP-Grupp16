@@ -13,8 +13,8 @@ import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableList;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 
 /**
- * Monthly spending limits per category, evaluated against a transaction ledger. Only
- * expenses in the given month count towards a limit.
+ * Monthly spending limits per category, evaluated against a transaction ledger. Only expenses in
+ * the given month count towards a limit.
  */
 public class Budget {
   private final TransactionLedger ledger;
@@ -40,7 +40,7 @@ public class Budget {
   }
 
   /** Returns the limit for {@code category}, or empty when it has none. */
-  public Optional<BudgetLimit> getLimit(Category category) {
+  private Optional<BudgetLimit> getLimit(Category category) {
     return limits.get().stream().filter(limit -> limit.category().equals(category)).findFirst();
   }
 
@@ -69,21 +69,6 @@ public class Budget {
             .filter(transaction -> transaction.belongsTo(month))
             .toList();
     return new CategoryBreakdown(inMonth).spentOn(category);
-  }
-
-  /**
-   * What is left of the limit for {@code category} in {@code month}, or empty when the category has
-   * no limit. Negative when the limit is exceeded.
-   */
-  public Optional<Amount> getRemaining(Category category, YearMonth month) {
-    return getLimit(category).map(limit -> limit.remaining(getSpent(category, month)));
-  }
-
-  /** Returns the limits whose spending in {@code month} is over the limit. */
-  public List<BudgetLimit> getExceededLimits(YearMonth month) {
-    return limits.get().stream()
-        .filter(limit -> limit.isExceeded(getSpent(limit.category(), month)))
-        .toList();
   }
 
   /** Notifies {@code listener} when a limit or any transaction changes. */

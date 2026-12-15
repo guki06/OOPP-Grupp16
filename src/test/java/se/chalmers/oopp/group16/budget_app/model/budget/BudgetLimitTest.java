@@ -11,44 +11,43 @@ import se.chalmers.oopp.group16.budget_app.model.Category;
 
 class BudgetLimitTest {
   private static final Category FOOD = Category.of("Food");
-  private static final BudgetLimit FOOD_1000 = BudgetLimit.of(FOOD, Amount.ofKronor(1000));
+  private static final BudgetLimit FOOD_1000 =
+      BudgetLimit.of(FOOD, Amount.fromMilliunits(1000_000));
 
   @Test
   void createsAValidLimit() {
     assertEquals(FOOD, FOOD_1000.category());
-    assertEquals(Amount.ofKronor(1000), FOOD_1000.limit());
+    assertEquals(Amount.fromMilliunits(1000_000), FOOD_1000.limit());
   }
 
   @Test
   void rejectsNegativeAndZeroLimits() {
-    assertThrows(IllegalArgumentException.class, () -> BudgetLimit.of(FOOD, Amount.ofKronor(-1)));
+    assertThrows(
+        IllegalArgumentException.class, () -> BudgetLimit.of(FOOD, Amount.fromMilliunits(-1_000)));
     assertThrows(IllegalArgumentException.class, () -> BudgetLimit.of(FOOD, Amount.ZERO));
   }
 
   @Test
   void calculatesRemainingAndUsage() {
-    Amount spent = Amount.ofKronor(500);
+    Amount spent = Amount.fromMilliunits(500_000);
 
-    assertEquals(Amount.ofKronor(500), FOOD_1000.remaining(spent));
-    assertEquals(50.0, FOOD_1000.usagePercentage(spent), 1e-9);
-    assertFalse(FOOD_1000.isExceeded(spent));
+    assertEquals(Amount.fromMilliunits(500_000), FOOD_1000.remaining(spent));
     assertFalse(FOOD_1000.isReached(spent));
   }
 
   @Test
-  void spendingExactlyTheLimitIsReachedButNotExceeded() {
-    Amount spent = Amount.ofKronor(1000);
+  void spendingExactlyTheLimitIsReached() {
+    Amount spent = Amount.fromMilliunits(1000_000);
 
     assertTrue(FOOD_1000.isReached(spent));
-    assertFalse(FOOD_1000.isExceeded(spent));
     assertEquals(Amount.ZERO, FOOD_1000.remaining(spent));
   }
 
   @Test
-  void oneOreOverTheLimitIsExceeded() {
-    Amount spent = Amount.ofKronor(1000).add(Amount.fromMilliunits(10));
+  void spendingOverTheLimitLeavesANegativeRemainder() {
+    Amount spent = Amount.fromMilliunits(1000_000).add(Amount.fromMilliunits(10));
 
-    assertTrue(FOOD_1000.isExceeded(spent));
+    assertTrue(FOOD_1000.isReached(spent));
     assertEquals(Amount.fromMilliunits(-10), FOOD_1000.remaining(spent));
   }
 }
