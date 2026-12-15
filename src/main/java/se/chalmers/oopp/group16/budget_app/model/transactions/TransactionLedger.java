@@ -23,17 +23,23 @@ public class TransactionLedger {
 
   private final ObservableList<Transaction> transactions = new ObservableList<>();
 
-  /** Creates an empty ledger. */
-  public TransactionLedger() {}
+  private TransactionLedger() {}
+
+  /** Creates a ledger without transactions. */
+  public static TransactionLedger empty() {
+    return new TransactionLedger();
+  }
 
   /**
    * Creates a ledger with stored transactions.
    *
    * @throws IllegalArgumentException if two transactions have the same id
    */
-  public TransactionLedger(Collection<Transaction> initialTransactions)
+  public static TransactionLedger of(Collection<Transaction> initialTransactions)
       throws IllegalArgumentException {
-    initialTransactions.forEach(this::addTransaction);
+    var ledger = new TransactionLedger();
+    initialTransactions.forEach(ledger::addTransaction);
+    return ledger;
   }
 
   /** Every transaction, newest first. */
@@ -55,8 +61,12 @@ public class TransactionLedger {
         .toList();
   }
 
-  /** At most {@code limit} transactions, newest first. */
-  public List<Transaction> getRecentTransactions(int limit) {
+  /**
+   * At most {@code limit} transactions, newest first.
+   *
+   * @throws IllegalArgumentException if {@code limit} is negative
+   */
+  public List<Transaction> getRecentTransactions(int limit) throws IllegalArgumentException {
     if (limit < 0) {
       throw new IllegalArgumentException("limit must not be negative");
     }

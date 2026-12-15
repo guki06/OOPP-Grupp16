@@ -44,7 +44,7 @@ class TransactionsServiceTest {
   void setUp() {
     repository = new FakeTransactionRepository();
     categories = new FakeCategoryRepository();
-    ledger = new TransactionLedger();
+    ledger = TransactionLedger.empty();
     filter = new TransactionFilter(ledger, CLOCK);
     service =
         new TransactionsService(
@@ -147,7 +147,7 @@ class TransactionsServiceTest {
 
     assertEquals(TODAY, saved.date());
     assertEquals("", saved.notes(), "the database column is NOT NULL");
-    assertEquals(new Category("Food"), saved.category());
+    assertEquals(Category.of("Food"), saved.category());
     assertEquals(Amount.ofKronor(-150), saved.amount());
     assertEquals(List.of(saved), ledger.getTransactions());
 

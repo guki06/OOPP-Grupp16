@@ -14,9 +14,11 @@ import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 public class SavingsPlan {
   private final ObservableList<SavingsGoal> goals = new ObservableList<>();
 
-  /** Creates an empty plan. */
-  public SavingsPlan() {
-    this(List.of());
+  private SavingsPlan() {}
+
+  /** Creates a plan without goals. */
+  public static SavingsPlan empty() {
+    return new SavingsPlan();
   }
 
   /**
@@ -24,8 +26,10 @@ public class SavingsPlan {
    *
    * @throws IllegalArgumentException if two goals have the same name
    */
-  public SavingsPlan(List<SavingsGoal> initialGoals) throws IllegalArgumentException {
-    initialGoals.forEach(this::addGoal);
+  public static SavingsPlan of(List<SavingsGoal> initialGoals) throws IllegalArgumentException {
+    var plan = new SavingsPlan();
+    initialGoals.forEach(plan::addGoal);
+    return plan;
   }
 
   /** Returns a snapshot of the goals, in the order they were added. */

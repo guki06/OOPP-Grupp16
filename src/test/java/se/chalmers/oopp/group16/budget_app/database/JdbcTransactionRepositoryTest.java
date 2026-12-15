@@ -25,7 +25,7 @@ class JdbcTransactionRepositoryTest {
           LocalDate.of(2026, 1, 3),
           "Maestro",
           "Salary",
-          new Category("Income"),
+          Category.of("Income"),
           Amount.fromMilliunits(25_000_000));
   private static final Transaction GROCERIES =
       new Transaction(
@@ -33,7 +33,7 @@ class JdbcTransactionRepositoryTest {
           LocalDate.of(2026, 1, 3),
           "Visa",
           "Groceries",
-          new Category("Food"),
+          Category.of("Food"),
           Amount.fromMilliunits(-523_500));
   private static final Transaction COFFEE =
       new Transaction(
@@ -41,7 +41,7 @@ class JdbcTransactionRepositoryTest {
           LocalDate.of(2026, 1, 2),
           null,
           "Coffee",
-          new Category("Food"),
+          Category.of("Food"),
           Amount.fromMilliunits(-42_500));
 
   @TempDir Path tempDir;
@@ -102,7 +102,7 @@ class JdbcTransactionRepositoryTest {
     var reopened = new JdbcTransactionRepository(createTestDb(tempDir));
     assertEquals(
         List.of(
-            new Transaction(created.id(), date, "Debit", "Lunch", new Category("Food"), amount),
+            new Transaction(created.id(), date, "Debit", "Lunch", Category.of("Food"), amount),
             GROCERIES,
             SALARY,
             COFFEE),
@@ -124,7 +124,7 @@ class JdbcTransactionRepositoryTest {
             GROCERIES,
             SALARY,
             COFFEE,
-            new Transaction(original.id(), date, "Visa", "Lunch", new Category("Food"), amount)),
+            new Transaction(original.id(), date, "Visa", "Lunch", Category.of("Food"), amount)),
         reopened.findAll());
     assertEquals("Food", edited.category().name());
   }

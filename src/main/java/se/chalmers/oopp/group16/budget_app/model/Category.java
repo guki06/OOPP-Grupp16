@@ -7,17 +7,21 @@ public final class Category {
   private final String name;
   private final String matchingKey;
 
+  private Category(String name) {
+    this.name = name;
+    this.matchingKey = name.toLowerCase(Locale.ROOT);
+  }
+
   /**
    * Creates a category; surrounding whitespace is removed from the name.
    *
    * @throws IllegalArgumentException if the name is blank
    */
-  public Category(String name) throws IllegalArgumentException {
+  public static Category of(String name) throws IllegalArgumentException {
     if (name == null || name.isBlank()) {
       throw new IllegalArgumentException("Category name must not be blank");
     }
-    this.name = name.strip();
-    this.matchingKey = this.name.toLowerCase(Locale.ROOT);
+    return new Category(name.strip());
   }
 
   public String name() {

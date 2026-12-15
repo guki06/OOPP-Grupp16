@@ -36,7 +36,7 @@ class TransactionTest {
         () -> new Transaction(1, null, null, null, null, Amount.ofKronor(1)));
     assertThrows(
         NullPointerException.class,
-        () -> new Transaction(1, LocalDate.of(2026, 1, 1), null, null, new Category("Food"), null));
+        () -> new Transaction(1, LocalDate.of(2026, 1, 1), null, null, Category.of("Food"), null));
   }
 
   @Test

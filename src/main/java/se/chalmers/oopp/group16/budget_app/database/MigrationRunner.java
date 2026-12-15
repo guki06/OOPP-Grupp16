@@ -90,7 +90,7 @@ public class MigrationRunner {
           if (name.isBlank()) {
             continue;
           }
-          var category = new Category(name);
+          var category = Category.of(name);
           insertCategory.setString(1, category.name());
           insertCategory.setString(2, category.matchingKey());
           insertCategory.addBatch();

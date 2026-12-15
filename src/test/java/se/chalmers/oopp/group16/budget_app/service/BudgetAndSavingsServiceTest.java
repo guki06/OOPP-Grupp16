@@ -33,7 +33,7 @@ class BudgetAndSavingsServiceTest {
     public void insertOrUpdate(Category category, Amount limit) throws PersistenceException {
       failIfAsked();
       saved.removeIf(existing -> existing.category().equals(category));
-      saved.add(new BudgetLimit(category, limit));
+      saved.add(BudgetLimit.of(category, limit));
     }
 
     @Override
@@ -64,7 +64,7 @@ class BudgetAndSavingsServiceTest {
         throws PersistenceException {
       failIfAsked();
       saved.removeIf(existing -> existing.hasSameName(name));
-      saved.add(new SavingsGoal(name, targetAmount, savedAmount));
+      saved.add(SavingsGoal.of(name, targetAmount, savedAmount));
     }
 
     @Override
@@ -80,11 +80,11 @@ class BudgetAndSavingsServiceTest {
     }
   }
 
-  private final Budget budget = new Budget(new TransactionLedger());
+  private final Budget budget = new Budget(TransactionLedger.empty());
   private final FakeLimitRepository limitRepository = new FakeLimitRepository();
   private final BudgetService budgetService = new BudgetService(budget, limitRepository);
 
-  private final SavingsPlan plan = new SavingsPlan();
+  private final SavingsPlan plan = SavingsPlan.empty();
   private final FakeGoalRepository goalRepository = new FakeGoalRepository();
   private final SavingsService savingsService = new SavingsService(plan, goalRepository);
 
@@ -92,7 +92,7 @@ class BudgetAndSavingsServiceTest {
   void budgetServiceParsesInputAndSavesTheLimit() throws PersistenceException {
     budgetService.setLimit(" Food ", "1000,50");
 
-    var expected = new BudgetLimit(new Category("food"), Amount.fromMilliunits(1_000_500));
+    var expected = BudgetLimit.of(Category.of("food"), Amount.fromMilliunits(1_000_500));
     assertEquals(List.of(expected), budget.getLimits());
     assertEquals(List.of(expected), limitRepository.saved);
   }
@@ -118,7 +118,7 @@ class BudgetAndSavingsServiceTest {
   void removingALimitRemovesItFromModelAndRepository() throws PersistenceException {
     budgetService.setLimit("Food", "100");
 
-    budgetService.removeLimit(new Category("food"));
+    budgetService.removeLimit(Category.of("food"));
 
     assertTrue(budget.getLimits().isEmpty());
     assertTrue(limitRepository.saved.isEmpty());

@@ -27,7 +27,7 @@ public class JdbcSavingsGoalRepository implements SavingsGoalRepository {
       var goals = new ArrayList<SavingsGoal>();
       while (rows.next()) {
         goals.add(
-            new SavingsGoal(
+            SavingsGoal.of(
                 rows.getString("name"),
                 Amount.fromMilliunits(rows.getLong("target_milliunits")),
                 Amount.fromMilliunits(rows.getLong("saved_milliunits"))));

@@ -4,17 +4,36 @@ import java.util.Objects;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
 
-/** A monthly spending limit for one category. */
-public record BudgetLimit(Category category, Amount limit) {
+/** A monthly spending limit for one category. Immutable. */
+public final class BudgetLimit {
+  private final Category category;
+  private final Amount limit;
+
+  private BudgetLimit(Category category, Amount limit) {
+    this.category = category;
+    this.limit = limit;
+  }
+
   /**
+   * Creates a limit of {@code limit} for {@code category}.
+   *
    * @throws IllegalArgumentException if the limit is not greater than zero
    */
-  public BudgetLimit {
+  public static BudgetLimit of(Category category, Amount limit) throws IllegalArgumentException {
     Objects.requireNonNull(category, "category");
     Objects.requireNonNull(limit, "limit");
     if (!limit.isPositive()) {
       throw new IllegalArgumentException("A limit must be greater than 0 kr.");
     }
+    return new BudgetLimit(category, limit);
+  }
+
+  public Category category() {
+    return category;
+  }
+
+  public Amount limit() {
+    return limit;
   }
 
   /** What is left of the limit after {@code spent}; negative when the limit is exceeded. */
@@ -35,5 +54,22 @@ public record BudgetLimit(Category category, Amount limit) {
   /** How much of the limit {@code spent} uses, in percent; can be over 100. */
   public double usagePercentage(Amount spent) {
     return spent.percentageOf(limit);
+  }
+
+  @Override
+  public boolean equals(Object other) {
+    return other instanceof BudgetLimit that
+        && category.equals(that.category)
+        && limit.equals(that.limit);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(category, limit);
+  }
+
+  @Override
+  public String toString() {
+    return "BudgetLimit[" + category + ", " + limit + "]";
   }
 }

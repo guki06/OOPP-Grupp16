@@ -13,7 +13,7 @@ class SavingsGoalTest {
 
   @Test
   void createsAValidGoal() {
-    var goal = new SavingsGoal("  Trip  ", TEN_THOUSAND);
+    var goal = SavingsGoal.of("  Trip  ", TEN_THOUSAND);
 
     assertEquals("Trip", goal.name());
     assertEquals(Amount.ZERO, goal.savedAmount());
@@ -21,19 +21,18 @@ class SavingsGoalTest {
 
   @Test
   void rejectsInvalidGoals() {
-    assertThrows(IllegalArgumentException.class, () -> new SavingsGoal(" ", TEN_THOUSAND));
-    assertThrows(IllegalArgumentException.class, () -> new SavingsGoal(null, TEN_THOUSAND));
-    assertThrows(
-        IllegalArgumentException.class, () -> new SavingsGoal("Trip", Amount.ofKronor(-1)));
-    assertThrows(IllegalArgumentException.class, () -> new SavingsGoal("Trip", Amount.ZERO));
+    assertThrows(IllegalArgumentException.class, () -> SavingsGoal.of(" ", TEN_THOUSAND));
+    assertThrows(IllegalArgumentException.class, () -> SavingsGoal.of(null, TEN_THOUSAND));
+    assertThrows(IllegalArgumentException.class, () -> SavingsGoal.of("Trip", Amount.ofKronor(-1)));
+    assertThrows(IllegalArgumentException.class, () -> SavingsGoal.of("Trip", Amount.ZERO));
     assertThrows(
         IllegalArgumentException.class,
-        () -> new SavingsGoal("Trip", TEN_THOUSAND, Amount.ofKronor(-1)));
+        () -> SavingsGoal.of("Trip", TEN_THOUSAND, Amount.ofKronor(-1)));
   }
 
   @Test
   void rejectsInvalidDeposits() {
-    var goal = new SavingsGoal("Trip", TEN_THOUSAND);
+    var goal = SavingsGoal.of("Trip", TEN_THOUSAND);
 
     assertThrows(IllegalArgumentException.class, () -> goal.deposit(Amount.ZERO));
     assertThrows(IllegalArgumentException.class, () -> goal.deposit(Amount.ofKronor(-5)));
@@ -42,7 +41,7 @@ class SavingsGoalTest {
 
   @Test
   void exampleScenarioFromTheIssue() {
-    var goal = new SavingsGoal("Trip", TEN_THOUSAND, Amount.ofKronor(2500));
+    var goal = SavingsGoal.of("Trip", TEN_THOUSAND, Amount.ofKronor(2500));
 
     assertEquals(25.0, goal.getProgressPercentage(), 1e-9);
     assertEquals(Amount.ofKronor(7500), goal.getRemainingAmount());
@@ -58,7 +57,7 @@ class SavingsGoalTest {
 
   @Test
   void savingMoreThanTheTargetCapsProgressAndRemaining() {
-    var goal = new SavingsGoal("Trip", TEN_THOUSAND).deposit(Amount.ofKronor(12_000));
+    var goal = SavingsGoal.of("Trip", TEN_THOUSAND).deposit(Amount.ofKronor(12_000));
 
     assertEquals(Amount.ofKronor(12_000), goal.savedAmount());
     assertEquals(100.0, goal.getProgressPercentage(), 1e-9);

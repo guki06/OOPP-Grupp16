@@ -84,7 +84,7 @@ public class TransactionsService {
     Amount amount = Amount.parseEntry(amountText, expense);
     Long categoryId = null;
     if (categoryName != null && !categoryName.isBlank()) {
-      categoryId = categories.findOrCreate(new Category(categoryName)).id();
+      categoryId = categories.findOrCreate(Category.of(categoryName)).id();
     }
     Transaction saved =
         repository.create(new TransactionDraft(LocalDate.now(clock), null, "", categoryId, amount));

@@ -32,7 +32,7 @@ public class BudgetService {
     if (categoryName == null || categoryName.isBlank()) {
       throw new IllegalArgumentException("Enter a category.");
     }
-    var limit = new BudgetLimit(new Category(categoryName), Amount.parsePositive(limitText));
+    var limit = BudgetLimit.of(Category.of(categoryName), Amount.parsePositive(limitText));
     repository.insertOrUpdate(limit.category(), limit.limit());
     budget.addLimit(limit);
     return limit;

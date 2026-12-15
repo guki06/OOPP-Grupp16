@@ -29,7 +29,7 @@ public class SavingsService {
    */
   public SavingsGoal createGoal(String name, String targetText)
       throws PersistenceException, IllegalArgumentException {
-    var goal = new SavingsGoal(name, Amount.parsePositive(targetText));
+    var goal = SavingsGoal.of(name, Amount.parsePositive(targetText));
     plan.checkCanAdd(goal);
     repository.insertOrUpdate(goal.name(), goal.targetAmount(), goal.savedAmount());
     plan.addGoal(goal);

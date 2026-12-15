@@ -10,8 +10,8 @@ import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
 
 class BudgetLimitTest {
-  private static final Category FOOD = new Category("Food");
-  private static final BudgetLimit FOOD_1000 = new BudgetLimit(FOOD, Amount.ofKronor(1000));
+  private static final Category FOOD = Category.of("Food");
+  private static final BudgetLimit FOOD_1000 = BudgetLimit.of(FOOD, Amount.ofKronor(1000));
 
   @Test
   void createsAValidLimit() {
@@ -21,8 +21,8 @@ class BudgetLimitTest {
 
   @Test
   void rejectsNegativeAndZeroLimits() {
-    assertThrows(IllegalArgumentException.class, () -> new BudgetLimit(FOOD, Amount.ofKronor(-1)));
-    assertThrows(IllegalArgumentException.class, () -> new BudgetLimit(FOOD, Amount.ZERO));
+    assertThrows(IllegalArgumentException.class, () -> BudgetLimit.of(FOOD, Amount.ofKronor(-1)));
+    assertThrows(IllegalArgumentException.class, () -> BudgetLimit.of(FOOD, Amount.ZERO));
   }
 
   @Test

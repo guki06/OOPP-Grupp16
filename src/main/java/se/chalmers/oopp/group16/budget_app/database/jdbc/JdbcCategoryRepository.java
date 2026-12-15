@@ -23,7 +23,7 @@ public class JdbcCategoryRepository implements CategoryRepository {
         var rows = statement.executeQuery("SELECT id, name FROM categories ORDER BY name_key")) {
       var categories = new ArrayList<CategoryEntry>();
       while (rows.next()) {
-        categories.add(new CategoryEntry(rows.getLong("id"), new Category(rows.getString("name"))));
+        categories.add(new CategoryEntry(rows.getLong("id"), Category.of(rows.getString("name"))));
       }
       return categories;
     } catch (SQLException ex) {
@@ -49,7 +49,7 @@ public class JdbcCategoryRepository implements CategoryRepository {
           if (!rows.next()) {
             throw new SQLException("Could not read the saved category");
           }
-          return new CategoryEntry(rows.getLong("id"), new Category(rows.getString("name")));
+          return new CategoryEntry(rows.getLong("id"), Category.of(rows.getString("name")));
         }
       }
     } catch (SQLException ex) {

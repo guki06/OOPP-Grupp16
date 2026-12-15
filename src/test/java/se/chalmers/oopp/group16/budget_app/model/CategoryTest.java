@@ -9,23 +9,23 @@ import org.junit.jupiter.api.Test;
 class CategoryTest {
   @Test
   void differentCapitalizationsResolveToTheSameMapEntry() {
-    var spending = Map.of(new Category("Food"), 100);
+    var spending = Map.of(Category.of("Food"), 100);
 
-    assertEquals(100, spending.get(new Category("food")));
+    assertEquals(100, spending.get(Category.of("food")));
   }
 
   @Test
   void trimsSurroundingWhitespaceAndKeepsCapitalization() {
-    var category = new Category(" \tGrOcErIeS\n");
+    var category = Category.of(" \tGrOcErIeS\n");
 
     assertEquals("GrOcErIeS", category.name());
-    assertEquals(new Category("Groceries"), category);
+    assertEquals(Category.of("Groceries"), category);
   }
 
   @Test
   void rejectsMissingOrBlankNames() {
-    assertThrows(IllegalArgumentException.class, () -> new Category(""));
-    assertThrows(IllegalArgumentException.class, () -> new Category(" \t\n "));
-    assertThrows(IllegalArgumentException.class, () -> new Category(null));
+    assertThrows(IllegalArgumentException.class, () -> Category.of(""));
+    assertThrows(IllegalArgumentException.class, () -> Category.of(" \t\n "));
+    assertThrows(IllegalArgumentException.class, () -> Category.of(null));
   }
 }

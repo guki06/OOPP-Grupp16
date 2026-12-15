@@ -44,13 +44,13 @@ public class Model {
   /** Creates a model from stored transactions, budget limits and savings goals. */
   public static Model defaultModel(
       List<Transaction> transactions, List<BudgetLimit> limits, List<SavingsGoal> goals) {
-    var ledger = new TransactionLedger(transactions);
+    var ledger = TransactionLedger.of(transactions);
     return new Model(
         NavigationModel.defaultModel(),
         ledger,
         new TransactionFilter(ledger, Clock.systemDefaultZone()),
         new Budget(ledger, limits),
-        new SavingsPlan(goals));
+        SavingsPlan.of(goals));
   }
 
   /** The page the user is on. */

@@ -24,7 +24,7 @@ public final class TestTransactions {
         LocalDate.parse(date),
         null,
         null,
-        category == null ? null : new Category(category),
+        category == null ? null : Category.of(category),
         Amount.fromMilliunits(milliunits));
   }
 
@@ -34,7 +34,7 @@ public final class TestTransactions {
         LocalDate.parse(date),
         null,
         null,
-        category == null ? null : new Category(category),
+        category == null ? null : Category.of(category),
         Amount.ofKronor(kronor));
   }
 

@@ -20,7 +20,7 @@ class TransactionLedgerTest {
 
   @Test
   void addsATransaction() {
-    var ledger = new TransactionLedger();
+    var ledger = TransactionLedger.empty();
 
     ledger.addTransaction(SALARY);
 
@@ -29,7 +29,7 @@ class TransactionLedgerTest {
 
   @Test
   void removesATransaction() {
-    var ledger = new TransactionLedger(List.of(SALARY, FOOD));
+    var ledger = TransactionLedger.of(List.of(SALARY, FOOD));
 
     ledger.removeTransaction(FOOD);
 
@@ -38,7 +38,7 @@ class TransactionLedgerTest {
 
   @Test
   void replacesATransactionWithTheSameId() {
-    var ledger = new TransactionLedger(List.of(SALARY, FOOD));
+    var ledger = TransactionLedger.of(List.of(SALARY, FOOD));
     Transaction cheaperFood = withId(2, "2026-12-05", "Food", -150);
 
     ledger.replaceTransaction(cheaperFood);
@@ -49,7 +49,7 @@ class TransactionLedgerTest {
 
   @Test
   void replacingAnUnknownTransactionFails() {
-    var ledger = new TransactionLedger(List.of(SALARY));
+    var ledger = TransactionLedger.of(List.of(SALARY));
 
     assertThrows(IllegalArgumentException.class, () -> ledger.replaceTransaction(FOOD));
     assertEquals(List.of(SALARY), ledger.getTransactions());
@@ -57,7 +57,7 @@ class TransactionLedgerTest {
 
   @Test
   void rejectsDuplicateIds() {
-    var ledger = new TransactionLedger(List.of(SALARY));
+    var ledger = TransactionLedger.of(List.of(SALARY));
 
     assertThrows(
         IllegalArgumentException.class,
@@ -67,14 +67,14 @@ class TransactionLedgerTest {
 
   @Test
   void balanceIsIncomeMinusExpenses() {
-    var ledger = new TransactionLedger(List.of(SALARY, FOOD, RENT));
+    var ledger = TransactionLedger.of(List.of(SALARY, FOOD, RENT));
 
     assertEquals(kronor(300), ledger.getBalance());
   }
 
   @Test
   void recentTransactionsAreNewestFirst() {
-    var ledger = new TransactionLedger(List.of(SALARY, FOOD, RENT));
+    var ledger = TransactionLedger.of(List.of(SALARY, FOOD, RENT));
 
     assertEquals(List.of(FOOD, RENT), ledger.getRecentTransactions(2));
     assertEquals(List.of(FOOD, RENT), ledger.getRecentExpenses(5));
@@ -85,21 +85,21 @@ class TransactionLedgerTest {
   void sameDayTransactionsAreOrderedByNewestId() {
     Transaction first = withId(10, "2026-12-05", null, -1);
     Transaction second = withId(11, "2026-12-05", null, -2);
-    var ledger = new TransactionLedger(List.of(first, second));
+    var ledger = TransactionLedger.of(List.of(first, second));
 
     assertEquals(List.of(second, first), ledger.getTransactions());
   }
 
   @Test
   void filtersByCategory() {
-    var ledger = new TransactionLedger(List.of(SALARY, FOOD, RENT));
+    var ledger = TransactionLedger.of(List.of(SALARY, FOOD, RENT));
 
-    assertEquals(List.of(FOOD), ledger.getTransactions(new Category("food")));
+    assertEquals(List.of(FOOD), ledger.getTransactions(Category.of("food")));
   }
 
   @Test
   void filtersByDateRange() {
-    var ledger = new TransactionLedger(List.of(SALARY, FOOD, RENT));
+    var ledger = TransactionLedger.of(List.of(SALARY, FOOD, RENT));
 
     assertEquals(
         List.of(FOOD, RENT),
@@ -108,17 +108,17 @@ class TransactionLedgerTest {
 
   @Test
   void filteringKeepsTheCompleteHistory() {
-    var ledger = new TransactionLedger(List.of(SALARY, FOOD, RENT));
+    var ledger = TransactionLedger.of(List.of(SALARY, FOOD, RENT));
 
     ledger.getTransactions(DateRange.TODAY, LocalDate.of(2026, 12, 5));
-    ledger.getTransactions(new Category("Food"));
+    ledger.getTransactions(Category.of("Food"));
 
     assertEquals(3, ledger.getTransactions().size());
   }
 
   @Test
   void emptyLedger() {
-    var ledger = new TransactionLedger();
+    var ledger = TransactionLedger.empty();
 
     assertTrue(ledger.isEmpty());
     assertEquals(Amount.ZERO, ledger.getBalance());
@@ -127,7 +127,7 @@ class TransactionLedgerTest {
 
   @Test
   void notifiesObserversWhenTransactionsChange() {
-    var ledger = new TransactionLedger();
+    var ledger = TransactionLedger.empty();
     var received = new ArrayList<List<Transaction>>();
     ledger.onChange(received::add);
 
@@ -140,7 +140,7 @@ class TransactionLedgerTest {
 
   @Test
   void unsubscribedObserversReceiveNoUpdates() {
-    var ledger = new TransactionLedger();
+    var ledger = TransactionLedger.empty();
     var received = new ArrayList<List<Transaction>>();
     var subscription = ledger.onChange(received::add);
 

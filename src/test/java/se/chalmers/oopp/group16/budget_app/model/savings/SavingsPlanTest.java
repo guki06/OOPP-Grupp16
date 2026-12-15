@@ -17,9 +17,9 @@ class SavingsPlanTest {
 
   @BeforeEach
   void setUp() {
-    plan = new SavingsPlan();
-    trip = new SavingsGoal("Trip", Amount.ofKronor(10_000));
-    laptop = new SavingsGoal("Laptop", Amount.ofKronor(8_000), Amount.ofKronor(1_000));
+    plan = SavingsPlan.empty();
+    trip = SavingsGoal.of("Trip", Amount.ofKronor(10_000));
+    laptop = SavingsGoal.of("Laptop", Amount.ofKronor(8_000), Amount.ofKronor(1_000));
     plan.addGoal(trip);
     plan.addGoal(laptop);
   }
@@ -59,10 +59,10 @@ class SavingsPlanTest {
     assertThrows(IllegalArgumentException.class, () -> plan.deposit(trip, Amount.ZERO));
     assertThrows(
         IllegalArgumentException.class,
-        () -> plan.deposit(new SavingsGoal("Unknown", Amount.ofKronor(1)), Amount.ofKronor(1)));
+        () -> plan.deposit(SavingsGoal.of("Unknown", Amount.ofKronor(1)), Amount.ofKronor(1)));
     assertThrows(
         IllegalArgumentException.class,
-        () -> plan.addGoal(new SavingsGoal("trip", Amount.ofKronor(1))));
+        () -> plan.addGoal(SavingsGoal.of("trip", Amount.ofKronor(1))));
 
     assertEquals(List.of(trip, laptop), plan.getGoals());
     assertTrue(received.isEmpty());
@@ -83,24 +83,24 @@ class SavingsPlanTest {
 
   @Test
   void startsWithStoredGoals() {
-    var restored = new SavingsPlan(List.of(trip, laptop));
+    var restored = SavingsPlan.of(List.of(trip, laptop));
 
     assertEquals(List.of(trip, laptop), restored.getGoals());
   }
 
   @Test
   void rejectsStoredGoalsWithTheSameName() {
-    var copy = new SavingsGoal("TRIP", Amount.ofKronor(1));
+    var copy = SavingsGoal.of("TRIP", Amount.ofKronor(1));
 
-    assertThrows(IllegalArgumentException.class, () -> new SavingsPlan(List.of(trip, copy)));
+    assertThrows(IllegalArgumentException.class, () -> SavingsPlan.of(List.of(trip, copy)));
   }
 
   @Test
   void checkCanAddDoesNotChangeThePlan() {
-    plan.checkCanAdd(new SavingsGoal("Bike", Amount.ofKronor(3_000)));
+    plan.checkCanAdd(SavingsGoal.of("Bike", Amount.ofKronor(3_000)));
     assertThrows(
         IllegalArgumentException.class,
-        () -> plan.checkCanAdd(new SavingsGoal("laptop", Amount.ofKronor(1))));
+        () -> plan.checkCanAdd(SavingsGoal.of("laptop", Amount.ofKronor(1))));
 
     assertEquals(List.of(trip, laptop), plan.getGoals());
   }
@@ -116,7 +116,7 @@ class SavingsPlanTest {
 
   @Test
   void replaceGoalRejectsAGoalWithAnotherName() {
-    var other = new SavingsGoal("Bike", Amount.ofKronor(3_000));
+    var other = SavingsGoal.of("Bike", Amount.ofKronor(3_000));
 
     assertThrows(IllegalArgumentException.class, () -> plan.replaceGoal(trip, other));
     assertEquals(List.of(trip, laptop), plan.getGoals());
@@ -124,7 +124,7 @@ class SavingsPlanTest {
 
   @Test
   void requireGoalRejectsAGoalThatIsNotInThePlan() {
-    var removed = new SavingsGoal("Bike", Amount.ofKronor(3_000));
+    var removed = SavingsGoal.of("Bike", Amount.ofKronor(3_000));
 
     assertEquals(trip, plan.requireGoal(trip));
     assertThrows(IllegalArgumentException.class, () -> plan.requireGoal(removed));

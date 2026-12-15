@@ -38,7 +38,7 @@ class CategoryBreakdownTest {
             List.of(expense("2026-12-01", "Food", 100), expense("2026-12-02", "Rent", 400)));
 
     CategoryTotal largest = breakdown.largest().orElseThrow();
-    assertEquals(Optional.of(new Category("Rent")), largest.category());
+    assertEquals(Optional.of(Category.of("Rent")), largest.category());
     assertEquals(kronor(400), largest.spent());
   }
 
@@ -63,7 +63,7 @@ class CategoryBreakdownTest {
         new CategoryBreakdown(
             List.of(expense("2026-12-01", "Travel", 100), expense("2026-12-02", "Books", 100)));
 
-    assertEquals(Optional.of(new Category("Books")), breakdown.largest().orElseThrow().category());
+    assertEquals(Optional.of(Category.of("Books")), breakdown.largest().orElseThrow().category());
     assertEquals(50.0, breakdown.totals().get(1).percentage(), 1e-9);
   }
 

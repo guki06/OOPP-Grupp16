@@ -18,7 +18,7 @@ class TransactionFilterTest {
   void showsOnlyTheChosenRangeButLeavesTheLedgerWhole() {
     Transaction today = withId(1, "2026-12-10", null, -10);
     Transaction lastMonth = withId(2, "2026-11-20", null, -20);
-    var ledger = new TransactionLedger(List.of(today, lastMonth));
+    var ledger = TransactionLedger.of(List.of(today, lastMonth));
     var filter = new TransactionFilter(ledger, DEC_10);
 
     filter.setDateRange(DateRange.THIS_MONTH);
@@ -29,7 +29,7 @@ class TransactionFilterTest {
 
   @Test
   void notifiesWhenTheRangeOrTheLedgerChanges() {
-    var ledger = new TransactionLedger();
+    var ledger = TransactionLedger.empty();
     var filter = new TransactionFilter(ledger, DEC_10);
     var received = new ArrayList<List<Transaction>>();
     filter.onVisibleTransactionsChange(received::add);

@@ -128,7 +128,7 @@ public class JdbcTransactionRepository implements TransactionRepository {
         LocalDate.parse(rows.getString("date")),
         rows.getString("account"),
         rows.getString("notes"),
-        category == null ? null : new Category(category),
+        category == null ? null : Category.of(category),
         Amount.fromMilliunits(rows.getLong("amount_milliunits")));
   }
 

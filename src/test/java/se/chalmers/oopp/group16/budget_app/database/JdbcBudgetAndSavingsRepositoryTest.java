@@ -38,49 +38,49 @@ class JdbcBudgetAndSavingsRepositoryTest {
 
   @Test
   void savedLimitsAreReadBackOrderedByCategory() throws Exception {
-    limits.insertOrUpdate(new Category("Rent"), Amount.ofKronor(5000));
-    limits.insertOrUpdate(new Category("Food"), Amount.ofKronor(2000));
+    limits.insertOrUpdate(Category.of("Rent"), Amount.ofKronor(5000));
+    limits.insertOrUpdate(Category.of("Food"), Amount.ofKronor(2000));
 
     assertEquals(
         List.of(
-            new BudgetLimit(new Category("Food"), Amount.ofKronor(2000)),
-            new BudgetLimit(new Category("Rent"), Amount.ofKronor(5000))),
+            BudgetLimit.of(Category.of("Food"), Amount.ofKronor(2000)),
+            BudgetLimit.of(Category.of("Rent"), Amount.ofKronor(5000))),
         limits.findAll());
   }
 
   @Test
   void savingALimitCreatesItsCategory() throws Exception {
-    limits.insertOrUpdate(new Category("Travel"), Amount.ofKronor(800));
+    limits.insertOrUpdate(Category.of("Travel"), Amount.ofKronor(800));
 
     assertEquals(
-        List.of(new Category("Travel")),
+        List.of(Category.of("Travel")),
         categories.findAll().stream().map(entry -> entry.category()).toList());
   }
 
   @Test
   void savingALimitForTheSameCategoryReplacesIt() throws Exception {
-    limits.insertOrUpdate(new Category("Food"), Amount.ofKronor(2000));
-    limits.insertOrUpdate(new Category("food"), Amount.ofKronor(2500));
+    limits.insertOrUpdate(Category.of("Food"), Amount.ofKronor(2000));
+    limits.insertOrUpdate(Category.of("food"), Amount.ofKronor(2500));
 
     assertEquals(
-        List.of(new BudgetLimit(new Category("Food"), Amount.ofKronor(2500))), limits.findAll());
+        List.of(BudgetLimit.of(Category.of("Food"), Amount.ofKronor(2500))), limits.findAll());
   }
 
   @Test
   void deletingALimitKeepsTheOthers() throws Exception {
-    limits.insertOrUpdate(new Category("Food"), Amount.ofKronor(2000));
-    limits.insertOrUpdate(new Category("Rent"), Amount.ofKronor(5000));
+    limits.insertOrUpdate(Category.of("Food"), Amount.ofKronor(2000));
+    limits.insertOrUpdate(Category.of("Rent"), Amount.ofKronor(5000));
 
-    limits.deleteByKey(new Category("FOOD").matchingKey());
+    limits.deleteByKey(Category.of("FOOD").matchingKey());
 
     assertEquals(
-        List.of(new BudgetLimit(new Category("Rent"), Amount.ofKronor(5000))), limits.findAll());
+        List.of(BudgetLimit.of(Category.of("Rent"), Amount.ofKronor(5000))), limits.findAll());
   }
 
   @Test
   void savedGoalsAreReadBackInCreationOrder() throws Exception {
-    var trip = new SavingsGoal("Trip", Amount.ofKronor(10_000));
-    var bike = new SavingsGoal("Bike", Amount.ofKronor(3000), Amount.ofKronor(500));
+    var trip = SavingsGoal.of("Trip", Amount.ofKronor(10_000));
+    var bike = SavingsGoal.of("Bike", Amount.ofKronor(3000), Amount.ofKronor(500));
     goals.insertOrUpdate(trip.name(), trip.targetAmount(), trip.savedAmount());
     goals.insertOrUpdate(bike.name(), bike.targetAmount(), bike.savedAmount());
 
@@ -89,7 +89,7 @@ class JdbcBudgetAndSavingsRepositoryTest {
 
   @Test
   void savingAGoalWithTheSameNameUpdatesIt() throws Exception {
-    var trip = new SavingsGoal("Trip", Amount.ofKronor(10_000));
+    var trip = SavingsGoal.of("Trip", Amount.ofKronor(10_000));
     goals.insertOrUpdate(trip.name(), trip.targetAmount(), trip.savedAmount());
 
     var afterDeposit = trip.deposit(Amount.ofKronor(1500));
@@ -101,7 +101,7 @@ class JdbcBudgetAndSavingsRepositoryTest {
 
   @Test
   void deletingAGoalRemovesIt() throws Exception {
-    var trip = new SavingsGoal("Trip", Amount.ofKronor(10_000));
+    var trip = SavingsGoal.of("Trip", Amount.ofKronor(10_000));
     goals.insertOrUpdate(trip.name(), trip.targetAmount(), trip.savedAmount());
 
     goals.deleteByKey(trip.nameKey());

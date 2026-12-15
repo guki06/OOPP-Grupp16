@@ -36,8 +36,8 @@ public class JdbcBudgetLimitRepository implements BudgetLimitRepository {
       var limits = new ArrayList<BudgetLimit>();
       while (rows.next()) {
         limits.add(
-            new BudgetLimit(
-                new Category(rows.getString("name")),
+            BudgetLimit.of(
+                Category.of(rows.getString("name")),
                 Amount.fromMilliunits(rows.getLong("limit_milliunits"))));
       }
       return limits;
