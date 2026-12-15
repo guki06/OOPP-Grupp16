@@ -144,7 +144,8 @@ public class TransactionsService {
     }
   }
 
-  private TransactionDraft toDraft(TransactionInput input, Amount amount, String account) {
+  private TransactionDraft toDraft(TransactionInput input, Amount amount, String account)
+      throws IllegalArgumentException {
     if (input.date() == null) {
       throw new IllegalArgumentException("Choose a date.");
     }
