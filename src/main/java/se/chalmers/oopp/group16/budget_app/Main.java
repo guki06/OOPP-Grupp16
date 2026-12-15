@@ -51,6 +51,7 @@ public class Main extends Application {
   public void start(Stage stage) {
     var layout = new MainLayout(logger, model, services);
     var scene = new Scene(layout);
+    scene.getStylesheets().add(Main.class.getResource("view/styles/app.css").toExternalForm());
     stage.setScene(scene);
     stage.setTitle("Budget App");
     stage.show();
