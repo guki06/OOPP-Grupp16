@@ -13,11 +13,11 @@ import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.service.Services;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
-import se.chalmers.oopp.group16.budget_app.view.utils.MoneyFormatter;
-import se.chalmers.oopp.group16.budget_app.view.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.view.pages.home.CategoryRow;
 import se.chalmers.oopp.group16.budget_app.view.pages.home.ListCard;
 import se.chalmers.oopp.group16.budget_app.view.pages.home.TransactionRow;
+import se.chalmers.oopp.group16.budget_app.view.utils.MoneyFormatter;
+import se.chalmers.oopp.group16.budget_app.view.utils.ViewLoader;
 
 /**
  * Controller for the home page: a summary of this month, the categories with the most spending, and
