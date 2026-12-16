@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import se.chalmers.oopp.group16.budget_app.view.components.Icon?>
+
+<fx:root type="HBox" styleClass="savings-row"
+         xmlns="http://javafx.com/javafx"
+         xmlns:fx="http://javafx.com/fxml">
+    <Label fx:id="nameLabel" styleClass="savings-name-column" />
+    <HBox fx:id="barArea" HBox.hgrow="ALWAYS" prefWidth="0" minWidth="80"
+          alignment="CENTER_LEFT">
+        <ProgressBar fx:id="progressBar" styleClass="goal-bar" minWidth="0" />
+    </HBox>
+    <HBox styleClass="savings-amount-column" alignment="CENTER_LEFT">
+        <Label fx:id="savedLabel" styleClass="goal-saved" minWidth="-Infinity" />
+        <Label fx:id="targetLabel" minWidth="-Infinity" />
+    </HBox>
+    <HBox styleClass="savings-deposit-column" alignment="CENTER_LEFT">
+        <HBox fx:id="depositBox" spacing="6" HBox.hgrow="ALWAYS">
+            <TextField fx:id="depositField" promptText="kr" HBox.hgrow="ALWAYS"
+                       prefColumnCount="4" minWidth="0"
+                       onAction="#handleDeposit" />
+            <Button text="Deposit" styleClass="primary" minWidth="-Infinity"
+                    onAction="#handleDeposit" />
+        </HBox>
+        <Label fx:id="reachedLabel" text="Goal reached" styleClass="goal-reached"
+               minWidth="-Infinity" />
+    </HBox>
+    <Button fx:id="removeButton" styleClass="savings-remove-column, icon-button"
+            onAction="#handleRemove">
+        <graphic>
+            <Group>
+                <Icon fx:factory="delete" scaleX="0.75" scaleY="0.75" />
+            </Group>
+        </graphic>
+    </Button>
+</fx:root>

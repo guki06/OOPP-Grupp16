@@ -185,3 +185,114 @@
 .button.primary:hover {
     -fx-background-color: -app-green-dark;
 }
+
+/* Savings goals table */
+.savings-table {
+    -fx-background-color: -app-surface;
+    -fx-background-radius: 16;
+    -fx-border-color: -app-divider;
+    -fx-border-radius: 16;
+}
+
+.savings-table .scroll-pane,
+.savings-table .scroll-pane > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.savings-row {
+    -fx-spacing: 16;
+    -fx-alignment: center-left;
+    -fx-padding: 12 18 12 18;
+    -fx-border-color: -app-divider transparent transparent transparent;
+}
+
+.savings-empty {
+    -fx-padding: 12 18 16 18;
+    -fx-text-fill: -app-muted;
+    -fx-border-color: -app-divider transparent transparent transparent;
+    -fx-max-width: infinity;
+}
+
+.savings-header {
+    -fx-padding: 10 18 10 18;
+    -fx-border-color: transparent;
+}
+
+.savings-header .label {
+    -fx-text-fill: -app-muted;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+/*
+ * Only the bar grows. Once it is at its minimum, the goal name and the deposit field give way
+ * before the table scrolls. Amounts and buttons never shrink.
+ */
+.savings-name-column {
+    -fx-min-width: 80;
+    -fx-pref-width: 140;
+    -fx-max-width: 140;
+}
+
+.savings-amount-column {
+    -fx-min-width: 190;
+    -fx-pref-width: 190;
+    -fx-max-width: 190;
+}
+
+.savings-deposit-column {
+    -fx-min-width: 140;
+    -fx-pref-width: 196;
+    -fx-max-width: 196;
+}
+
+.savings-remove-column {
+    -fx-min-width: 38;
+    -fx-pref-width: 38;
+    -fx-max-width: 38;
+}
+
+.icon-button {
+    -fx-background-color: -app-surface;
+    -fx-background-radius: 8;
+    -fx-border-color: #cfd8d4;
+    -fx-border-radius: 8;
+    -fx-padding: 8;
+    -fx-cursor: hand;
+}
+
+.icon-button:hover {
+    -fx-background-color: #f2f5f4;
+}
+
+.icon-button .icon {
+    -fx-fill: transparent;
+    -fx-stroke: #1d2522;
+    -fx-stroke-width: 1.5;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+.goal-saved {
+    -fx-font-weight: bold;
+}
+
+.goal-reached {
+    -fx-text-fill: -app-green;
+    -fx-font-weight: bold;
+}
+
+.goal-bar > .track {
+    -fx-background-color: -app-green-light;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+}
+
+.goal-bar > .bar {
+    -fx-background-color: -app-green;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+    -fx-padding: 7;
+}

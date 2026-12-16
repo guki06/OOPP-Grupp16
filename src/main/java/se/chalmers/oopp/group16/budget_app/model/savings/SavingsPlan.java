@@ -1,8 +1,10 @@
 package se.chalmers.oopp.group16.budget_app.model.savings;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
+import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.utils.observers.ObservableList;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 
@@ -34,6 +36,28 @@ public class SavingsPlan {
   /** Returns a snapshot of the goals, in the order they were added. */
   public List<SavingsGoal> getGoals() {
     return List.copyOf(goals.get());
+  }
+
+  /** Returns a snapshot of the goals, sorted by {@code order}. */
+  public List<SavingsGoal> getGoals(Comparator<SavingsGoal> order) {
+    Objects.requireNonNull(order, "order");
+    return goals.get().stream().sorted(order).toList();
+  }
+
+  /**
+   * The target of {@code goal} as a share of the largest target in the plan, from 0 to 1. Lets
+   * goals be drawn at sizes that compare with each other.
+   *
+   * @throws IllegalArgumentException if the goal is not in the plan
+   */
+  public double getTargetShare(SavingsGoal goal) throws IllegalArgumentException {
+    requireGoal(goal);
+    Amount largest =
+        goals.get().stream()
+            .map(SavingsGoal::targetAmount)
+            .max(Comparator.naturalOrder())
+            .orElseThrow();
+    return goal.targetAmount().percentageOf(largest) / 100;
   }
 
   /**
