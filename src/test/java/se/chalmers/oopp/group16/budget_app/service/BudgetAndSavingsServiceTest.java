@@ -18,10 +18,10 @@ import se.chalmers.oopp.group16.budget_app.model.transactions.TestTransactions;
 import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionLedger;
 import se.chalmers.oopp.group16.budget_app.repository.BudgetLimitRepository;
-import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.repository.SavingsGoalRepository;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository.TransactionDraft;
+import se.chalmers.oopp.group16.budget_app.utils.PersistenceException;
 
 class BudgetAndSavingsServiceTest {
   /** Keeps limits in memory and can be told to fail, to test that the model stays unchanged. */

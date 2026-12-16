@@ -4,8 +4,8 @@ import java.util.Objects;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.savings.SavingsGoal;
 import se.chalmers.oopp.group16.budget_app.model.savings.SavingsPlan;
-import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.repository.SavingsGoalRepository;
+import se.chalmers.oopp.group16.budget_app.utils.PersistenceException;
 
 /**
  * Loads the savings page's model and turns user input into savings operations. Validation errors

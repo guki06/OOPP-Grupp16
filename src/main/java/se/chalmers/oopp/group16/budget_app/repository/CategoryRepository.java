@@ -2,6 +2,7 @@ package se.chalmers.oopp.group16.budget_app.repository;
 
 import java.util.List;
 import se.chalmers.oopp.group16.budget_app.model.Category;
+import se.chalmers.oopp.group16.budget_app.utils.PersistenceException;
 
 /** Stores the categories that transactions and budget limits refer to. */
 public interface CategoryRepository {

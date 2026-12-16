@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
+import se.chalmers.oopp.group16.budget_app.utils.PersistenceException;
 
 /**
  * Stores transactions. The services depend on this interface, not on SQLite, so the domain and the

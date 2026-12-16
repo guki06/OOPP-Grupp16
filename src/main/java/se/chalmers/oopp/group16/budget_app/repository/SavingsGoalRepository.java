@@ -3,6 +3,7 @@ package se.chalmers.oopp.group16.budget_app.repository;
 import java.util.List;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.savings.SavingsGoal;
+import se.chalmers.oopp.group16.budget_app.utils.PersistenceException;
 
 /**
  * Stores the goals of the {@link se.chalmers.oopp.group16.budget_app.model.savings.SavingsPlan}. A
