@@ -1,5 +1,6 @@
 package se.chalmers.oopp.group16.budget_app.model.budget;
 
+import java.time.Clock;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Objects;
@@ -14,23 +15,25 @@ import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 
 /**
  * Monthly spending limits per category, evaluated against a transaction ledger. Only expenses in
- * the given month count towards a limit.
+ * the given month count towards a limit; the current month comes from the clock.
  */
 public class Budget {
   private final TransactionLedger ledger;
+  private final Clock clock;
   private final ObservableList<BudgetLimit> limits = new ObservableList<>();
 
   /** Creates a budget without limits that evaluates spending in {@code ledger}. */
-  public Budget(TransactionLedger ledger) {
-    this(ledger, List.of());
+  public Budget(TransactionLedger ledger, Clock clock) {
+    this(ledger, clock, List.of());
   }
 
   /**
    * Creates a budget with stored limits, for example loaded from the database. A later limit for
    * the same category replaces an earlier one.
    */
-  public Budget(TransactionLedger ledger, List<BudgetLimit> initialLimits) {
+  public Budget(TransactionLedger ledger, Clock clock, List<BudgetLimit> initialLimits) {
     this.ledger = Objects.requireNonNull(ledger, "ledger");
+    this.clock = Objects.requireNonNull(clock, "clock");
     initialLimits.forEach(this::addLimit);
   }
 
@@ -69,6 +72,11 @@ public class Budget {
             .filter(transaction -> transaction.belongsTo(month))
             .toList();
     return new CategoryBreakdown(inMonth).spentOn(category);
+  }
+
+  /** The amount spent in {@code category} during the current month, as a positive amount. */
+  public Amount getSpentThisMonth(Category category) {
+    return getSpent(category, YearMonth.now(clock));
   }
 
   /** Notifies {@code listener} when a limit or any transaction changes. */

@@ -6,7 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static se.chalmers.oopp.group16.budget_app.model.transactions.TestTransactions.kronor;
 import static se.chalmers.oopp.group16.budget_app.model.transactions.TestTransactions.withId;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.YearMonth;
+import java.time.ZoneOffset;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,6 +21,7 @@ class BudgetTest {
   private static final YearMonth DECEMBER = YearMonth.of(2026, 12);
   private static final Category FOOD = Category.of("Food");
   private static final Category TRANSPORT = Category.of("Transport");
+  private static final Clock MID_DECEMBER = clockAt("2026-12-15T12:00:00Z");
 
   private TransactionLedger ledger;
   private Budget budget;
@@ -32,8 +36,19 @@ class BudgetTest {
                 withId(3, "2026-12-04", "Transport", -100),
                 withId(4, "2026-12-01", "Food", 50),
                 withId(5, "2026-11-30", "Food", -999)));
-    budget = new Budget(ledger);
+    budget = new Budget(ledger, MID_DECEMBER);
     budget.addLimit(BudgetLimit.of(FOOD, kronor(1000)));
+  }
+
+  private static Clock clockAt(String instant) {
+    return Clock.fixed(Instant.parse(instant), ZoneOffset.UTC);
+  }
+
+  @Test
+  void spentThisMonthFollowsTheClock() {
+    assertEquals(kronor(500), budget.getSpentThisMonth(FOOD));
+    assertEquals(
+        kronor(999), new Budget(ledger, clockAt("2026-11-15T12:00:00Z")).getSpentThisMonth(FOOD));
   }
 
   @Test
@@ -103,6 +118,7 @@ class BudgetTest {
     var restored =
         new Budget(
             ledger,
+            MID_DECEMBER,
             List.of(
                 BudgetLimit.of(FOOD, kronor(1000)),
                 BudgetLimit.of(TRANSPORT, kronor(400)),

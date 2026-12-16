@@ -1,5 +1,6 @@
 package se.chalmers.oopp.group16.budget_app.service;
 
+import java.time.Clock;
 import java.util.Objects;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
@@ -18,10 +19,13 @@ import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository;
 public class BudgetService {
   private final BudgetLimitRepository limits;
   private final TransactionRepository transactions;
+  private final Clock clock;
 
-  public BudgetService(BudgetLimitRepository limits, TransactionRepository transactions) {
+  public BudgetService(
+      BudgetLimitRepository limits, TransactionRepository transactions, Clock clock) {
     this.limits = Objects.requireNonNull(limits, "limits");
     this.transactions = Objects.requireNonNull(transactions, "transactions");
+    this.clock = Objects.requireNonNull(clock, "clock");
   }
 
   /**
@@ -30,7 +34,7 @@ public class BudgetService {
    * @throws PersistenceException if the data could not be read
    */
   public Budget loadBudget() throws PersistenceException {
-    return new Budget(TransactionLedger.of(transactions.findAll()), limits.findAll());
+    return new Budget(TransactionLedger.of(transactions.findAll()), clock, limits.findAll());
   }
 
   /**

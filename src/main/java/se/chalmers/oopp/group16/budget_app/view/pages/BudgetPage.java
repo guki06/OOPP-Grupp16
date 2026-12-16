@@ -1,6 +1,5 @@
 package se.chalmers.oopp.group16.budget_app.view.pages;
 
-import java.time.YearMonth;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -97,9 +96,10 @@ public class BudgetPage extends AnchorPane {
       limitsList.getChildren().add(new Label("No category limits have been added."));
       return;
     }
-    YearMonth month = YearMonth.now();
     for (BudgetLimit limit : budget.getLimits()) {
-      limitsList.getChildren().add(createLimitRow(limit, budget.getSpent(limit.category(), month)));
+      limitsList
+          .getChildren()
+          .add(createLimitRow(limit, budget.getSpentThisMonth(limit.category())));
     }
   }
 

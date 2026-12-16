@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Clock;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
@@ -85,11 +86,11 @@ class BudgetAndSavingsServiceTest {
     }
   }
 
-  private final Budget budget = new Budget(TransactionLedger.empty());
+  private final Budget budget = new Budget(TransactionLedger.empty(), Clock.systemUTC());
   private final FakeLimitRepository limitRepository = new FakeLimitRepository();
   private final List<Transaction> storedTransactions = new ArrayList<>();
   private final BudgetService budgetService =
-      new BudgetService(limitRepository, new StoredTransactions());
+      new BudgetService(limitRepository, new StoredTransactions(), Clock.systemUTC());
 
   private final SavingsPlan plan = SavingsPlan.empty();
   private final FakeGoalRepository goalRepository = new FakeGoalRepository();
