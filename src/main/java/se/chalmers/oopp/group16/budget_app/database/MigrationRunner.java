@@ -53,8 +53,7 @@ public class MigrationRunner {
           throw new SQLException("Unsupported schema version: " + version);
         }
         if (targetVersion < version || targetVersion > LATEST_VERSION) {
-          throw new SQLException(
-              "Cannot migrate from version " + version + " to " + targetVersion);
+          throw new SQLException("Cannot migrate from version " + version + " to " + targetVersion);
         }
         registerFunctions(connection);
         for (var migration : MIGRATIONS) {
@@ -88,13 +87,13 @@ public class MigrationRunner {
 
   /** A migration whose files are paths under {@code migrations/}. */
   private static Migration migration(int version, String... files) {
-    return new Migration(
-        version, Arrays.stream(files).map(file -> "migrations/" + file).toList());
+    return new Migration(version, Arrays.stream(files).map(file -> "migrations/" + file).toList());
   }
 
   /**
-   * Gives migration SQL Java's Unicode-aware string handling, since SQLite's trim() and lower() only
-   * handle spaces and ASCII. These are only needed while migrating, so they live on this connection.
+   * Gives migration SQL Java's Unicode-aware string handling, since SQLite's trim() and lower()
+   * only handle spaces and ASCII. These are only needed while migrating, so they live on this
+   * connection.
    */
   private static void registerFunctions(Connection connection) throws SQLException {
     registerStringFunction(connection, "unicode_strip", String::strip);
