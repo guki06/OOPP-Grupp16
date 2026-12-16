@@ -1,4 +1,4 @@
-package se.chalmers.oopp.group16.budget_app.view;
+package se.chalmers.oopp.group16.budget_app.view.utils;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;

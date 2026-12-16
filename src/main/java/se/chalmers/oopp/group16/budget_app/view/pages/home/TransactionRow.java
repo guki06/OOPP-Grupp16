@@ -4,9 +4,9 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
-import se.chalmers.oopp.group16.budget_app.view.DateFormatter;
-import se.chalmers.oopp.group16.budget_app.view.MoneyFormatter;
-import se.chalmers.oopp.group16.budget_app.view.ViewLoader;
+import se.chalmers.oopp.group16.budget_app.view.utils.DateFormatter;
+import se.chalmers.oopp.group16.budget_app.view.utils.MoneyFormatter;
+import se.chalmers.oopp.group16.budget_app.view.utils.ViewLoader;
 
 /** One transaction in a list on the home page: its category, date and amount. */
 public class TransactionRow extends HBox {

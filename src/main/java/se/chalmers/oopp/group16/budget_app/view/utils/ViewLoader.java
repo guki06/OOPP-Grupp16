@@ -1,4 +1,4 @@
-package se.chalmers.oopp.group16.budget_app.view;
+package se.chalmers.oopp.group16.budget_app.view.utils;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;

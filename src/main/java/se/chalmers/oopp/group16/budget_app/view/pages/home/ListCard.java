@@ -9,7 +9,7 @@ import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.Separator;
 import javafx.scene.layout.VBox;
-import se.chalmers.oopp.group16.budget_app.view.ViewLoader;
+import se.chalmers.oopp.group16.budget_app.view.utils.ViewLoader;
 
 /**
  * A card on the home page with a title, an optional "View all" link, an optional header node under
