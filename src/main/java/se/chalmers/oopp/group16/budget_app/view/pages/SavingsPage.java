@@ -1,27 +1,31 @@
 package se.chalmers.oopp.group16.budget_app.view.pages;
 
+import java.util.Comparator;
+import java.util.List;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
 import se.chalmers.oopp.group16.budget_app.model.savings.SavingsGoal;
 import se.chalmers.oopp.group16.budget_app.model.savings.SavingsPlan;
 import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.service.Services;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
-import se.chalmers.oopp.group16.budget_app.view.utils.MoneyFormatter;
+import se.chalmers.oopp.group16.budget_app.view.components.NewGoalDialog;
+import se.chalmers.oopp.group16.budget_app.view.components.SavingsGoalRow;
 import se.chalmers.oopp.group16.budget_app.view.utils.ViewLoader;
 
-/** Controller for the savings page. Validation and progress live in {@link SavingsGoal}. */
-public class SavingsPage extends GridPane {
-  @FXML private TextField goalNameField;
-  @FXML private TextField targetAmountField;
-  @FXML private TextField depositField;
+/**
+ * Controller for the savings page: a table of goals, largest target first. Validation, progress and
+ * how the goals compare in size come from {@link SavingsPlan} and {@link SavingsGoal}.
+ */
+public class SavingsPage extends VBox {
+  private static final Comparator<SavingsGoal> LARGEST_TARGET_FIRST =
+      Comparator.comparing(SavingsGoal::targetAmount, Comparator.reverseOrder());
+
   @FXML private Label message;
-  @FXML private ListView<SavingsGoal> goalsListView;
+  @FXML private VBox goalsList;
 
   private final ILogger logger;
   private final Services services;
@@ -36,7 +40,7 @@ public class SavingsPage extends GridPane {
 
   @FXML
   private void initialize() {
-    goalsListView.setCellFactory(listView -> new GoalCell());
+    message.managedProperty().bind(message.textProperty().isNotEmpty());
     sceneProperty()
         .addListener(
             (property, oldScene, newScene) -> {
@@ -49,54 +53,15 @@ public class SavingsPage extends GridPane {
   }
 
   @FXML
-  private void handleAddGoal() {
+  private void handleNewGoal() {
     if (plan == null) {
       return;
     }
-    try {
-      services.savings().createGoal(plan, goalNameField.getText(), targetAmountField.getText());
-      goalNameField.clear();
-      targetAmountField.clear();
-      message.setText("");
-    } catch (IllegalArgumentException ex) {
-      message.setText(ex.getMessage());
-    } catch (PersistenceException ex) {
-      message.setText("Could not save the goal. Please try again.");
-    }
-  }
-
-  @FXML
-  private void handleDeposit() {
-    SavingsGoal goal = goalsListView.getSelectionModel().getSelectedItem();
-    if (goal == null) {
-      message.setText("Select a savings goal first.");
-      return;
-    }
-    try {
-      SavingsGoal updated = services.savings().deposit(plan, goal, depositField.getText());
-      goalsListView.getSelectionModel().select(updated);
-      depositField.clear();
-      message.setText(updated.isReached() ? updated.name() + " is reached!" : "");
-    } catch (IllegalArgumentException ex) {
-      message.setText(ex.getMessage());
-    } catch (PersistenceException ex) {
-      message.setText("Could not save the deposit. Please try again.");
-    }
-  }
-
-  @FXML
-  private void handleRemoveGoal() {
-    SavingsGoal goal = goalsListView.getSelectionModel().getSelectedItem();
-    if (goal == null) {
-      message.setText("Select a savings goal first.");
-      return;
-    }
-    try {
-      services.savings().removeGoal(plan, goal);
-      message.setText("");
-    } catch (PersistenceException ex) {
-      message.setText("Could not remove the goal. Please try again.");
-    }
+    message.setText("");
+    new NewGoalDialog(
+            getScene().getWindow(),
+            (name, targetText) -> services.savings().createGoal(plan, name, targetText))
+        .showAndWait();
   }
 
   private void subscribeAndRefresh() {
@@ -107,8 +72,8 @@ public class SavingsPage extends GridPane {
       message.setText("Could not load your savings goals. Please try again.");
       return;
     }
-    savingsSubscription = plan.onChange(goals -> goalsListView.getItems().setAll(goals));
-    goalsListView.getItems().setAll(plan.getGoals());
+    savingsSubscription = plan.onChange(goals -> refreshGoals());
+    refreshGoals();
   }
 
   private void dispose() {
@@ -118,25 +83,42 @@ public class SavingsPage extends GridPane {
     }
   }
 
-  private static final class GoalCell extends ListCell<SavingsGoal> {
-    @Override
-    protected void updateItem(SavingsGoal goal, boolean empty) {
-      super.updateItem(goal, empty);
-      if (empty || goal == null) {
-        setText(null);
-        return;
-      }
-      setText(
-          goal.name()
-              + "\nSaved: "
-              + MoneyFormatter.format(goal.savedAmount())
-              + " kr of "
-              + MoneyFormatter.format(goal.targetAmount())
-              + " kr\n"
-              + String.format("%.1f", goal.getProgressPercentage())
-              + "% achieved | "
-              + MoneyFormatter.format(goal.getRemainingAmount())
-              + " kr left");
+  private void refreshGoals() {
+    List<SavingsGoal> goals = plan.getGoals(LARGEST_TARGET_FIRST);
+    if (goals.isEmpty()) {
+      var empty = new Label("You have no savings goals yet.");
+      empty.getStyleClass().add("savings-empty");
+      goalsList.getChildren().setAll(empty);
+      return;
+    }
+    goalsList.getChildren().setAll(goals.stream().map(this::createRow).toList());
+  }
+
+  private Node createRow(SavingsGoal goal) {
+    return new SavingsGoalRow(
+        goal,
+        plan.getTargetShare(goal),
+        amountText -> deposit(goal, amountText),
+        () -> removeGoal(goal));
+  }
+
+  private void deposit(SavingsGoal goal, String amountText) {
+    try {
+      services.savings().deposit(plan, goal, amountText);
+      message.setText("");
+    } catch (IllegalArgumentException ex) {
+      message.setText(ex.getMessage());
+    } catch (PersistenceException ex) {
+      message.setText("Could not save the deposit. Please try again.");
+    }
+  }
+
+  private void removeGoal(SavingsGoal goal) {
+    try {
+      services.savings().removeGoal(plan, goal);
+      message.setText("");
+    } catch (PersistenceException ex) {
+      message.setText("Could not remove the goal. Please try again.");
     }
   }
 }

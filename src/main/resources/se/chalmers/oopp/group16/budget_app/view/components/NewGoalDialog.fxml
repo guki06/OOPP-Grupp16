@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.DialogPane?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+
+<fx:root type="DialogPane" prefWidth="360"
+         xmlns="http://javafx.com/javafx"
+         xmlns:fx="http://javafx.com/fxml">
+    <content>
+        <VBox spacing="6">
+            <Label text="Name" />
+            <TextField fx:id="nameField" promptText="e.g. Summer trip" accessibleText="Goal name" />
+            <Label text="Target (kr)" />
+            <TextField fx:id="targetField" promptText="e.g. 20 000" accessibleText="Target in kr" />
+            <Label fx:id="errorLabel" styleClass="error-text" wrapText="true" />
+        </VBox>
+    </content>
+</fx:root>

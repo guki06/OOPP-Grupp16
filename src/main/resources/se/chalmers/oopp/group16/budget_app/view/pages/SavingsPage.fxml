@@ -1,73 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
 
-<fx:root type="GridPane"
+<fx:root type="VBox" styleClass="page" spacing="18"
          xmlns="http://javafx.com/javafx"
-         xmlns:fx="http://javafx.com/fxml"
-         hgap="20" vgap="20" styleClass="page">
+         xmlns:fx="http://javafx.com/fxml">
 
-    <VBox GridPane.rowIndex="0"
-          GridPane.columnIndex="0"
-          GridPane.columnSpan="2"
-          spacing="10">
+    <HBox alignment="CENTER_LEFT">
+        <Label text="Savings" styleClass="page-title" />
+        <Region HBox.hgrow="ALWAYS" />
+        <Button text="+ New goal" styleClass="primary" onAction="#handleNewGoal" />
+    </HBox>
 
-        <Label text="My savings goals" styleClass="page-title" />
-
-        <Label text="Set savings goals and track your progress." />
-
+    <VBox styleClass="savings-table">
+        <ScrollPane fitToWidth="true">
+            <VBox>
+                <HBox styleClass="savings-row, savings-header">
+                    <Label text="Goal" styleClass="savings-name-column" />
+                    <Label text="Progress" HBox.hgrow="ALWAYS" prefWidth="0" minWidth="80"
+                           maxWidth="Infinity" />
+                    <Label text="Saved / target" styleClass="savings-amount-column" />
+                    <Label text="Deposit" styleClass="savings-deposit-column" />
+                    <Region styleClass="savings-remove-column" />
+                </HBox>
+                <VBox fx:id="goalsList" />
+            </VBox>
+        </ScrollPane>
     </VBox>
 
-    <VBox GridPane.rowIndex="1"
-          GridPane.columnIndex="0"
-          GridPane.columnSpan="2"
-          spacing="10">
-
-        <Label text="Create a new savings goal" styleClass="section-title" />
-
-        <HBox spacing="10">
-            <TextField fx:id="goalNameField"
-                       promptText="Name on savings goal" />
-
-            <TextField fx:id="targetAmountField"
-                       promptText="Target sum (kr)" />
-
-            <Button text="Add"
-                    styleClass="primary"
-                    onAction="#handleAddGoal" />
-        </HBox>
-
-        <Label fx:id="message" wrapText="true" />
-
-    </VBox>
-
-    <VBox GridPane.rowIndex="2"
-          GridPane.columnIndex="0"
-          GridPane.columnSpan="2"
-          spacing="10">
-
-        <Label text="Your savings goals" styleClass="section-title" />
-
-        <ListView fx:id="goalsListView"
-                  prefHeight="400"
-                  prefWidth="600" />
-
-        <HBox spacing="10">
-            <TextField fx:id="depositField"
-                       promptText="Deposit (kr)"
-                       onAction="#handleDeposit" />
-
-            <Button text="Deposit to selected goal"
-                    onAction="#handleDeposit" />
-
-            <Button text="Remove selected goal"
-                    onAction="#handleRemoveGoal" />
-        </HBox>
-
-    </VBox>
+    <Label fx:id="message" styleClass="error-text" wrapText="true" />
 
 </fx:root>
