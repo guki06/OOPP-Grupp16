@@ -25,6 +25,11 @@ public class MigrationRunner {
 
   /** Runs every migration that the database has not seen yet. */
   public void migrate() throws SQLException, IOException {
+    migrateTo(LATEST_VERSION);
+  }
+
+  /** Runs the migrations above the stored version, up to and including {@code targetVersion}. */
+  void migrateTo(int targetVersion) throws SQLException, IOException {
     try (var connection = dataSource.getConnection()) {
       connection.setAutoCommit(false);
       int version;
@@ -34,20 +39,24 @@ public class MigrationRunner {
         if (version < 0 || version > LATEST_VERSION) {
           throw new SQLException("Unsupported schema version: " + version);
         }
-        if (version == 0) {
+        if (targetVersion < version || targetVersion > LATEST_VERSION) {
+          throw new SQLException(
+              "Cannot migrate from version " + version + " to " + targetVersion);
+        }
+        if (version < 1 && targetVersion >= 1) {
           executeSqlFile(connection, "migrations/v0001/01-create-transactions.sql");
         }
-        if (version < 2) {
+        if (version < 2 && targetVersion >= 2) {
           migrateCategories(connection);
         }
-        if (version < 3) {
+        if (version < 3 && targetVersion >= 3) {
           executeSqlFile(
               connection, "migrations/v0003/01-create-budget-limits-and-savings-goals.sql");
         }
-        if (version < LATEST_VERSION) {
+        if (version < targetVersion) {
           try (var statement =
               connection.prepareStatement("UPDATE schema_version SET version = ? WHERE id = 1")) {
-            statement.setInt(1, LATEST_VERSION);
+            statement.setInt(1, targetVersion);
             statement.executeUpdate();
           }
         }
@@ -60,8 +69,8 @@ public class MigrationRunner {
         }
         throw ex;
       }
-      if (version < LATEST_VERSION) {
-        logger.debug("Migrated database from version " + version + " to " + LATEST_VERSION);
+      if (version < targetVersion) {
+        logger.debug("Migrated database from version " + version + " to " + targetVersion);
       }
     }
   }
