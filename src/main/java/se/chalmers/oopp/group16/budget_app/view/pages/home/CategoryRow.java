@@ -7,8 +7,8 @@ import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.VBox;
 import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.model.statistics.CategoryBreakdown.CategoryTotal;
-import se.chalmers.oopp.group16.budget_app.utils.MoneyFormatter;
-import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
+import se.chalmers.oopp.group16.budget_app.view.MoneyFormatter;
+import se.chalmers.oopp.group16.budget_app.view.ViewLoader;
 
 /** One category in the home page's most spent list: its spending and share of all spending. */
 public class CategoryRow extends VBox {
