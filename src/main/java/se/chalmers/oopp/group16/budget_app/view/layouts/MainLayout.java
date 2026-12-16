@@ -8,13 +8,13 @@ import javafx.scene.layout.BorderPane;
 import se.chalmers.oopp.group16.budget_app.model.Model;
 import se.chalmers.oopp.group16.budget_app.model.navigation.NavigationModel.Page;
 import se.chalmers.oopp.group16.budget_app.service.Services;
-import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.view.pages.BudgetPage;
 import se.chalmers.oopp.group16.budget_app.view.pages.HomePage;
 import se.chalmers.oopp.group16.budget_app.view.pages.SavingsPage;
 import se.chalmers.oopp.group16.budget_app.view.pages.StatisticsPage;
 import se.chalmers.oopp.group16.budget_app.view.pages.TransactionsPage;
+import se.chalmers.oopp.group16.budget_app.view.utils.ViewLoader;
 
 public class MainLayout extends BorderPane {
 

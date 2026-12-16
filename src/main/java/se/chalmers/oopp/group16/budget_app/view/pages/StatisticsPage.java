@@ -20,9 +20,9 @@ import se.chalmers.oopp.group16.budget_app.model.statistics.FinancialReport;
 import se.chalmers.oopp.group16.budget_app.model.statistics.MonthlyReport;
 import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.service.Services;
-import se.chalmers.oopp.group16.budget_app.utils.MoneyFormatter;
-import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
+import se.chalmers.oopp.group16.budget_app.view.utils.MoneyFormatter;
+import se.chalmers.oopp.group16.budget_app.view.utils.ViewLoader;
 
 /**
  * Controller for the statistics page. All calculations happen in {@link FinancialReport} and the

@@ -1,4 +1,4 @@
-package se.chalmers.oopp.group16.budget_app.utils;
+package se.chalmers.oopp.group16.budget_app.view.utils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

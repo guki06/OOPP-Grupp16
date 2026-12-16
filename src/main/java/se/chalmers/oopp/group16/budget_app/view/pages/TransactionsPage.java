@@ -19,14 +19,14 @@ import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
 import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionsPageModel;
 import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.service.Services;
-import se.chalmers.oopp.group16.budget_app.utils.DateFormatter;
-import se.chalmers.oopp.group16.budget_app.utils.MoneyFormatter;
-import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 import se.chalmers.oopp.group16.budget_app.view.components.ActionsCell;
 import se.chalmers.oopp.group16.budget_app.view.components.TransactionDialog;
 import se.chalmers.oopp.group16.budget_app.view.components.TransactionDialog.SaveAction;
+import se.chalmers.oopp.group16.budget_app.view.utils.DateFormatter;
+import se.chalmers.oopp.group16.budget_app.view.utils.MoneyFormatter;
+import se.chalmers.oopp.group16.budget_app.view.utils.ViewLoader;
 
 public class TransactionsPage extends AnchorPane {
   ILogger logger;

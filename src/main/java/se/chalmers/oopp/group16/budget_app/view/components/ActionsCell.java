@@ -4,7 +4,7 @@ import java.util.function.Consumer;
 import javafx.fxml.FXML;
 import javafx.scene.control.TableCell;
 import javafx.scene.layout.HBox;
-import se.chalmers.oopp.group16.budget_app.utils.ViewLoader;
+import se.chalmers.oopp.group16.budget_app.view.utils.ViewLoader;
 
 public class ActionsCell<T> extends TableCell<T, Void> {
   private final Consumer<T> onEdit;
