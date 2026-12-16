@@ -128,6 +128,9 @@ public class BudgetPage extends AnchorPane {
   }
 
   private void refreshRows() {
+    if (savedFade != null) {
+      savedFade.stop();
+    }
     rows.getChildren().clear();
     var overview = budget.overview(categories.getCategories());
     if (overview.isEmpty()) {
@@ -163,9 +166,6 @@ public class BudgetPage extends AnchorPane {
 
   /** Highlights the row that was just changed, then fades back to the normal background. */
   private void fadeOutHighlight(Region row) {
-    if (savedFade != null) {
-      savedFade.stop();
-    }
     var strength = new SimpleDoubleProperty(1);
     row.setBackground(highlight(1));
     strength.addListener((property, oldValue, newValue) -> row.setBackground(highlight(newValue)));
@@ -220,20 +220,17 @@ public class BudgetPage extends AnchorPane {
       return styled(new Label("No limit"), "muted");
     }
     Amount remaining = item.remaining().orElseThrow();
-    String text =
-        switch (item.status()) {
-          case REACHED ->
-              remaining.isZero() ? "Limit reached" : kronor(remaining.abs()) + " over the limit";
-          case NEARLY_REACHED -> kronor(remaining) + " left · almost reached";
-          default -> kronor(remaining) + " left";
-        };
-    String tone =
-        switch (item.status()) {
-          case REACHED -> "reached";
-          case NEARLY_REACHED -> "nearly";
-          default -> "on-track";
-        };
-    var bar = styled(new ProgressBar(Math.min(1, item.percentUsed() / 100)), "budget-bar");
+    String text = kronor(remaining) + " left";
+    String tone = "on-track";
+    if (item.status() == CategoryBudget.Status.REACHED) {
+      text = remaining.isZero() ? "Limit reached" : kronor(remaining.abs()) + " over the limit";
+      tone = "reached";
+    } else if (item.status() == CategoryBudget.Status.NEARLY_REACHED) {
+      text += " · almost reached";
+      tone = "nearly";
+    }
+    var bar = styled(new ProgressBar(Math.min(1, item.percentUsed() / 100)), "share-bar");
+    bar.getStyleClass().add("budget-bar");
     bar.setMaxWidth(Double.MAX_VALUE);
     bar.getStyleClass().add(tone);
     var status = styled(new Label(text), "budget-status");
@@ -306,30 +303,41 @@ public class BudgetPage extends AnchorPane {
     refreshRows();
   }
 
+  /**
+   * Saves the typed limit. The page state is set for success first, because the budget's change
+   * event rebuilds the rows; a failure puts the editor back.
+   */
   private void saveLimit() {
     Category category = editing;
+    editing = null;
+    editError = null;
+    lastChanged = category;
     try {
-      services.budget().setLimit(budget, category.name(), draft);
-      editing = null;
-      editError = null;
-      lastChanged = category;
+      services.budget().setLimit(budget, category, draft);
     } catch (IllegalArgumentException ex) {
-      editError = ex.getMessage();
+      reopenEditor(category, ex.getMessage());
     } catch (PersistenceException ex) {
-      editError = "Could not save the limit. Please try again.";
+      reopenEditor(category, "Could not save the limit. Please try again.");
     }
+  }
+
+  private void reopenEditor(Category category, String error) {
+    editing = category;
+    editError = error;
+    lastChanged = null;
     refreshRows();
   }
 
+  /** Removes the limit. As in {@link #saveLimit}, the change event rebuilds the rows. */
   private void removeLimit(Category category) {
+    lastChanged = category;
+    message.setText("");
     try {
       services.budget().removeLimit(budget, category);
-      lastChanged = category;
-      message.setText("");
     } catch (PersistenceException ex) {
+      lastChanged = null;
       message.setText("Could not remove the limit. Please try again.");
     }
-    refreshRows();
   }
 
   /** Lays out the four columns of the table, so every row lines up with the header. */

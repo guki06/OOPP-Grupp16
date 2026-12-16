@@ -5,6 +5,7 @@
     -app-green-light: #e3efe9;
     -app-error: #b00020;
     -app-warning: #a14a07;
+    -app-editing: #f3f8f5;
     -app-surface: #ffffff;
     -app-background: #f4f6f5;
     -app-muted: #6b7570;
@@ -327,7 +328,7 @@
 }
 
 .budget-row.editing {
-    -fx-background-color: #f3f8f5;
+    -fx-background-color: -app-editing;
 }
 
 .budget-icon-button {
@@ -393,19 +394,7 @@
     -fx-underline: true;
 }
 
-.budget-bar > .track {
-    -fx-background-color: -app-divider;
-    -fx-background-insets: 0;
-    -fx-background-radius: 4;
-}
-
-.budget-bar > .bar {
-    -fx-background-color: -app-green;
-    -fx-background-insets: 0;
-    -fx-background-radius: 4;
-    -fx-padding: 4;
-}
-
+/* The bar itself is a .share-bar; these only change its colour */
 .budget-bar.nearly > .bar {
     -fx-background-color: -app-warning;
 }

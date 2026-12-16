@@ -43,15 +43,11 @@ public class BudgetService {
    * @throws IllegalArgumentException with a message for the user if the input is invalid
    * @throws PersistenceException if the limit could not be saved; the budget is then unchanged
    */
-  public BudgetLimit setLimit(Budget budget, String categoryName, String limitText)
+  public void setLimit(Budget budget, Category category, String limitText)
       throws PersistenceException, IllegalArgumentException {
-    if (categoryName == null || categoryName.isBlank()) {
-      throw new IllegalArgumentException("Enter a category.");
-    }
-    var limit = BudgetLimit.of(Category.of(categoryName), Amount.parsePositive(limitText));
+    var limit = BudgetLimit.of(category, Amount.parsePositive(limitText));
     limits.insertOrUpdate(limit.category(), limit.limit());
     budget.addLimit(limit);
-    return limit;
   }
 
   /**

@@ -70,11 +70,16 @@ public class Budget {
 
   /** The amount spent in {@code category} during {@code month}, as a positive amount. */
   public Amount getSpent(Category category, YearMonth month) {
+    return spendingIn(month).spentOn(category);
+  }
+
+  /** The expenses in {@code month}, summed per category. */
+  private CategoryBreakdown spendingIn(YearMonth month) {
     List<Transaction> inMonth =
-        ledger.getTransactions(category).stream()
+        ledger.getTransactions().stream()
             .filter(transaction -> transaction.belongsTo(month))
             .toList();
-    return new CategoryBreakdown(inMonth).spentOn(category);
+    return new CategoryBreakdown(inMonth);
   }
 
   /**
@@ -83,6 +88,8 @@ public class Budget {
    */
   public List<CategoryBudget> overview(Collection<Category> categories) {
     YearMonth thisMonth = YearMonth.now(clock);
+    CategoryBreakdown spentThisMonth = spendingIn(thisMonth);
+    CategoryBreakdown spentLastMonth = spendingIn(thisMonth.minusMonths(1));
     Set<Category> all = new LinkedHashSet<>(categories);
     limits.get().forEach(limit -> all.add(limit.category()));
     return all.stream()
@@ -90,8 +97,8 @@ public class Budget {
             category ->
                 new CategoryBudget(
                     category,
-                    getSpent(category, thisMonth),
-                    getSpent(category, thisMonth.minusMonths(1)),
+                    spentThisMonth.spentOn(category),
+                    spentLastMonth.spentOn(category),
                     getLimit(category)))
         .sorted(CategoryBudget.MOST_URGENT_FIRST)
         .toList();
