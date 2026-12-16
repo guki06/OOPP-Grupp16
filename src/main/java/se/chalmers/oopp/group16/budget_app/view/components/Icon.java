@@ -88,6 +88,14 @@ public final class Icon {
         "M9.5 11V17M14.5 11V17");
   }
 
+  /** A pencil, drawn for this app in the same stroke style as the Hugeicons ones. */
+  public static Node edit() {
+    return create(
+        "M4 20L5 16L16.5 4.5C17.3284 3.67157 18.6716 3.67157 19.5 4.5C20.3284 5.32843 20.3284"
+            + " 6.67157 19.5 7.5L8 19L4 20Z",
+        "M14.5 6.5L17.5 9.5");
+  }
+
   private static Node create(String... paths) {
     var group = new Group();
     for (var content : paths) {

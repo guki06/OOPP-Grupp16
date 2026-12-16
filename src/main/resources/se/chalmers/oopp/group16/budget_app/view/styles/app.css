@@ -330,8 +330,31 @@
     -fx-background-color: #f3f8f5;
 }
 
-.budget-row.saved {
-    -fx-background-color: #fff6e0;
+.budget-icon-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-padding: 4;
+    -fx-cursor: hand;
+}
+
+.budget-icon-button:hover {
+    -fx-background-color: #f2f5f4;
+}
+
+.budget-icon-button .icon {
+    -fx-fill: transparent;
+    -fx-stroke: -app-muted;
+    -fx-stroke-width: 1.5;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+.budget-icon-button:hover .icon {
+    -fx-stroke: -app-green;
+}
+
+.budget-icon-button.danger:hover .icon {
+    -fx-stroke: -app-error;
 }
 
 .budget-name {
@@ -353,9 +376,10 @@
     -fx-background-radius: 6;
 }
 
+/* Fixed width, so the icons after it line up from row to row */
 .budget-limit {
     -fx-font-weight: bold;
-    -fx-padding: 0 8 0 0;
+    -fx-min-width: 104;
 }
 
 .budget-link {

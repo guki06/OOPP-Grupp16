@@ -1,8 +1,13 @@
 package se.chalmers.oopp.group16.budget_app.view.pages;
 
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
+import javafx.beans.property.SimpleDoubleProperty;
 import javafx.fxml.FXML;
 import javafx.geometry.HPos;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -10,13 +15,20 @@ import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.Background;
+import javafx.scene.layout.BackgroundFill;
 import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.CornerRadii;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.util.Duration;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.model.CategoryCatalog;
@@ -27,6 +39,7 @@ import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.service.Services;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
+import se.chalmers.oopp.group16.budget_app.view.components.Icon;
 import se.chalmers.oopp.group16.budget_app.view.utils.MoneyFormatter;
 import se.chalmers.oopp.group16.budget_app.view.utils.ViewLoader;
 
@@ -51,6 +64,9 @@ public class BudgetPage extends AnchorPane {
 
   /** The category whose limit was just saved, highlighted so the user sees where it moved. */
   private Category lastSaved;
+
+  private static final Color SAVED_HIGHLIGHT = Color.web("#fff6e0");
+  private Timeline savedFade;
 
   @FXML private Label message;
   @FXML private VBox header;
@@ -137,9 +153,42 @@ public class BudgetPage extends AnchorPane {
     if (isEditing) {
       row.getStyleClass().add("editing");
     } else if (item.category().equals(lastSaved)) {
-      row.getStyleClass().add("saved");
+      fadeOutHighlight(row);
     }
     return row;
+  }
+
+  /** Highlights the row that was just saved, then fades back to the normal background. */
+  private void fadeOutHighlight(Region row) {
+    if (savedFade != null) {
+      savedFade.stop();
+    }
+    var strength = new SimpleDoubleProperty(1);
+    row.setBackground(highlight(1));
+    strength.addListener((property, oldValue, newValue) -> row.setBackground(highlight(newValue)));
+    savedFade =
+        new Timeline(
+            new KeyFrame(Duration.seconds(1)),
+            new KeyFrame(Duration.seconds(2.5), new KeyValue(strength, 0)));
+    savedFade.setOnFinished(
+        event -> {
+          lastSaved = null;
+          row.setBackground(null);
+        });
+    savedFade.play();
+  }
+
+  private static Background highlight(Number strength) {
+    Color color = SAVED_HIGHLIGHT.deriveColor(0, 1, 1, strength.doubleValue());
+    return new Background(new BackgroundFill(color, CornerRadii.EMPTY, Insets.EMPTY));
+  }
+
+  private static Button iconButton(Node icon, String description) {
+    var button = styled(new Button(), "budget-icon-button");
+    button.setGraphic(icon);
+    button.setAccessibleText(description);
+    button.setTooltip(new Tooltip(description));
+    return button;
   }
 
   private Node createLimitCell(CategoryBudget item) {
@@ -152,12 +201,11 @@ public class BudgetPage extends AnchorPane {
     }
     BudgetLimit limit = item.limit().get();
     var amount = styled(new Label(kronor(limit.limit())), "budget-limit");
-    var changeButton = styled(new Button("Change"), "budget-link");
-    changeButton.setAccessibleText("Change the limit for " + name);
+    var changeButton = iconButton(Icon.edit(), "Change the limit for " + name);
     changeButton.setOnAction(
         event -> startEditing(item.category(), limit.limit().magnitudeInKronor().toPlainString()));
-    var removeButton = styled(new Button("Remove"), "budget-link");
-    removeButton.setAccessibleText("Remove the limit for " + name);
+    var removeButton = iconButton(Icon.delete(), "Remove the limit for " + name);
+    removeButton.getStyleClass().add("danger");
     removeButton.setOnAction(event -> removeLimit(item.category()));
     var cell = new HBox(2, amount, changeButton, removeButton);
     cell.setAlignment(Pos.CENTER_LEFT);
