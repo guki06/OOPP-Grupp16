@@ -11,7 +11,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.model.CategoryCatalog;
-import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
+import se.chalmers.oopp.group16.budget_app.utils.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 
 /**

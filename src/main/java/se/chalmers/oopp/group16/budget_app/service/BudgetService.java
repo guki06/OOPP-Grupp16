@@ -8,8 +8,8 @@ import se.chalmers.oopp.group16.budget_app.model.budget.Budget;
 import se.chalmers.oopp.group16.budget_app.model.budget.BudgetLimit;
 import se.chalmers.oopp.group16.budget_app.model.transactions.TransactionLedger;
 import se.chalmers.oopp.group16.budget_app.repository.BudgetLimitRepository;
-import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository;
+import se.chalmers.oopp.group16.budget_app.utils.PersistenceException;
 
 /**
  * Loads the budget page's model and turns user input into budget operations. Validation errors come

@@ -17,7 +17,7 @@ import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.model.budget.BudgetLimit;
 import se.chalmers.oopp.group16.budget_app.model.savings.SavingsGoal;
-import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
+import se.chalmers.oopp.group16.budget_app.utils.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.utils.logger.LoggerFactory;
 
 class JdbcBudgetAndSavingsRepositoryTest {

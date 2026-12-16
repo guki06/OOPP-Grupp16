@@ -4,6 +4,7 @@ import java.util.List;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.model.budget.BudgetLimit;
+import se.chalmers.oopp.group16.budget_app.utils.PersistenceException;
 
 /**
  * Stores the monthly category limits of the {@link

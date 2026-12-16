@@ -4,8 +4,8 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Objects;
 import se.chalmers.oopp.group16.budget_app.model.statistics.FinancialReport;
-import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository;
+import se.chalmers.oopp.group16.budget_app.utils.PersistenceException;
 
 /** Loads the statistics page's model. The statistics page only reads, so nothing is saved here. */
 public class StatisticsService {
