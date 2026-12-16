@@ -12,6 +12,7 @@ import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.service.Services;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
+import se.chalmers.oopp.group16.budget_app.view.components.NewGoalDialog;
 import se.chalmers.oopp.group16.budget_app.view.components.SavingsGoalRow;
 import se.chalmers.oopp.group16.budget_app.view.utils.ViewLoader;
 
@@ -49,6 +50,18 @@ public class SavingsPage extends VBox {
                 subscribeAndRefresh();
               }
             });
+  }
+
+  @FXML
+  private void handleNewGoal() {
+    if (plan == null) {
+      return;
+    }
+    message.setText("");
+    new NewGoalDialog(
+            getScene().getWindow(),
+            (name, targetText) -> services.savings().createGoal(plan, name, targetText))
+        .showAndWait();
   }
 
   private void subscribeAndRefresh() {

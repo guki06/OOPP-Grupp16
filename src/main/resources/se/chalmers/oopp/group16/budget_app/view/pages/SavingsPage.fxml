@@ -14,7 +14,7 @@
     <HBox alignment="CENTER_LEFT">
         <Label text="Savings" styleClass="page-title" />
         <Region HBox.hgrow="ALWAYS" />
-        <Button text="+ New goal" styleClass="primary" />
+        <Button text="+ New goal" styleClass="primary" onAction="#handleNewGoal" />
     </HBox>
 
     <Label fx:id="message" wrapText="true" />
