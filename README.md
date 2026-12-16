@@ -1,76 +1,52 @@
 # Budget App
 
-A Java desktop app built with JavaFX, structured with the Model-View-Controller (MVC) pattern.
-
-## Requirements
-
-A JDK, version 21 or later. You don't need to install Maven: the included Maven wrapper (`mvnw`) downloads the right version the first time you run it.
-
-On Windows, use `mvnw.cmd` instead of `./mvnw` in the commands below.
+A desktop budget app built with JavaFX.
 
 ## Running
 
-Run directly via Maven (recompiles only changed files):
+You need JDK 21 or later. The Maven wrapper (`mvnw`) downloads Maven for you. On Windows, use `mvnw.cmd`.
 
-```
-./mvnw compile exec:java
-```
-
-Build and run a jar file that includes all dependencies:
-
-```
-./mvnw package
-java -jar target/budget-app-1.0-SNAPSHOT.jar
+```sh
+./mvnw compile exec:java   # Start the app
+./mvnw seed                # Replace data/db.sqlite with sample data
 ```
 
 ## Testing and formatting
 
-The project uses [google-java-format](https://github.com/google/google-java-format) 1.28.0, enforced by Spotless.
-
 ```sh
 ./mvnw test             # Run tests
 ./mvnw spotless:apply   # Format Java files
-./mvnw spotless:check   # Check formatting without changes
 ./mvnw verify           # Build, test and check formatting (same as CI)
 ```
 
-### Format on save
+To format on save:
 
-Open and trust the repository root with Java 21+ available to your editor.
+- **VS Code:** Install the recommended extensions.
+- **IntelliJ IDEA:** Install [Spotless Applier](https://plugins.jetbrains.com/plugin/22455-spotless-applier) and turn on **Tools → Actions on Save → Run spotless**.
+- **Zed:** Install the **Java** extension. On Windows, Git Bash must be on `PATH`.
 
-- **VS Code:** Install the workspace's recommended extensions, then reload the window.
-- **Zed (Linux/Mac):** Install the **Java** extension. The formatter downloads automatically on first save. Windows also requires POSIX `sh` (e.g. Git Bash) on `PATH`; otherwise use `mvnw.cmd spotless:apply`.
-- **IntelliJ IDEA:** Install [Spotless Applier](https://plugins.jetbrains.com/plugin/22455-spotless-applier), import as Maven, and use JDK 21+ for the Maven runner. Check **Tools → Actions on Save → Run spotless** is enabled; disable competing Java reformat/optimize-imports actions. For manual formatting, use **Code → Reformat File With Spotless**.
+## How the code is organized
 
-With Nix, launch your editor from `nix develop` or a direnv-enabled terminal.
-
-## How the app works
-
-![JavaFX views call services, services update the model, and the model notifies views. Services use the SQLite repository for stored transactions.](docs/images/architecture.svg)
-
-- **Views** handle clicks, show data, and refresh when the model changes.
-- **Services** carry out user actions, such as adding a savings goal or deleting a transaction.
-- **Models** hold the app's state and rules. They can be tested without opening a window.
-
-Each page has its own model, such as `TransactionsPageModel` or `Budget`. When a page opens, it asks its service to load that model from the database, and every change goes through the service, which saves it first and then updates the page's model. The database is the single source of truth, so pages never depend on each other's models.
-
-### Where things live
+The app follows MVC, with one package per layer:
 
 ```text
-src/main/java/        Java code
-src/main/resources/   FXML, SQL, and other resources
-src/test/java/        Tests
-
-view/
-├── layouts/      App shell and navigation (MainLayout)
-├── pages/        Full screens (TransactionsPage, SavingsPage)
-└── components/   Reusable UI pieces (ActionsCell, TransactionDialog)
+src/main/java/se/chalmers/oopp/group16/budget_app/
+├── Main.java
+├── view/             What the user sees and clicks
+│   ├── layouts/      Frames that hold and switch between pages
+│   ├── pages/        One full screen each
+│   └── components/   Pieces reused across views
+├── service/          Carries out user actions
+├── model/            State and rules, without JavaFX
+├── repository/       Interfaces for saving and loading data
+├── database/         The SQLite side of the repositories
+└── utils/
 ```
 
-`Main.java` opens the window and connects the views, services, and models. Models and services live together in feature packages such as `budget`, `savings`, and `transactions`.
+Views never change a model themselves. They ask a service to do it.
 
-`MainLayout` holds the navigation and swaps in the current page. Each view loads a matching `.fxml` file from the same package path under `src/main/resources`. For example, `SavingsPage.fxml` defines the controls and their layout; `SavingsPage.java` handles events and updates what the page shows.
+Most views lay out their controls in an `.fxml` file under `src/main/resources/`.
 
 ## Nix (optional, Mac/Linux)
 
-The included `flake.nix` provides the JDK, Maven, JavaFX, and other libraries that are required. With [direnv](https://direnv.net/) and nix-direnv, the `.envrc` loads it automatically; otherwise run `nix develop`.
+`flake.nix` provides everything the app needs. Run `nix develop`, or let direnv load it. Start your editor from that shell to get format on save.
