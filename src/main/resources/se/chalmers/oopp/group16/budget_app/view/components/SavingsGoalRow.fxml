@@ -21,7 +21,7 @@
         <Label fx:id="targetLabel" minWidth="-Infinity" />
     </HBox>
     <HBox styleClass="savings-deposit-column" alignment="CENTER_LEFT">
-        <HBox fx:id="depositBox" spacing="6" HBox.hgrow="ALWAYS">
+        <HBox fx:id="depositBox" spacing="6" HBox.hgrow="ALWAYS" alignment="CENTER_LEFT">
             <TextField fx:id="depositField" promptText="kr" HBox.hgrow="ALWAYS"
                        prefColumnCount="4" minWidth="0"
                        onAction="#handleDeposit" />
