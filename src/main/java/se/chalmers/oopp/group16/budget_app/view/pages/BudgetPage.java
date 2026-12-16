@@ -1,34 +1,60 @@
 package se.chalmers.oopp.group16.budget_app.view.pages;
 
+import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.geometry.HPos;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
+import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.model.CategoryCatalog;
 import se.chalmers.oopp.group16.budget_app.model.budget.Budget;
 import se.chalmers.oopp.group16.budget_app.model.budget.BudgetLimit;
+import se.chalmers.oopp.group16.budget_app.model.budget.CategoryBudget;
 import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.service.Services;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
-import se.chalmers.oopp.group16.budget_app.view.components.CategoryPicker;
 import se.chalmers.oopp.group16.budget_app.view.utils.MoneyFormatter;
 import se.chalmers.oopp.group16.budget_app.view.utils.ViewLoader;
 
-/** Controller for the budget page. Spending per limit is calculated by {@link Budget}. */
+/**
+ * Controller for the budget page: every category with this month's spending, where a limit is set
+ * or changed right in its row. The rows and their order come from {@link Budget#overview}.
+ */
 public class BudgetPage extends AnchorPane {
   private final ILogger logger;
   private final Services services;
   private Budget budget;
+  private CategoryCatalog categories;
 
-  @FXML private CategoryPicker categoryPicker;
-  @FXML private TextField limitField;
+  /** The category whose limit is being edited, or {@code null}. */
+  private Category editing;
+
+  /** The text typed into the limit field, kept when the rows are rebuilt. */
+  private String draft = "";
+
+  /** Why the last save failed, or {@code null}. */
+  private String editError;
+
+  /** The category whose limit was just saved, highlighted so the user sees where it moved. */
+  private Category lastSaved;
+
   @FXML private Label message;
-  @FXML private VBox limitsList;
+  @FXML private VBox header;
+  @FXML private VBox rows;
   private Subscription budgetSubscription;
 
   public BudgetPage(ILogger logger, Services services) {
@@ -39,6 +65,18 @@ public class BudgetPage extends AnchorPane {
 
   @FXML
   private void initialize() {
+    message.managedProperty().bind(message.textProperty().isNotEmpty());
+    message.visibleProperty().bind(message.textProperty().isNotEmpty());
+    header
+        .getChildren()
+        .add(
+            styled(
+                cells(
+                    new Label("Category"),
+                    new Label("Spent this month"),
+                    new Label("Monthly limit"),
+                    new Label("Status")),
+                "budget-header"));
     sceneProperty()
         .addListener(
             (property, oldScene, newScene) -> {
@@ -51,7 +89,6 @@ public class BudgetPage extends AnchorPane {
   }
 
   private void subscribeAndRefresh() {
-    CategoryCatalog categories;
     try {
       budget = services.budget().loadBudget();
       categories = services.categories().loadCatalog();
@@ -60,10 +97,8 @@ public class BudgetPage extends AnchorPane {
       message.setText("Could not load the budget. Please try again.");
       return;
     }
-    categoryPicker.connect(
-        categories, name -> services.categories().findOrCreate(categories, name));
-    budgetSubscription = budget.onChange(this::refreshLimits);
-    refreshLimits();
+    budgetSubscription = budget.onChange(this::refreshRows);
+    refreshRows();
   }
 
   private void dispose() {
@@ -73,68 +108,205 @@ public class BudgetPage extends AnchorPane {
     }
   }
 
-  @FXML
-  private void handleSaveLimit() {
-    if (budget == null) {
+  private void refreshRows() {
+    rows.getChildren().clear();
+    var overview = budget.overview(categories.getCategories());
+    if (overview.isEmpty()) {
+      var empty =
+          new Label(
+              "You have no categories yet. Give a transaction a category, then set a limit for it"
+                  + " here.");
+      empty.setWrapText(true);
+      rows.getChildren().add(styled(new HBox(empty), "budget-row"));
       return;
     }
+    for (CategoryBudget item : overview) {
+      rows.getChildren().add(createRow(item));
+    }
+  }
+
+  private Node createRow(CategoryBudget item) {
+    boolean isEditing = item.category().equals(editing);
+    var name = styled(new Label(item.category().name()), "budget-name");
+    var spent = new Label(kronor(item.spent()));
+    var row =
+        isEditing
+            ? cells(name, spent, createEditor(item), createSuggestion(item))
+            : cells(name, spent, createLimitCell(item), createStatus(item));
+    styled(row, "budget-row");
+    if (isEditing) {
+      row.getStyleClass().add("editing");
+    } else if (item.category().equals(lastSaved)) {
+      row.getStyleClass().add("saved");
+    }
+    return row;
+  }
+
+  private Node createLimitCell(CategoryBudget item) {
+    String name = item.category().name();
+    if (item.limit().isEmpty()) {
+      var setButton = styled(new Button("+ Set limit"), "budget-set-button");
+      setButton.setAccessibleText("Set a limit for " + name);
+      setButton.setOnAction(event -> startEditing(item.category(), ""));
+      return setButton;
+    }
+    BudgetLimit limit = item.limit().get();
+    var amount = styled(new Label(kronor(limit.limit())), "budget-limit");
+    var changeButton = styled(new Button("Change"), "budget-link");
+    changeButton.setAccessibleText("Change the limit for " + name);
+    changeButton.setOnAction(
+        event -> startEditing(item.category(), limit.limit().magnitudeInKronor().toPlainString()));
+    var removeButton = styled(new Button("Remove"), "budget-link");
+    removeButton.setAccessibleText("Remove the limit for " + name);
+    removeButton.setOnAction(event -> removeLimit(item.category()));
+    var cell = new HBox(2, amount, changeButton, removeButton);
+    cell.setAlignment(Pos.CENTER_LEFT);
+    return cell;
+  }
+
+  private Node createStatus(CategoryBudget item) {
+    if (item.limit().isEmpty()) {
+      return styled(new Label("No limit"), "muted");
+    }
+    Amount remaining = item.remaining().orElseThrow();
+    String text =
+        switch (item.status()) {
+          case REACHED ->
+              remaining.isZero() ? "Limit reached" : kronor(remaining.abs()) + " over the limit";
+          case NEARLY_REACHED -> kronor(remaining) + " left · almost reached";
+          default -> kronor(remaining) + " left";
+        };
+    String tone =
+        switch (item.status()) {
+          case REACHED -> "reached";
+          case NEARLY_REACHED -> "nearly";
+          default -> "on-track";
+        };
+    var bar = styled(new ProgressBar(Math.min(1, item.percentUsed() / 100)), "budget-bar");
+    bar.setMaxWidth(Double.MAX_VALUE);
+    bar.getStyleClass().add(tone);
+    var status = styled(new Label(text), "budget-status");
+    status.getStyleClass().add(tone);
+    return new VBox(6, bar, status);
+  }
+
+  private Node createEditor(CategoryBudget item) {
+    var field = new TextField(draft);
+    field.setPromptText("Amount");
+    field.setPrefColumnCount(6);
+    field.setAccessibleText("Monthly limit for " + item.category().name() + " in kronor");
+    field.textProperty().addListener((property, oldText, newText) -> draft = newText);
+    field.setOnAction(event -> saveLimit());
+    field.setOnKeyPressed(
+        event -> {
+          if (event.getCode() == KeyCode.ESCAPE) {
+            stopEditing();
+          }
+        });
+    if (editError != null) {
+      field.getStyleClass().add("input-error");
+    }
+    Platform.runLater(field::requestFocus);
+
+    var saveButton = styled(new Button("Save"), "primary");
+    saveButton.setOnAction(event -> saveLimit());
+    var cancelButton = styled(new Button("Cancel"), "budget-link");
+    cancelButton.setOnAction(event -> stopEditing());
+    var editor = new HBox(6, field, new Label("kr"), saveButton, cancelButton);
+    editor.setAlignment(Pos.CENTER_LEFT);
+    return editor;
+  }
+
+  private Node createSuggestion(CategoryBudget item) {
+    var cell = new VBox(2);
+    if (item.spentLastMonth().isZero()) {
+      cell.getChildren().add(styled(new Label("Nothing spent here last month."), "muted"));
+    } else {
+      String lastMonth = item.spentLastMonth().magnitudeInKronor().toPlainString();
+      var useLastMonth = new Hyperlink("Use " + kronor(item.spentLastMonth()));
+      useLastMonth.setOnAction(event -> startEditing(item.category(), lastMonth));
+      cell.getChildren()
+          .addAll(
+              styled(
+                  new Label("Last month you spent " + kronor(item.spentLastMonth()) + "."),
+                  "muted"),
+              useLastMonth);
+    }
+    if (editError != null) {
+      var error = styled(new Label(editError), "error-text");
+      error.setWrapText(true);
+      cell.getChildren().add(error);
+    }
+    return cell;
+  }
+
+  private void startEditing(Category category, String text) {
+    editing = category;
+    draft = text;
+    editError = null;
+    lastSaved = null;
+    message.setText("");
+    refreshRows();
+  }
+
+  private void stopEditing() {
+    editing = null;
+    editError = null;
+    refreshRows();
+  }
+
+  private void saveLimit() {
+    Category category = editing;
     try {
-      services.budget().setLimit(budget, categoryPicker.getCategoryName(), limitField.getText());
-      categoryPicker.clear();
-      limitField.clear();
-      message.setText("The limit is saved.");
+      services.budget().setLimit(budget, category.name(), draft);
+      editing = null;
+      editError = null;
+      lastSaved = category;
     } catch (IllegalArgumentException ex) {
-      message.setText(ex.getMessage());
+      editError = ex.getMessage();
     } catch (PersistenceException ex) {
-      message.setText("Could not save the limit. Please try again.");
+      editError = "Could not save the limit. Please try again.";
     }
+    refreshRows();
   }
 
-  private void refreshLimits() {
-    limitsList.getChildren().clear();
-    if (budget.getLimits().isEmpty()) {
-      limitsList.getChildren().add(new Label("No category limits have been added."));
-      return;
-    }
-    for (BudgetLimit limit : budget.getLimits()) {
-      limitsList
-          .getChildren()
-          .add(createLimitRow(limit, budget.getSpentThisMonth(limit.category())));
-    }
-  }
-
-  private void removeLimit(BudgetLimit limit) {
+  private void removeLimit(Category category) {
     try {
-      services.budget().removeLimit(budget, limit.category());
+      services.budget().removeLimit(budget, category);
+      lastSaved = null;
       message.setText("");
     } catch (PersistenceException ex) {
       message.setText("Could not remove the limit. Please try again.");
     }
   }
 
-  private HBox createLimitRow(BudgetLimit limit, Amount spent) {
-    String name = limit.category().name();
-    Amount remaining = limit.remaining(spent);
-    String state =
-        limit.isReached(spent)
-            ? " · Limit reached"
-            : " · " + MoneyFormatter.format(remaining) + " kr left";
-    var status =
-        new Label(
-            name
-                + " — "
-                + MoneyFormatter.format(spent)
-                + " / "
-                + MoneyFormatter.format(limit.limit())
-                + " kr"
-                + state);
-    if (limit.isReached(spent)) {
-      status.getStyleClass().add("limit-reached");
-    }
+  /** Lays out the four columns of the table, so every row lines up with the header. */
+  private static GridPane cells(Node name, Node spent, Node limit, Node status) {
+    var grid = new GridPane();
+    grid.setHgap(16);
+    var spentColumn = fixedColumn(130);
+    spentColumn.setHalignment(HPos.RIGHT);
+    var statusColumn = new ColumnConstraints();
+    statusColumn.setHgrow(Priority.ALWAYS);
+    statusColumn.setMinWidth(180);
+    grid.getColumnConstraints()
+        .addAll(fixedColumn(170), spentColumn, fixedColumn(270), statusColumn);
+    grid.addRow(0, name, spent, limit, status);
+    return grid;
+  }
 
-    var removeButton = new Button("Remove");
-    removeButton.setAccessibleText("Remove limit for " + name);
-    removeButton.setOnAction(event -> removeLimit(limit));
-    return new HBox(10, status, removeButton);
+  private static ColumnConstraints fixedColumn(double width) {
+    var column = new ColumnConstraints(width);
+    column.setMinWidth(width);
+    return column;
+  }
+
+  private static <T extends Node> T styled(T node, String styleClass) {
+    node.getStyleClass().add(styleClass);
+    return node;
+  }
+
+  private static String kronor(Amount amount) {
+    return MoneyFormatter.format(amount) + " kr";
   }
 }

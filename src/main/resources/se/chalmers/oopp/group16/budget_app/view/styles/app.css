@@ -4,6 +4,7 @@
     -app-green-dark: #24473b;
     -app-green-light: #e3efe9;
     -app-error: #b00020;
+    -app-warning: #a14a07;
     -app-surface: #ffffff;
     -app-background: #f4f6f5;
     -app-muted: #6b7570;
@@ -167,13 +168,8 @@
     -fx-border-radius: 3;
 }
 
-.error-text,
-.limit-reached {
+.error-text {
     -fx-text-fill: -app-error;
-}
-
-.limit-reached {
-    -fx-font-weight: bold;
 }
 
 .button.primary {
@@ -295,4 +291,115 @@
     -fx-background-insets: 0;
     -fx-background-radius: 4;
     -fx-padding: 7;
+}
+
+/* Budget page (#82): one row per category, most urgent first */
+/* -fx-background also picks the text colour, so it stays light to keep the text dark */
+.budget-scroll {
+    -fx-background: -app-background;
+    -fx-background-color: transparent;
+}
+
+.budget-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.budget-table {
+    -fx-background-color: -app-surface;
+    -fx-background-radius: 16;
+}
+
+.budget-header {
+    -fx-padding: 12 20 12 20;
+}
+
+.budget-header .label {
+    -fx-text-fill: -app-muted;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.budget-row {
+    -fx-padding: 10 20 10 20;
+    -fx-min-height: 58;
+    -fx-alignment: center-left;
+    -fx-border-color: -app-divider transparent transparent transparent;
+}
+
+.budget-row.editing {
+    -fx-background-color: #f3f8f5;
+}
+
+.budget-row.saved {
+    -fx-background-color: #fff6e0;
+}
+
+.budget-name {
+    -fx-font-weight: bold;
+}
+
+.budget-set-button {
+    -fx-background-color: transparent;
+    -fx-border-color: #9fb7ad;
+    -fx-border-style: segments(4, 3);
+    -fx-border-radius: 6;
+    -fx-text-fill: -app-green;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.budget-set-button:hover {
+    -fx-background-color: -app-green-light;
+    -fx-background-radius: 6;
+}
+
+.budget-limit {
+    -fx-font-weight: bold;
+    -fx-padding: 0 8 0 0;
+}
+
+.budget-link {
+    -fx-background-color: transparent;
+    -fx-text-fill: -app-muted;
+    -fx-padding: 4 6 4 6;
+    -fx-cursor: hand;
+}
+
+.budget-link:hover {
+    -fx-underline: true;
+}
+
+.budget-bar > .track {
+    -fx-background-color: -app-divider;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+}
+
+.budget-bar > .bar {
+    -fx-background-color: -app-green;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+    -fx-padding: 4;
+}
+
+.budget-bar.nearly > .bar {
+    -fx-background-color: -app-warning;
+}
+
+.budget-bar.reached > .bar {
+    -fx-background-color: -app-error;
+}
+
+.budget-status {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-green;
+}
+
+.budget-status.nearly {
+    -fx-text-fill: -app-warning;
+}
+
+.budget-status.reached {
+    -fx-text-fill: -app-error;
 }

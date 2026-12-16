@@ -45,10 +45,45 @@ class BudgetTest {
   }
 
   @Test
-  void spentThisMonthFollowsTheClock() {
-    assertEquals(kronor(500), budget.getSpentThisMonth(FOOD));
-    assertEquals(
-        kronor(999), new Budget(ledger, clockAt("2026-11-15T12:00:00Z")).getSpentThisMonth(FOOD));
+  void overviewShowsThisAndLastMonthFromTheClock() {
+    CategoryBudget food = budget.overview(List.of(FOOD)).get(0);
+    assertEquals(kronor(500), food.spent());
+    assertEquals(kronor(999), food.spentLastMonth());
+
+    var november = new Budget(ledger, clockAt("2026-11-15T12:00:00Z"));
+    assertEquals(kronor(999), november.overview(List.of(FOOD)).get(0).spent());
+  }
+
+  @Test
+  void overviewIncludesEveryCategoryAndEveryLimitOnce() {
+    Category rent = Category.of("Rent");
+    budget.addLimit(BudgetLimit.of(rent, kronor(5000)));
+
+    List<Category> shown =
+        budget.overview(List.of(TRANSPORT, Category.of("food"))).stream()
+            .map(CategoryBudget::category)
+            .toList();
+
+    assertEquals(3, shown.size());
+    assertTrue(shown.containsAll(List.of(FOOD, TRANSPORT, rent)));
+  }
+
+  @Test
+  void overviewListsTheMostUrgentFirst() {
+    Category games = Category.of("Games");
+    Category rent = Category.of("Rent");
+    ledger.addTransaction(withId(10, "2026-12-05", "Games", -90));
+    ledger.addTransaction(withId(11, "2026-12-06", "Rent", -40));
+    budget.addLimit(BudgetLimit.of(TRANSPORT, kronor(50))); // 200 %
+    budget.addLimit(BudgetLimit.of(games, kronor(100))); // 90 %
+    // Food: 50 %. Without a limit, Rent (40 kr) comes before Gifts (0 kr).
+
+    List<Category> order =
+        budget.overview(List.of(FOOD, TRANSPORT, games, rent, Category.of("Gifts"))).stream()
+            .map(CategoryBudget::category)
+            .toList();
+
+    assertEquals(List.of(TRANSPORT, games, FOOD, rent, Category.of("Gifts")), order);
   }
 
   @Test

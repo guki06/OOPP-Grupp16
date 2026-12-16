@@ -2,9 +2,12 @@ package se.chalmers.oopp.group16.budget_app.model.budget;
 
 import java.time.Clock;
 import java.time.YearMonth;
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.model.statistics.CategoryBreakdown;
@@ -74,9 +77,24 @@ public class Budget {
     return new CategoryBreakdown(inMonth).spentOn(category);
   }
 
-  /** The amount spent in {@code category} during the current month, as a positive amount. */
-  public Amount getSpentThisMonth(Category category) {
-    return getSpent(category, YearMonth.now(clock));
+  /**
+   * One row per category in {@code categories} or with a limit, with this month's spending, most
+   * urgent first (see {@link CategoryBudget#MOST_URGENT_FIRST}).
+   */
+  public List<CategoryBudget> overview(Collection<Category> categories) {
+    YearMonth thisMonth = YearMonth.now(clock);
+    Set<Category> all = new LinkedHashSet<>(categories);
+    limits.get().forEach(limit -> all.add(limit.category()));
+    return all.stream()
+        .map(
+            category ->
+                new CategoryBudget(
+                    category,
+                    getSpent(category, thisMonth),
+                    getSpent(category, thisMonth.minusMonths(1)),
+                    getLimit(category)))
+        .sorted(CategoryBudget.MOST_URGENT_FIRST)
+        .toList();
   }
 
   /** Notifies {@code listener} when a limit or any transaction changes. */
