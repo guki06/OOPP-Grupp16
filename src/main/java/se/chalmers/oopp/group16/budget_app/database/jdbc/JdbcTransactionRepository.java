@@ -10,8 +10,8 @@ import javax.sql.DataSource;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
-import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.repository.TransactionRepository;
+import se.chalmers.oopp.group16.budget_app.utils.PersistenceException;
 
 /** SQLite implementation of {@link TransactionRepository}. */
 public class JdbcTransactionRepository implements TransactionRepository {

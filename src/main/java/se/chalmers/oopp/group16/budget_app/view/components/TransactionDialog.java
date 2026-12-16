@@ -14,8 +14,8 @@ import javafx.scene.layout.GridPane;
 import javafx.stage.Window;
 import se.chalmers.oopp.group16.budget_app.model.CategoryCatalog;
 import se.chalmers.oopp.group16.budget_app.model.transactions.Transaction;
-import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.service.TransactionsService.TransactionInput;
+import se.chalmers.oopp.group16.budget_app.utils.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 
 public class TransactionDialog extends Dialog<Transaction> {

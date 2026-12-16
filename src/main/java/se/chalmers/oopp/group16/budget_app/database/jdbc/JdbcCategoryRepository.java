@@ -6,7 +6,7 @@ import java.util.List;
 import javax.sql.DataSource;
 import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.repository.CategoryRepository;
-import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
+import se.chalmers.oopp.group16.budget_app.utils.PersistenceException;
 
 /** SQLite implementation of {@link CategoryRepository}. */
 public class JdbcCategoryRepository implements CategoryRepository {
