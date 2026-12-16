@@ -4,8 +4,12 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.UnaryOperator;
 import javax.sql.DataSource;
-import se.chalmers.oopp.group16.budget_app.model.Category;
+import org.sqlite.Function;
 import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
 
 /**
@@ -13,7 +17,16 @@ import se.chalmers.oopp.group16.budget_app.utils.logger.ILogger;
  * pending migrations run in one transaction so that a failure leaves the database unchanged.
  */
 public class MigrationRunner {
-  private static final int LATEST_VERSION = 3;
+  /** One schema version and the SQL files that bring the database up to it, run in order. */
+  private record Migration(int version, List<String> files) {}
+
+  private static final List<Migration> MIGRATIONS =
+      List.of(
+          migration(1, "v0001/01-create-transactions.sql"),
+          migration(2, "v0002/01-create-categories.sql", "v0002/02-assign-categories.sql"),
+          migration(3, "v0003/01-create-budget-limits-and-savings-goals.sql"));
+
+  private static final int LATEST_VERSION = MIGRATIONS.getLast().version();
 
   private final ILogger logger;
   private final DataSource dataSource;
@@ -25,6 +38,11 @@ public class MigrationRunner {
 
   /** Runs every migration that the database has not seen yet. */
   public void migrate() throws SQLException, IOException {
+    migrateTo(LATEST_VERSION);
+  }
+
+  /** Runs the migrations above the stored version, up to and including {@code targetVersion}. */
+  void migrateTo(int targetVersion) throws SQLException, IOException {
     try (var connection = dataSource.getConnection()) {
       connection.setAutoCommit(false);
       int version;
@@ -34,20 +52,21 @@ public class MigrationRunner {
         if (version < 0 || version > LATEST_VERSION) {
           throw new SQLException("Unsupported schema version: " + version);
         }
-        if (version == 0) {
-          executeSqlFile(connection, "migrations/v0001/01-create-transactions.sql");
+        if (targetVersion < version || targetVersion > LATEST_VERSION) {
+          throw new SQLException("Cannot migrate from version " + version + " to " + targetVersion);
         }
-        if (version < 2) {
-          migrateCategories(connection);
+        registerFunctions(connection);
+        for (var migration : MIGRATIONS) {
+          if (migration.version() > version && migration.version() <= targetVersion) {
+            for (String file : migration.files()) {
+              executeSqlFile(connection, file);
+            }
+          }
         }
-        if (version < 3) {
-          executeSqlFile(
-              connection, "migrations/v0003/01-create-budget-limits-and-savings-goals.sql");
-        }
-        if (version < LATEST_VERSION) {
+        if (version < targetVersion) {
           try (var statement =
               connection.prepareStatement("UPDATE schema_version SET version = ? WHERE id = 1")) {
-            statement.setInt(1, LATEST_VERSION);
+            statement.setInt(1, targetVersion);
             statement.executeUpdate();
           }
         }
@@ -60,49 +79,43 @@ public class MigrationRunner {
         }
         throw ex;
       }
-      if (version < LATEST_VERSION) {
-        logger.debug("Migrated database from version " + version + " to " + LATEST_VERSION);
+      if (version < targetVersion) {
+        logger.debug("Migrated database from version " + version + " to " + targetVersion);
       }
     }
   }
 
-  private void migrateCategories(Connection connection) throws SQLException, IOException {
-    executeSqlFile(connection, "migrations/v0002/01-create-categories.sql");
+  /** A migration whose files are paths under {@code migrations/}. */
+  private static Migration migration(int version, String... files) {
+    return new Migration(version, Arrays.stream(files).map(file -> "migrations/" + file).toList());
+  }
 
-    try (var statement = connection.createStatement();
-        var insertCategory =
-            connection.prepareStatement(
-                """
-                INSERT INTO categories (name, name_key) VALUES (?, ?)
-                ON CONFLICT(name_key) DO NOTHING
-                """);
-        var assignCategory =
-            connection.prepareStatement(
-                """
-                UPDATE transactions
-                SET category_id = (SELECT id FROM categories WHERE name_key = ?)
-                WHERE id = ?
-                """)) {
-      // The first transaction ID in each category determines the display spelling.
-      try (var rows = statement.executeQuery("SELECT id, category FROM transactions ORDER BY id")) {
-        while (rows.next()) {
-          String name = rows.getString("category");
-          if (name.isBlank()) {
-            continue;
+  /**
+   * Gives migration SQL Java's Unicode-aware string handling, since SQLite's trim() and lower()
+   * only handle spaces and ASCII. These are only needed while migrating, so they live on this
+   * connection.
+   */
+  private static void registerFunctions(Connection connection) throws SQLException {
+    registerStringFunction(connection, "unicode_strip", String::strip);
+    registerStringFunction(connection, "unicode_lower", value -> value.toLowerCase(Locale.ROOT));
+  }
+
+  private static void registerStringFunction(
+      Connection connection, String name, UnaryOperator<String> operation) throws SQLException {
+    Function.create(
+        connection,
+        name,
+        new Function() {
+          @Override
+          protected void xFunc() throws SQLException {
+            String value = value_text(0);
+            if (value == null) {
+              result();
+            } else {
+              result(operation.apply(value));
+            }
           }
-          var category = Category.of(name);
-          insertCategory.setString(1, category.name());
-          insertCategory.setString(2, category.matchingKey());
-          insertCategory.addBatch();
-          assignCategory.setString(1, category.matchingKey());
-          assignCategory.setLong(2, rows.getLong("id"));
-          assignCategory.addBatch();
-        }
-      }
-      insertCategory.executeBatch();
-      assignCategory.executeBatch();
-      statement.executeUpdate("ALTER TABLE transactions DROP COLUMN category");
-    }
+        });
   }
 
   private void bootstrap(Connection connection) throws SQLException {
