@@ -62,8 +62,11 @@ public class BudgetPage extends AnchorPane {
   /** Why the last save failed, or {@code null}. */
   private String editError;
 
-  /** The category whose limit was just saved, highlighted so the user sees where it moved. */
-  private Category lastSaved;
+  /**
+   * The category whose limit was just saved or removed, highlighted so the user sees where it
+   * moved.
+   */
+  private Category lastChanged;
 
   private static final Color SAVED_HIGHLIGHT = Color.web("#fff6e0");
   private Timeline savedFade;
@@ -152,13 +155,13 @@ public class BudgetPage extends AnchorPane {
     styled(row, "budget-row");
     if (isEditing) {
       row.getStyleClass().add("editing");
-    } else if (item.category().equals(lastSaved)) {
+    } else if (item.category().equals(lastChanged)) {
       fadeOutHighlight(row);
     }
     return row;
   }
 
-  /** Highlights the row that was just saved, then fades back to the normal background. */
+  /** Highlights the row that was just changed, then fades back to the normal background. */
   private void fadeOutHighlight(Region row) {
     if (savedFade != null) {
       savedFade.stop();
@@ -172,7 +175,7 @@ public class BudgetPage extends AnchorPane {
             new KeyFrame(Duration.seconds(2.5), new KeyValue(strength, 0)));
     savedFade.setOnFinished(
         event -> {
-          lastSaved = null;
+          lastChanged = null;
           row.setBackground(null);
         });
     savedFade.play();
@@ -292,7 +295,7 @@ public class BudgetPage extends AnchorPane {
     editing = category;
     draft = text;
     editError = null;
-    lastSaved = null;
+    lastChanged = null;
     message.setText("");
     refreshRows();
   }
@@ -309,7 +312,7 @@ public class BudgetPage extends AnchorPane {
       services.budget().setLimit(budget, category.name(), draft);
       editing = null;
       editError = null;
-      lastSaved = category;
+      lastChanged = category;
     } catch (IllegalArgumentException ex) {
       editError = ex.getMessage();
     } catch (PersistenceException ex) {
@@ -321,11 +324,12 @@ public class BudgetPage extends AnchorPane {
   private void removeLimit(Category category) {
     try {
       services.budget().removeLimit(budget, category);
-      lastSaved = null;
+      lastChanged = category;
       message.setText("");
     } catch (PersistenceException ex) {
       message.setText("Could not remove the limit. Please try again.");
     }
+    refreshRows();
   }
 
   /** Lays out the four columns of the table, so every row lines up with the header. */
