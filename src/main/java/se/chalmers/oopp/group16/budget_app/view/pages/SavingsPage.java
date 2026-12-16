@@ -104,8 +104,8 @@ public class SavingsPage extends VBox {
 
   private void deposit(SavingsGoal goal, String amountText) {
     try {
-      SavingsGoal updated = services.savings().deposit(plan, goal, amountText);
-      message.setText(updated.isReached() ? updated.name() + " is reached!" : "");
+      services.savings().deposit(plan, goal, amountText);
+      message.setText("");
     } catch (IllegalArgumentException ex) {
       message.setText(ex.getMessage());
     } catch (PersistenceException ex) {

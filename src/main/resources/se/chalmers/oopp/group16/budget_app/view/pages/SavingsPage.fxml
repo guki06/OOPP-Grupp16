@@ -17,8 +17,6 @@
         <Button text="+ New goal" styleClass="primary" onAction="#handleNewGoal" />
     </HBox>
 
-    <Label fx:id="message" wrapText="true" />
-
     <VBox styleClass="savings-table">
         <ScrollPane fitToWidth="true">
             <VBox>
@@ -34,5 +32,7 @@
             </VBox>
         </ScrollPane>
     </VBox>
+
+    <Label fx:id="message" styleClass="error-text" wrapText="true" />
 
 </fx:root>
