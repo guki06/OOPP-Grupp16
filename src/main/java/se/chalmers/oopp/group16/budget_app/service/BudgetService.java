@@ -1,5 +1,6 @@
 package se.chalmers.oopp.group16.budget_app.service;
 
+import java.time.Clock;
 import java.util.Objects;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
@@ -18,10 +19,13 @@ import se.chalmers.oopp.group16.budget_app.utils.PersistenceException;
 public class BudgetService {
   private final BudgetLimitRepository limits;
   private final TransactionRepository transactions;
+  private final Clock clock;
 
-  public BudgetService(BudgetLimitRepository limits, TransactionRepository transactions) {
+  public BudgetService(
+      BudgetLimitRepository limits, TransactionRepository transactions, Clock clock) {
     this.limits = Objects.requireNonNull(limits, "limits");
     this.transactions = Objects.requireNonNull(transactions, "transactions");
+    this.clock = Objects.requireNonNull(clock, "clock");
   }
 
   /**
@@ -30,7 +34,7 @@ public class BudgetService {
    * @throws PersistenceException if the data could not be read
    */
   public Budget loadBudget() throws PersistenceException {
-    return new Budget(TransactionLedger.of(transactions.findAll()), limits.findAll());
+    return new Budget(TransactionLedger.of(transactions.findAll()), clock, limits.findAll());
   }
 
   /**
@@ -39,15 +43,11 @@ public class BudgetService {
    * @throws IllegalArgumentException with a message for the user if the input is invalid
    * @throws PersistenceException if the limit could not be saved; the budget is then unchanged
    */
-  public BudgetLimit setLimit(Budget budget, String categoryName, String limitText)
+  public void setLimit(Budget budget, Category category, String limitText)
       throws PersistenceException, IllegalArgumentException {
-    if (categoryName == null || categoryName.isBlank()) {
-      throw new IllegalArgumentException("Enter a category.");
-    }
-    var limit = BudgetLimit.of(Category.of(categoryName), Amount.parsePositive(limitText));
+    var limit = BudgetLimit.of(category, Amount.parsePositive(limitText));
     limits.insertOrUpdate(limit.category(), limit.limit());
     budget.addLimit(limit);
-    return limit;
   }
 
   /**

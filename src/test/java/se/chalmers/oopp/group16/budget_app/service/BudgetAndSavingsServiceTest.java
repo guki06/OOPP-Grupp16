@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Clock;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
@@ -85,11 +86,11 @@ class BudgetAndSavingsServiceTest {
     }
   }
 
-  private final Budget budget = new Budget(TransactionLedger.empty());
+  private final Budget budget = new Budget(TransactionLedger.empty(), Clock.systemUTC());
   private final FakeLimitRepository limitRepository = new FakeLimitRepository();
   private final List<Transaction> storedTransactions = new ArrayList<>();
   private final BudgetService budgetService =
-      new BudgetService(limitRepository, new StoredTransactions());
+      new BudgetService(limitRepository, new StoredTransactions(), Clock.systemUTC());
 
   private final SavingsPlan plan = SavingsPlan.empty();
   private final FakeGoalRepository goalRepository = new FakeGoalRepository();
@@ -140,7 +141,7 @@ class BudgetAndSavingsServiceTest {
 
   @Test
   void budgetServiceParsesInputAndSavesTheLimit() throws PersistenceException {
-    budgetService.setLimit(budget, " Food ", "1000,50");
+    budgetService.setLimit(budget, Category.of("Food"), "1000,50");
 
     var expected = BudgetLimit.of(Category.of("food"), Amount.fromMilliunits(1_000_500));
     assertEquals(List.of(expected), budget.getLimits());
@@ -149,10 +150,12 @@ class BudgetAndSavingsServiceTest {
 
   @Test
   void budgetServiceRejectsInvalidInputWithoutChangingTheBudget() {
-    assertThrows(IllegalArgumentException.class, () -> budgetService.setLimit(budget, "", "100"));
-    assertThrows(IllegalArgumentException.class, () -> budgetService.setLimit(budget, "Food", "0"));
     assertThrows(
-        IllegalArgumentException.class, () -> budgetService.setLimit(budget, "Food", "abc"));
+        IllegalArgumentException.class,
+        () -> budgetService.setLimit(budget, Category.of("Food"), "0"));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> budgetService.setLimit(budget, Category.of("Food"), "abc"));
     assertTrue(budget.getLimits().isEmpty());
     assertTrue(limitRepository.saved.isEmpty());
   }
@@ -161,13 +164,15 @@ class BudgetAndSavingsServiceTest {
   void budgetIsUnchangedWhenSavingTheLimitFails() {
     limitRepository.failing = true;
 
-    assertThrows(PersistenceException.class, () -> budgetService.setLimit(budget, "Food", "100"));
+    assertThrows(
+        PersistenceException.class,
+        () -> budgetService.setLimit(budget, Category.of("Food"), "100"));
     assertTrue(budget.getLimits().isEmpty());
   }
 
   @Test
   void removingALimitRemovesItFromModelAndRepository() throws PersistenceException {
-    budgetService.setLimit(budget, "Food", "100");
+    budgetService.setLimit(budget, Category.of("Food"), "100");
 
     budgetService.removeLimit(budget, Category.of("food"));
 

@@ -1,9 +1,13 @@
 package se.chalmers.oopp.group16.budget_app.model.budget;
 
+import java.time.Clock;
 import java.time.YearMonth;
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import se.chalmers.oopp.group16.budget_app.model.Amount;
 import se.chalmers.oopp.group16.budget_app.model.Category;
 import se.chalmers.oopp.group16.budget_app.model.statistics.CategoryBreakdown;
@@ -14,23 +18,25 @@ import se.chalmers.oopp.group16.budget_app.utils.observers.Subscription;
 
 /**
  * Monthly spending limits per category, evaluated against a transaction ledger. Only expenses in
- * the given month count towards a limit.
+ * the given month count towards a limit; the current month comes from the clock.
  */
 public class Budget {
   private final TransactionLedger ledger;
+  private final Clock clock;
   private final ObservableList<BudgetLimit> limits = new ObservableList<>();
 
   /** Creates a budget without limits that evaluates spending in {@code ledger}. */
-  public Budget(TransactionLedger ledger) {
-    this(ledger, List.of());
+  public Budget(TransactionLedger ledger, Clock clock) {
+    this(ledger, clock, List.of());
   }
 
   /**
    * Creates a budget with stored limits, for example loaded from the database. A later limit for
    * the same category replaces an earlier one.
    */
-  public Budget(TransactionLedger ledger, List<BudgetLimit> initialLimits) {
+  public Budget(TransactionLedger ledger, Clock clock, List<BudgetLimit> initialLimits) {
     this.ledger = Objects.requireNonNull(ledger, "ledger");
+    this.clock = Objects.requireNonNull(clock, "clock");
     initialLimits.forEach(this::addLimit);
   }
 
@@ -64,11 +70,38 @@ public class Budget {
 
   /** The amount spent in {@code category} during {@code month}, as a positive amount. */
   public Amount getSpent(Category category, YearMonth month) {
+    return spendingIn(month).spentOn(category);
+  }
+
+  /** The expenses in {@code month}, summed per category. */
+  private CategoryBreakdown spendingIn(YearMonth month) {
     List<Transaction> inMonth =
-        ledger.getTransactions(category).stream()
+        ledger.getTransactions().stream()
             .filter(transaction -> transaction.belongsTo(month))
             .toList();
-    return new CategoryBreakdown(inMonth).spentOn(category);
+    return new CategoryBreakdown(inMonth);
+  }
+
+  /**
+   * One row per category in {@code categories} or with a limit, with this month's spending, most
+   * urgent first (see {@link CategoryBudget#MOST_URGENT_FIRST}).
+   */
+  public List<CategoryBudget> overview(Collection<Category> categories) {
+    YearMonth thisMonth = YearMonth.now(clock);
+    CategoryBreakdown spentThisMonth = spendingIn(thisMonth);
+    CategoryBreakdown spentLastMonth = spendingIn(thisMonth.minusMonths(1));
+    Set<Category> all = new LinkedHashSet<>(categories);
+    limits.get().forEach(limit -> all.add(limit.category()));
+    return all.stream()
+        .map(
+            category ->
+                new CategoryBudget(
+                    category,
+                    spentThisMonth.spentOn(category),
+                    spentLastMonth.spentOn(category),
+                    getLimit(category)))
+        .sorted(CategoryBudget.MOST_URGENT_FIRST)
+        .toList();
   }
 
   /** Notifies {@code listener} when a limit or any transaction changes. */

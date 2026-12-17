@@ -9,7 +9,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.stage.Window;
 import se.chalmers.oopp.group16.budget_app.model.savings.SavingsGoal;
-import se.chalmers.oopp.group16.budget_app.repository.PersistenceException;
+import se.chalmers.oopp.group16.budget_app.utils.PersistenceException;
 import se.chalmers.oopp.group16.budget_app.view.utils.ViewLoader;
 
 /**

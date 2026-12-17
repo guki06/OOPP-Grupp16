@@ -28,7 +28,7 @@ public class Services {
       SavingsGoalRepository goals,
       ILogger logger) {
     Clock clock = Clock.systemDefaultZone();
-    this.budget = new BudgetService(limits, repository);
+    this.budget = new BudgetService(limits, repository, clock);
     this.categories = new CategoryService(categories);
     this.nav = new NavigationService(model.nav());
     this.savings = new SavingsService(goals);
