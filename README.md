@@ -1,6 +1,31 @@
 # Budget App
 
-A desktop budget app built with JavaFX.
+A desktop budget app built with JavaFX. Register your incomes and expenses, set monthly spending limits per category,
+save towards goals and see where your money goes. Data is stored locally in an SQLite database.
+
+**Picture of the start/home page**
+
+
+![Home page](images/HomePagePNG.png)
+
+
+## Features
+
+| Page             | What you can do                                                                                                                                                                                         |
+|------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Home**         | See this month's income, expenses and what is left, the categories you spend the most on, and your latest incomes and expenses.                                                                         |
+| **Transactions** | Browse all transactions in a table, filter by date range (today, last 7 days, this month and more), and add, edit or delete transactions. Categories can be created on the fly.                         |
+| **Budget**       | Set a monthly limit for each category directly in its row. The status shows if you are on track, nearly at the limit (80 % used) or have reached it. Last month's spending can be used as a suggestion. |
+| **Savings**      | Create savings goals with a target amount, deposit money towards them and follow the progress. Goals are drawn in proportion to each other.                                                             |
+| **Statistics**   | A pie chart of this month's spending per category, a line chart of daily expenses and a bar chart of income minus expenses for the last 12 months.                                                      |
+
+Navigate between the pages with the sidebar on the left.
+
+| **Transactions Page**                            | **Budget Page**                              |
+|--------------------------------------------------|----------------------------------------------|
+| ![Transactions page](images/TransactionsPNG.png) | ![Budget page](images/BudgetPNG.png)         |
+| **Savings Page**                                 | **Statistics Page**                          |
+| ![Savings page](images/SavingsPNG.png)           | ![Statistics page](images/StatisticsPNG.png) |
 
 ## Running
 
@@ -10,6 +35,12 @@ You need JDK 21 or later. The Maven wrapper (`mvnw`) downloads Maven for you. On
 ./mvnw compile exec:java   # Start the app
 ./mvnw seed                # Replace data/db.sqlite with sample data
 ```
+
+The app creates `data/db.sqlite` and brings its database tables up to date on the first start,
+but the database is **empty** until you add data yourself.
+Run `./mvnw seed` first if you want sample transactions, categories and savings goals to look at.
+
+> **Warning:** `./mvnw seed` deletes the existing `data/db.sqlite` before it creates the sample data. Do not run it if you want to keep your own data
 
 ## Testing and formatting
 
@@ -24,6 +55,17 @@ To format on save:
 - **VS Code:** Install the recommended extensions.
 - **IntelliJ IDEA:** Install [Spotless Applier](https://plugins.jetbrains.com/plugin/22455-spotless-applier) and turn on **Tools → Actions on Save → Run spotless**.
 - **Zed:** Install the **Java** extension. On Windows, Git Bash must be on `PATH`.
+
+### How the tests are organized
+
+The tests mirror the layers of the app (`src/test/java/...`):
+
+| Package     | What it tests                                                                                         |
+|-------------|-------------------------------------------------------------------------------------------------------|
+| `model/`    | Domain rules: amounts, categories, ledgers, budgets, savings and statistics.                          |
+| `utils/`    | The observer classes and the money formatter.                                                         |
+| `service/`  | The services, against fake in-memory repositories and a fixed `Clock`.                                |
+| `database/` | The SQLite repositories and the migrations, against a real SQLite database created by `TestDatabase`. |
 
 ## How the code is organized
 
@@ -46,6 +88,17 @@ src/main/java/se/chalmers/oopp/group16/budget_app/
 Views never change a model themselves. They ask a service to do it.
 
 Most views lay out their controls in an `.fxml` file under `src/main/resources/`.
+
+### Design decisions
+
+- **Amounts are exact.** `Amount` stores signed milliunits as a `long` (1 000 milliunits = 1 kr), so there are no rounding errors. Incomes are positive and expenses negative.
+- **Domain objects are immutable.** `Amount`, `Transaction`, `Category`, `BudgetLimit` and `SavingsGoal` never change. A deposit to a goal returns a new goal.
+- **Time is injected.** Anything that depends on "today" takes a `java.time.Clock`, so tests can use a fixed date.
+- **Logging goes through `ILogger`.** The app logs to stdout. Tests use a logger that writes nothing.
+
+## Diagrams
+
+[`UML.drawio`](UML.drawio) contains the UML class diagram. Open it with [diagrams.net](https://app.diagrams.net).
 
 ## Nix (optional, Mac/Linux)
 
