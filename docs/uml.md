@@ -1,6 +1,6 @@
 # UML class diagram
 
-The complete class diagram of the Budget App: every class in `src/main` with its attributes, methods and relationships. GitHub renders the diagram below; the same diagram is also available as an image in [`uml.svg`](uml.svg). A simplified overview of the main classes is in [`overview.png`](overview.png).
+The complete class diagram of the Budget App: every class in `src/main` with its attributes, methods and relationships. GitHub renders the diagram below; the same diagram is also available as an image in [`uml.svg`](../uml.svg). A simplified overview of the main classes is in [`overview.png`](overview.png).
 
 **Notation:** `+` public, `-` private, `~` package-private, `#` protected, underlined = static. `<|--` inheritance, `<|..` realization (implements), `*--` composition, `o--` aggregation, `-->` association, `..>` dependency. Mermaid has no UML symbol for nested types, so they are linked with a dashed line labelled "nested". `CategoryCreateAction`, `GoalCreateAction` and `SaveAction` are the nested interfaces `CategoryPicker.CreateAction`, `NewGoalDialog.CreateAction` and `TransactionDialog.SaveAction`.
 
