@@ -6,7 +6,7 @@ save towards goals and see where your money goes. Data is stored locally in an S
 **Picture of the start/home page**
 
 
-![Home page](images/HomePagePNG.png)
+![Home page](docs/images/HomePagePNG.png)
 
 
 ## Features
@@ -23,9 +23,9 @@ Navigate between the pages with the sidebar on the left.
 
 | **Transactions Page**                            | **Budget Page**                              |
 |--------------------------------------------------|----------------------------------------------|
-| ![Transactions page](images/TransactionsPNG.png) | ![Budget page](images/BudgetPNG.png)         |
+| ![Transactions page](docs/images/TransactionsPNG.png) | ![Budget page](docs/images/BudgetPNG.png)         |
 | **Savings Page**                                 | **Statistics Page**                          |
-| ![Savings page](images/SavingsPNG.png)           | ![Statistics page](images/StatisticsPNG.png) |
+| ![Savings page](docs/images/SavingsPNG.png)           | ![Statistics page](docs/images/StatisticsPNG.png) |
 
 ## Running
 
@@ -102,7 +102,7 @@ The overview below shows the main classes and how the layers depend on each othe
 
 ![Overview of the main classes](docs/overview.png)
 
-The complete UML class diagram, with every class, attribute, method and relationship, is in [`docs/uml.md`](docs/uml.md) (rendered by GitHub) and as an image in [`docs/uml.svg`](docs/uml.svg).
+The complete UML class diagram, with every class, attribute, method and relationship, is in [`docs/uml.md`](docs/uml.md) (rendered by GitHub) and as an image in [`docs/uml.svg`](uml.svg).
 
 ## Nix (optional, Mac/Linux)
 
