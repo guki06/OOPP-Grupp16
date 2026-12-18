@@ -58,6 +58,18 @@ class JdbcBudgetAndSavingsRepositoryTest {
   }
 
   @Test
+  void savingALimitReusesAnExistingCategory() throws Exception {
+    long id = categories.findOrCreate(Category.of("Food")).id();
+
+    limits.insertOrUpdate(Category.of("food"), Amount.fromMilliunits(2000_000));
+
+    var stored = categories.findAll();
+    assertEquals(1, stored.size());
+    assertEquals(id, stored.get(0).id());
+    assertEquals("Food", stored.get(0).category().name());
+  }
+
+  @Test
   void savingALimitForTheSameCategoryReplacesIt() throws Exception {
     limits.insertOrUpdate(Category.of("Food"), Amount.fromMilliunits(2000_000));
     limits.insertOrUpdate(Category.of("food"), Amount.fromMilliunits(2500_000));
