@@ -98,7 +98,11 @@ Most views lay out their controls in an `.fxml` file under `src/main/resources/`
 
 ## Diagrams
 
-[`UML.drawio`](UML.drawio) contains the UML class diagram. Open it with [diagrams.net](https://app.diagrams.net).
+The overview below shows the main classes and how the layers depend on each other: views call services, services load and save through repositories, and the domain model holds the logic.
+
+![Overview of the main classes](docs/overview.png)
+
+The complete UML class diagram, with every class, attribute, method and relationship, is in [`docs/uml.md`](docs/uml.md) (rendered by GitHub) and as an image in [`docs/uml.svg`](docs/uml.svg).
 
 ## Nix (optional, Mac/Linux)
 
