@@ -21,10 +21,10 @@ save towards goals and see where your money goes. Data is stored locally in an S
 
 Navigate between the pages with the sidebar on the left.
 
-| Transactions                                     | Budget                                       |
+| **Transactions Page**                            | **Budget Page**                              |
 |--------------------------------------------------|----------------------------------------------|
 | ![Transactions page](images/TransactionsPNG.png) | ![Budget page](images/BudgetPNG.png)         |
-| **Savings**                                      | **Statistics**                               |
+| **Savings Page**                                 | **Statistics Page**                          |
 | ![Savings page](images/SavingsPNG.png)           | ![Statistics page](images/StatisticsPNG.png) |
 
 ## Running
