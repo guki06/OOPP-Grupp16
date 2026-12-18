@@ -1,5 +1,6 @@
 package se.chalmers.oopp.group16.budget_app.database.jdbc;
 
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,26 +35,34 @@ public class JdbcCategoryRepository implements CategoryRepository {
   @Override
   public CategoryEntry findOrCreate(Category category) throws PersistenceException {
     try (var connection = dataSource.getConnection()) {
-      try (var insert =
-          connection.prepareStatement(
-              "INSERT INTO categories (name, name_key) VALUES (?, ?)"
-                  + " ON CONFLICT(name_key) DO NOTHING")) {
-        insert.setString(1, category.name());
-        insert.setString(2, category.matchingKey());
-        insert.executeUpdate();
-      }
-      try (var select =
-          connection.prepareStatement("SELECT id, name FROM categories WHERE name_key = ?")) {
-        select.setString(1, category.matchingKey());
-        try (var rows = select.executeQuery()) {
-          if (!rows.next()) {
-            throw new SQLException("Could not read the saved category");
-          }
-          return new CategoryEntry(rows.getLong("id"), Category.of(rows.getString("name")));
-        }
-      }
+      return findOrCreate(connection, category);
     } catch (SQLException ex) {
       throw new PersistenceException("Could not save categories", ex);
+    }
+  }
+
+  /**
+   * Returns the stored category that matches {@code category}, creating it if needed. Runs on
+   * {@code connection}, so callers can include it in their own transaction.
+   */
+  static CategoryEntry findOrCreate(Connection connection, Category category) throws SQLException {
+    try (var insert =
+        connection.prepareStatement(
+            "INSERT INTO categories (name, name_key) VALUES (?, ?)"
+                + " ON CONFLICT(name_key) DO NOTHING")) {
+      insert.setString(1, category.name());
+      insert.setString(2, category.matchingKey());
+      insert.executeUpdate();
+    }
+    try (var select =
+        connection.prepareStatement("SELECT id, name FROM categories WHERE name_key = ?")) {
+      select.setString(1, category.matchingKey());
+      try (var rows = select.executeQuery()) {
+        if (!rows.next()) {
+          throw new SQLException("Could not read the saved category");
+        }
+        return new CategoryEntry(rows.getLong("id"), Category.of(rows.getString("name")));
+      }
     }
   }
 }

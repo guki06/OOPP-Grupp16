@@ -50,21 +50,15 @@ public class JdbcBudgetLimitRepository implements BudgetLimitRepository {
   public void insertOrUpdate(Category category, Amount limit) throws PersistenceException {
     try (var connection = dataSource.getConnection()) {
       connection.setAutoCommit(false);
-      try (var insertCategory =
-              connection.prepareStatement(
-                  "INSERT INTO categories (name, name_key) VALUES (?, ?)"
-                      + " ON CONFLICT(name_key) DO NOTHING");
-          var upsertLimit =
-              connection.prepareStatement(
-                  """
-                  INSERT INTO budget_limits (category_id, limit_milliunits)
-                  VALUES ((SELECT id FROM categories WHERE name_key = ?), ?)
-                  ON CONFLICT(category_id) DO UPDATE SET limit_milliunits = excluded.limit_milliunits
-                  """)) {
-        insertCategory.setString(1, category.name());
-        insertCategory.setString(2, category.matchingKey());
-        insertCategory.executeUpdate();
-        upsertLimit.setString(1, category.matchingKey());
+      try (var upsertLimit =
+          connection.prepareStatement(
+              """
+              INSERT INTO budget_limits (category_id, limit_milliunits)
+              VALUES (?, ?)
+              ON CONFLICT(category_id) DO UPDATE SET limit_milliunits = excluded.limit_milliunits
+              """)) {
+        long categoryId = JdbcCategoryRepository.findOrCreate(connection, category).id();
+        upsertLimit.setLong(1, categoryId);
         upsertLimit.setLong(2, limit.milliunits());
         upsertLimit.executeUpdate();
         connection.commit();
